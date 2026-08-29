@@ -38,7 +38,7 @@ id: <slug>                          # unique, stable
 source_kind: first-party | wild
 artifact_title: "…"
 artifact_url: https://…
-ground_truth_source: house-notes | sigma-jury | junkcharts-critique | kantar-jury
+ground_truth_source: house-notes | sigma-jury | junkcharts-critique | kantar-jury | inline
 tags: [chart-type, topic, audience, …]
 ---
 ```
@@ -56,6 +56,9 @@ what the critic sees; the ground truth is what we compare against.
   matched by URL or slugified title. That item is also *excluded*
   from retrieval during the informed run so the critic can't quote
   its own oracle.
+- `inline` → a short `ground_truth` field in the case frontmatter. Use this
+  for a public or synthetic failure whose stable source is linked from the case
+  and whose decisive checks can be stated without redistributing the artifact.
 
 ## Running an eval
 
@@ -225,7 +228,9 @@ is recoverable from the run directory alone.
    and context — but *doesn't* leak the ground truth's conclusions.
 3. Add tags the retrieval layer can match (chart family, topic,
    audience).
-4. Set `ground_truth_source` to one of the recognized values.
+4. Set `ground_truth_source` to one of the recognized values. For `inline`,
+   include the bounded ground truth in frontmatter and link the supporting
+   public source from the case.
 5. Re-run `vizier eval full` — the new case appears in the winner
    totals and axis means.
 
