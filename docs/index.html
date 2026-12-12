@@ -6,11 +6,66 @@
 <meta name="color-scheme" content="dark light">
 <title>vizier · chart judgment for people and agents</title>
 <meta name="description" content="Give your coding agent a graphics desk. vizier picks the chart form from the question your reader is asking — out of 43 documented forms — runs the checks a newsroom applies before publishing, and judges the result. A Claude Code plugin and an MCP server.">
-<meta property="og:title" content="vizier">
-<meta property="og:description" content="Give your coding agent a graphics desk — form choice from the reader's question, the checks a newsroom applies before publishing, and corpus-backed critique. A Claude Code plugin and an MCP server.">
+<meta property="og:title" content="vizier · chart judgment for people and agents">
+<meta property="og:description" content="Give your coding agent a graphics desk — form choice from 43 documented forms, newsroom honesty checks, Machado-2009 CVD validation, and corpus-backed critique.">
 <meta property="og:type" content="website">
+<meta property="og:url" content="https://lavallee.github.io/vizier/">
+<meta property="og:site_name" content="vizier">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="vizier · chart judgment for people and agents">
+<meta name="twitter:description" content="Give your coding agent a graphics desk. 43 chart forms, deterministic Machado-2009 CVD + structural checks, and an interactive critique playground.">
+<link rel="canonical" href="https://lavallee.github.io/vizier/">
+<link rel="alternate" type="text/markdown" href="llms.txt" title="vizier LLM documentation">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%230a0a0a'/%3E%3Crect x='3' y='8' width='2.4' height='5' fill='%2393c5fd'/%3E%3Crect x='6.8' y='5' width='2.4' height='8' fill='%2386efac'/%3E%3Crect x='10.6' y='3' width='2.4' height='10' fill='%23fca5a5'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="style.css">
+<style>
+  .hero { padding: var(--sp-7) 0 var(--sp-7); }
+  .cmd-bar {
+    display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3);
+    background: var(--bg-code); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 8px 10px 8px 14px; margin: var(--sp-5) 0 var(--sp-4); flex-wrap: wrap;
+  }
+  .cmd-bar-left { display: flex; align-items: center; gap: var(--sp-3); min-width: 0; flex: 1 1 320px; }
+  .cmd-pills { display: inline-flex; gap: 4px; background: var(--bg); padding: 3px; border-radius: var(--radius); border: 1px solid var(--border); }
+  .cmd-pill {
+    font-family: var(--font-mono); font-size: var(--text-xs); color: var(--fg-muted);
+    background: transparent; border: none; padding: 4px 8px; border-radius: 3px; cursor: pointer;
+    transition: background var(--motion), color var(--motion);
+  }
+  .cmd-pill:hover { color: var(--fg); }
+  .cmd-pill[aria-pressed="true"] { background: var(--bg-code); color: var(--accent); font-weight: 600; }
+  .cmd-text {
+    font-family: var(--font-mono); font-size: var(--text-sm); color: var(--fg);
+    white-space: nowrap; overflow-x: auto; user-select: all;
+  }
+  .cmd-text .prompt { color: var(--syn-prompt); user-select: none; margin-right: 6px; }
+  .copy-btn {
+    font-family: var(--font-mono); font-size: var(--text-xs); color: var(--fg);
+    background: var(--bg-alt); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 6px 12px; cursor: pointer; white-space: nowrap;
+    transition: border-color var(--motion), color var(--motion), background var(--motion);
+  }
+  .copy-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .copy-btn[data-copied="true"] { border-color: var(--accent-2); color: var(--accent-2); }
+
+  .proof-fig {
+    margin: var(--sp-5) 0 0; border: 1px solid var(--border); border-radius: var(--radius);
+    background: var(--bg-code); overflow: hidden;
+  }
+  .proof-fig-head {
+    display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3);
+    padding: 8px 14px; border-bottom: 1px solid var(--border); background: var(--bg-alt);
+    font-family: var(--font-mono); font-size: var(--text-xs); color: var(--fg-muted); flex-wrap: wrap;
+  }
+  .proof-fig-head strong { color: var(--fg); font-weight: 600; }
+  .proof-fig-body { padding: var(--sp-3); background: #fcfcfb; }
+  .proof-fig-body img { display: block; width: 100%; height: auto; border-radius: 3px; }
+  .proof-fig figcaption {
+    padding: 10px 14px; border-top: 1px solid var(--border);
+    font-size: var(--text-sm); color: var(--fg-muted); display: flex;
+    align-items: center; justify-content: space-between; gap: var(--sp-3); flex-wrap: wrap;
+  }
+</style>
 </head>
 <body>
 
@@ -43,6 +98,37 @@
         a decision it can defend.
       </p>
 
+      <div class="cmd-bar" aria-label="Quick run and install command">
+        <div class="cmd-bar-left">
+          <div class="cmd-pills" role="group" aria-label="Command mode">
+            <button type="button" class="cmd-pill" data-cmd="uvx --from datavizier vizier doctor" aria-pressed="true">try</button>
+            <button type="button" class="cmd-pill" data-cmd="uv tool install datavizier" aria-pressed="false">install</button>
+          </div>
+          <span class="cmd-text"><span class="prompt">$</span><span id="hero-cmd">uvx --from datavizier vizier doctor</span></span>
+        </div>
+        <button type="button" class="copy-btn" id="hero-copy">Copy</button>
+      </div>
+
+      <div class="hero-cta" style="margin-top: var(--sp-4);">
+        <a class="btn" href="playground.html">Try the Critique Playground →</a>
+        <a class="btn btn-ghost" href="#install">Install the plugin</a>
+        <a class="btn btn-ghost" href="reader/">Browse 43 chart forms</a>
+      </div>
+
+      <figure class="proof-fig">
+        <div class="proof-fig-head">
+          <span><strong>Before / After Critique &amp; Repair</strong> · Machado-2009 CVD Strip</span>
+          <span>computed by <code>vizier analyze</code> + <code>vizier show</code></span>
+        </div>
+        <div class="proof-fig-body">
+          <img src="critique-repair-proof.svg" width="960" height="580" alt="Before and after vizier deterministic critique and repair showing red/green deuteranopia collapse fixed with Machado-2009 CVD-safe palette and zero baseline">
+        </div>
+        <figcaption>
+          <span>Deterministic checks catch red/green CVD collapse (ΔE 6.3), series-colored text, and truncated baselines before publishing.</span>
+          <a href="playground.html">Test these flaws live in the playground →</a>
+        </figcaption>
+      </figure>
+
       <div class="agent">
         <p class="turn you">Chart how each of five districts splits its budget across four funds.</p>
         <p class="turn call">chart-design → vizier <span class="op">recommend_form</span></p>
@@ -55,12 +141,6 @@
           only the first and last segments share one, so those are the
           comparable ones. Sorted by share, not alphabetically.
         </p>
-      </div>
-
-      <div class="hero-cta">
-        <a class="btn" href="#install">Install the plugin</a>
-        <a class="btn btn-ghost" href="playground.html">Try the critique playground</a>
-        <a class="btn btn-ghost" href="reader/">Browse the chart forms</a>
       </div>
     </div>
   </section>
@@ -335,14 +415,58 @@
   <div class="wrap">
     <p>
       vizier · <a href="https://github.com/lavallee/vizier" rel="noopener">source</a> ·
+      <a href="https://pypi.org/project/datavizier/" rel="noopener">PyPI</a> ·
       <a href="https://github.com/lavallee/vizier/blob/main/LICENSE">MIT license</a> ·
       <a href="https://github.com/lavallee/vizier/blob/main/CHANGELOG.md">changelog</a> ·
       <a href="https://github.com/lavallee/vizier/blob/main/INFLUENCES.md">influences</a> ·
       <a href="playground.html">critique playground</a> ·
-      <a href="reader/">chart-forms guide</a>
+      <a href="reader/">chart-forms guide</a> ·
+      <a href="llms.txt">llms.txt</a>
     </p>
   </div>
 </footer>
+
+<script>
+(() => {
+  "use strict";
+  const cmdEl = document.getElementById("hero-cmd");
+  const copyBtn = document.getElementById("hero-copy");
+  const pills = document.querySelectorAll(".cmd-pill");
+  let currentCmd = cmdEl ? cmdEl.textContent.trim() : "uvx --from datavizier vizier doctor";
+
+  pills.forEach(btn => {
+    btn.addEventListener("click", () => {
+      currentCmd = btn.dataset.cmd || currentCmd;
+      if (cmdEl) cmdEl.textContent = currentCmd;
+      pills.forEach(p => p.setAttribute("aria-pressed", String(p === btn)));
+      if (copyBtn) { copyBtn.textContent = "Copy"; delete copyBtn.dataset.copied; }
+    });
+  });
+
+  if (copyBtn) {
+    copyBtn.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(currentCmd);
+      } catch (_) {
+        const ta = document.createElement("textarea");
+        ta.value = currentCmd;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+      }
+      copyBtn.textContent = "Copied";
+      copyBtn.dataset.copied = "true";
+      setTimeout(() => {
+        copyBtn.textContent = "Copy";
+        delete copyBtn.dataset.copied;
+      }, 1600);
+    });
+  }
+})();
+</script>
 
 </body>
 </html>
