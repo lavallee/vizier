@@ -14,6 +14,17 @@ requires-python = ">=3.12"
 license = { text = "MIT" }
 authors = [{ name = "Marc Lavallee" }]
 keywords = ["dataviz", "data-visualization", "journalism", "charts", "colorblind", "accessibility", "critique", "mcp"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Science/Research",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Scientific/Engineering :: Visualization",
+]
 
 # Core — the turn-key computable toolkit + pattern query (BM25) + MCP server.
 # No proprietary and no heavyweight deps; `vizier validate/suggest/recommend/
@@ -42,8 +53,11 @@ ingest = ["beautifulsoup4>=4.12", "lxml>=5.0"]
 browser = ["patchright"]
 
 [project.urls]
-Homepage = "https://github.com/lavallee/vizier"
+Homepage = "https://lavallee.github.io/vizier/"
+Documentation = "https://lavallee.github.io/vizier/reader/"
 Repository = "https://github.com/lavallee/vizier"
+Changelog = "https://github.com/lavallee/vizier/blob/main/CHANGELOG.md"
+Issues = "https://github.com/lavallee/vizier/issues"
 
 [project.scripts]
 vizier = "vizier.cli:main"

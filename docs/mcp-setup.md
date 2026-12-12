@@ -93,18 +93,29 @@ Vizier's tools appear in the tool list.
 
 ## What the tools expose
 
-| Tool                | Use for                                           |
-|---------------------|---------------------------------------------------|
-| `search`            | BM25 full-text across title + body                |
-| `find_similar`      | Embedding cosine retrieval (needs `db embed`)     |
-| `lookup`            | Fetch one item by `source` + `item_id`            |
-| `list_sources`      | Source counts + type breakdown                    |
-| `list_patterns`     | Chart-pattern index, optionally filtered by family|
-| `get_pattern`       | One chart pattern with alternatives/examples resolved |
-| `list_rubrics`      | All rubric items                                  |
-| `list_principles`   | All corpus principles, optionally filtered by stage|
-| `implementation_guide` | Form recommendation + journalism checks + prior-art signals |
-| `stats`             | DB row counts                                     |
+`vizier mcp` exposes 19 tools across data exploration/charting, computable color/form checks, and corpus retrieval:
+
+| Tool | Category | Use for |
+|---|---|---|
+| `explore` | Explore & show | Contact sheet of small views before there is a claim (`vizier/explore/v1`) |
+| `show` | Explore & show | Profile a table, rank forms, draw offline SVGs + HTML + honesty notes (`vizier/show-spec/v1`) |
+| `recommend_form` | Form & guidance | Rank chart forms for a data job + FT family, with when-not-to-use and stat-tile/table guards |
+| `implementation_guide` | Form & guidance | Form recommendation + journalism checklist + corpus prior-art signals |
+| `list_patterns` | Pattern library | Chart-pattern index (43 forms), optionally filtered by FT purpose family |
+| `get_pattern` | Pattern library | One chart pattern with alternatives, examples, and principles resolved |
+| `analyze_artifact` | Critique & checks | Extract chromatic palette + run color and structural lint checks on SVG/HTML source |
+| `validate_palette` | Color | Machado-2009 colorblind ΔE, WCAG contrast, and OKLCH checks (categorical or ordinal) |
+| `suggest_palette` | Color | Generate a validated CVD-safe categorical palette (up to 8 slots, light/dark, default/muted) |
+| `suggest_ramp` | Color | Generate a validated one-hue ordinal/sequential ramp |
+| `ink_on` | Color | Pick the legible dark or light text color for a background fill |
+| `check_contrast` | Color | WCAG contrast ratio + AA/AAA pass flags for two hex colors |
+| `search` | Corpus | BM25 full-text search across titles and bodies |
+| `find_similar` | Corpus | Embedding cosine retrieval (needs `[search]` extra + `vizier db embed`) |
+| `lookup` | Corpus | Fetch one corpus item in full by `(source, item_id)` |
+| `list_sources` | Corpus | Available corpus sources with item counts and type breakdowns |
+| `list_principles` | Corpus | House principles, optionally filtered by workflow stage |
+| `list_rubrics` | Corpus | Canonical evaluation rubrics (Cairo five-pillar, FT Visual Vocabulary) |
+| `stats` | Corpus | DB row counts (items, embeddings, per-source counts) |
 
 ## Troubleshooting
 

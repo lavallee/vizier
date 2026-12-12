@@ -19,6 +19,7 @@ from typing import Annotated, Any
 
 from pydantic import Field
 
+from . import __version__
 from .db import query as Q
 
 # The server class was renamed in the MCP SDK 2.0: `mcp.server.fastmcp.FastMCP`
@@ -56,6 +57,8 @@ mcp = _Server(
         "cairo-blog, nightingale, snd, observable)."
     ),
 )
+if hasattr(mcp, "_mcp_server"):
+    mcp._mcp_server.version = __version__
 
 
 def _hit_to_json(hit: Q.Hit, *, body_chars: int = 1200) -> dict[str, Any]:

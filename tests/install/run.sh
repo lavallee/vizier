@@ -137,6 +137,9 @@ check_exit "validate passes a known-good palette" 0 \
 check_exit "validate fails a known-bad palette" 1 \
   "$VZ" validate "#ff0000,#00ff00" --pairs all
 check "ink picks a legible label color" "#" "$VZ" ink "#0072b2"
+check "--version prints package version" "vizier, version " "$VZ" --version
+check "examples/run.sh passes against the installed wheel" "All vizier example checks passed." \
+  env VIZIER_BIN="$VZ" "$REPO/examples/run.sh"
 
 # The 0.1.0 → 0.2.0 upgrade trap: 0.1.0 left an empty `corpus/` beside
 # site-packages, and an existence-only check reads that as a source checkout,

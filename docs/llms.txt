@@ -1,0 +1,64 @@
+# vizier (`datavizier`)
+
+> Generate and critique journalistic data visualizations — ranked chart forms drawn from your rows as offline SVG/HTML, honesty notes, validated colorblind-safe palettes, and a corpus-backed critic. Works offline with no LLM or API key; exposes a CLI and a 19-tool stdio MCP server.
+
+- Website: https://lavallee.github.io/vizier/
+- Interactive Chart-Forms Reader (43 patterns): https://lavallee.github.io/vizier/reader/
+- Repository: https://github.com/lavallee/vizier
+- PyPI distribution: `datavizier` (import package & CLI: `vizier`)
+
+## Install
+
+```bash
+uv tool install datavizier                  # recommended persistent CLI install
+uvx --from datavizier vizier doctor         # zero-install trial (note --from datavizier)
+pip install datavizier                      # core toolkit, 43 patterns, MCP server
+pip install "datavizier[search]"            # + semantic retrieval (find_similar)
+pip install "datavizier[critique]"          # + LLM critique/eval (uses somm)
+```
+
+Python 3.12+. The 43 chart-form patterns, rubrics, and house principles ship inside the wheel; the SQLite BM25 index builds automatically on first use into `XDG_CACHE_HOME/vizier/corpus.db`.
+
+## Core CLI Commands
+
+```bash
+vizier --version
+vizier doctor [--json]                      # check corpus, index, extras, keys
+vizier explore TABLE [--focus COL] [--where "COL=VAL"] [--view ID] [--out DIR] [--json]
+vizier show TABLE [--for "CLAIM"] [--x COL] [--y COL] [--series COL] [--format html|svg|spec|datawrapper] [--zero] [--out DIR] [--json]
+vizier recommend-form "DATA JOB" [--family FAMILY] [--n-series N] [--json]
+vizier guide "DATA JOB" [--context "HEADLINE"] [--n-series N] [--json]
+vizier patterns list [--family FAMILY]
+vizier patterns show PATTERN_ID
+vizier analyze CHART.svg [--mode light|dark] [--json]
+vizier suggest-palette N [--mode light|dark] [--theme default|muted] [--pairs adjacent|all]
+vizier suggest-ramp STEPS [--hue blue|navy|green|teal|orange|gray]
+vizier validate "#hex1,#hex2,..." [--pairs adjacent|all] [--ordinal]
+vizier ink "#hex"
+vizier mcp                                  # stdio MCP server (19 tools)
+```
+
+## MCP Server (19 Tools)
+
+Register: `claude mcp add vizier -- vizier mcp` (or install plugin `vizier@lyra-forge`).
+
+- **Explore & show:** `explore`, `show`
+- **Form & guidance:** `recommend_form`, `implementation_guide`, `list_patterns`, `get_pattern`
+- **Color & artifact checks:** `analyze_artifact`, `validate_palette`, `suggest_palette`, `suggest_ramp`, `ink_on`, `check_contrast`
+- **Corpus retrieval:** `search`, `find_similar`, `lookup`, `list_sources`, `list_principles`, `list_rubrics`, `stats`
+
+## Common Pitfalls & Environment Variables
+
+- **Distribution vs CLI name:** Always install `datavizier` (`uvx --from datavizier vizier ...`), never bare `vizier`.
+- **Private / extension corpora:** Point to read-only SQLite extension DBs via `VIZIER_PRIVATE_DB` or `VIZIER_EXTENSION_DBS` (path-separated). A sibling `vizier-private/corpus/vizier-private.db` is auto-discovered unless `VIZIER_AUTO_PRIVATE=0`.
+- **Read-only cache dirs:** Override index location with `VIZIER_DB_PATH=/writable/path/corpus.db`.
+- **Semantic search (`find_similar`):** Requires `datavizier[search]` and running `vizier db embed` first; BM25 `search` works out of the box.
+- **LLM critique (`vizier critique`):** Requires `datavizier[critique]` and provider keys in `.env` (checked by `vizier doctor`). All other commands are 100% offline and deterministic.
+
+## Key Documentation
+
+- [README.md](https://github.com/lavallee/vizier/blob/main/README.md): Overview, quickstart, Datawrapper mapping
+- [docs/mcp-setup.md](https://github.com/lavallee/vizier/blob/main/docs/mcp-setup.md): MCP client setup, 19-tool reference, troubleshooting
+- [docs/computed-color-checks.md](https://github.com/lavallee/vizier/blob/main/docs/computed-color-checks.md): Machado-2009 CVD, WCAG contrast, OKLCH math
+- [PRINCIPLES.md](https://github.com/lavallee/vizier/blob/main/PRINCIPLES.md): Design and editorial principles
+- [examples/run.sh](https://github.com/lavallee/vizier/blob/main/examples/run.sh): End-to-end runnable example against `examples/rent-trends.csv`

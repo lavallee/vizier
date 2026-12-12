@@ -31,6 +31,8 @@ jobs:
         run: uv run vizier db build
       - name: Run tests
         run: uv run pytest -q
+      - name: Run example smoke test
+        run: VIZIER_BIN=".venv/bin/vizier" ./examples/run.sh
 
   # What the unit suite structurally can't cover: whether a *wheel* install
   # works for someone who has never seen the repo. The corpus travelling in

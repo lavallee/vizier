@@ -15,7 +15,7 @@ from collections import Counter
 
 import click
 
-from . import manifest, storage
+from . import __version__, manifest, storage
 
 # Registered ingest modules. Order matters only for `vizier ingest all`.
 INGEST_MODULES = (
@@ -43,6 +43,7 @@ def _load(name: str):
 
 
 @click.group()
+@click.version_option(__version__, prog_name="vizier")
 def main():
     """vizier — discovery and synthesis for viz judgment."""
 
@@ -274,6 +275,7 @@ def validate(colors: str, mode: str, surface: str | None, pairs: str, ordinal: b
     Deterministic — Machado-2009 colorblind ΔE, WCAG contrast, OKLCH band/chroma.
     Exit 1 on any hard FAIL (WARN bands still exit 0).
 
+    \b
         vizier validate "#e69f00,#0072b2,#009e73,#56b4e9" --pairs all
     """
     from .analyze import color as C
@@ -474,9 +476,10 @@ def show_cmd(table, claim, x, y, series, facet, label_col, out_dir, fmt, top, ca
     HTML with titles, units, source and honesty notes, and checks the result.
     No model, no network.
 
-        vizier show data.csv --for "Rents rose fastest downtown"
-        vizier show data.csv --x year --y rent --series district --format spec
-        vizier show data.csv --format datawrapper          # dry run without a token
+    \b
+        vizier show examples/rent-trends.csv --for "Rents rose fastest downtown"
+        vizier show examples/rent-trends.csv --x year --y median_rent --series district --format spec
+        vizier show examples/rent-trends.csv --format datawrapper   # dry run without a token
     """
     import json as _json
     from pathlib import Path
@@ -598,9 +601,10 @@ def explore_cmd(table, out_dir, max_views, focus, by, where, view_id, datapackag
     comparisons were looked at. Every view lists the `vizier show` arguments
     that turn it into a figure. No model, no network.
 
-        vizier explore data.csv
-        vizier explore data.csv --focus asthma --where "county=Essex County"
-        vizier explore data.csv --view rel-diesel--asthma --out big/
+    \b
+        vizier explore examples/rent-trends.csv
+        vizier explore examples/rent-trends.csv --focus median_rent --where "district=Downtown"
+        vizier explore examples/rent-trends.csv --view rel-median-rent--median-income --out big/
     """
     import json as _json
     from pathlib import Path
