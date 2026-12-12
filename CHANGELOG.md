@@ -5,6 +5,15 @@ All notable changes to vizier are recorded here. The format follows
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html). See
 [RELEASING.md](RELEASING.md) for the release process.
 
+## [0.4.1] — 2026-12-12
+
+### Added
+- **Before/After Critique & Repair proof & static Critique Playground:**
+  visual before/after critique proof SVG and interactive static critique
+  playground showcasing `vizier` chart diagnosis and repair.
+- **DevEx polish:** root `llms.txt`, `vizier --version` flag and CLI help
+  improvements, runnable `examples/run.sh`, and MCP server tool sync.
+
 ## [0.4.0] — 2026-11-23
 
 ### Changed — the stance
