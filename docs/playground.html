@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="color-scheme" content="dark light">
+<meta name="color-scheme" content="light dark">
 <title>Critique Playground · vizier</title>
 <meta name="description" content="Zero-backend interactive chart critique playground for vizier. Inspect truncated axes, Machado-2009 color-vision deficiency failures, and spaghetti overplotting with live repairs and URL-hash sharing.">
 <meta property="og:title" content="Critique Playground · vizier">
@@ -16,130 +16,140 @@
 <meta name="twitter:description" content="Test deterministic chart critique &amp; Machado-2009 CVD simulation live in your browser — zero backend, #state= URL sharing.">
 <link rel="canonical" href="https://lavallee.github.io/vizier/playground.html">
 <link rel="alternate" type="text/markdown" href="llms.txt" title="vizier LLM documentation">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%230a0a0a'/%3E%3Crect x='3' y='8' width='2.4' height='5' fill='%2393c5fd'/%3E%3Crect x='6.8' y='5' width='2.4' height='8' fill='%2386efac'/%3E%3Crect x='10.6' y='3' width='2.4' height='10' fill='%23fca5a5'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="style.css">
+<link rel="icon" type="image/svg+xml" href="lyra-forge-favicon.svg">
+<link rel="stylesheet" href="admiralty-oss.css">
+<script>
+try { if (localStorage.getItem("adm-theme") === "dark") document.documentElement.dataset.theme = "dark"; } catch (e) {}
+</script>
 <style>
-  .pg-wrap { max-width: 1080px; margin: 0 auto; padding: 0 var(--sp-5); }
-  .pg-hero { padding: var(--sp-6) 0 var(--sp-5); border-bottom: 1px solid var(--border); }
-  .pg-hero h1 { font-size: var(--text-2xl); line-height: 1.1; margin: 0 0 var(--sp-2); letter-spacing: -0.02em; }
-  .pg-hero p { margin: 0; color: var(--fg-muted); max-width: 720px; }
+  .pg-hero-inner { padding: 32px 0 36px; }
+  .pg-hero-inner h1 { font: 400 clamp(32px, 4.6vw, 48px)/1.08 var(--display); margin: 0 0 10px; color: var(--white); letter-spacing: -0.01em; }
+  .pg-hero-inner p { margin: 0; color: var(--mist); max-width: 68ch; font-size: 16px; }
+  .pg-hero-inner code { color: var(--magenta-d); font-size: 0.9em; }
 
-  .pg-tabs { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin: var(--sp-5) 0 var(--sp-4); }
+  .pg-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 22px 0 0; }
   .pg-tab {
-    font-family: var(--font-mono); font-size: var(--text-sm);
+    font: 500 13px/1.2 var(--data);
     padding: 8px 14px; border-radius: var(--radius);
-    border: 1px solid var(--border); background: var(--bg-code); color: var(--fg-muted);
-    cursor: pointer; transition: border-color var(--motion), color var(--motion), background var(--motion);
+    border: 1px solid var(--rule-d); background: var(--night); color: var(--mist);
+    cursor: pointer; transition: border-color var(--dur), color var(--dur), background var(--dur);
   }
-  .pg-tab:hover { color: var(--fg); border-color: var(--fg-dim); }
-  .pg-tab[aria-selected="true"] { background: var(--accent); color: var(--bg); border-color: var(--accent); font-weight: 600; }
+  .pg-tab:hover { color: var(--white); border-color: var(--sounding); }
+  .pg-tab[aria-selected="true"] { background: var(--magenta-d); color: var(--night); border-color: var(--magenta-d); font-weight: 600; }
 
-  .pg-grid { display: grid; grid-template-columns: 1.35fr 1fr; gap: var(--sp-5); margin-bottom: var(--sp-7); align-items: start; }
+  .pg-grid { display: grid; grid-template-columns: 1.35fr 1fr; gap: 24px; align-items: start; }
   @media (max-width: 860px) { .pg-grid { grid-template-columns: 1fr; } }
 
   .pg-panel {
-    border: 1px solid var(--border); border-radius: var(--radius);
-    background: var(--bg-alt); padding: var(--sp-5);
+    border: 1px solid var(--rule); border-radius: var(--radius);
+    background: var(--surface); padding: 20px;
   }
-  .pg-panel h2 { font-size: var(--text-md); font-family: var(--font-mono); margin: 0 0 var(--sp-3); color: var(--fg); display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2); }
+  .pg-panel h2 {
+    font: 600 13px/1.3 var(--data); text-transform: uppercase; letter-spacing: 0.04em;
+    margin: 0 0 14px; color: var(--ink);
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  }
 
   .pg-stage {
-    background: #fcfcfb; border: 1px solid var(--border); border-radius: var(--radius);
-    padding: var(--sp-3); overflow: hidden;
+    background: #fcfcfb; border: 1px solid var(--rule); border-radius: var(--radius);
+    padding: 12px; overflow: hidden;
   }
   .pg-stage svg { display: block; width: 100%; height: auto; }
 
-  .pg-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sp-3); margin-top: var(--sp-4); }
+  .pg-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-top: 14px; }
   .pg-cvd-group { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-  .pg-label-sm { font-family: var(--font-mono); font-size: var(--text-xs); color: var(--fg-dim); text-transform: uppercase; letter-spacing: 0.06em; margin-right: 4px; }
+  .pg-label-sm { font: 600 11.5px/1.2 var(--data); color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; margin-right: 4px; }
 
   .pg-pill {
-    font-family: var(--font-mono); font-size: var(--text-xs);
+    font: 500 12px/1.2 var(--data);
     padding: 5px 10px; border-radius: var(--radius);
-    border: 1px solid var(--border); background: var(--bg-code); color: var(--fg-muted);
+    border: 1px solid var(--rule); background: var(--bg); color: var(--muted);
     cursor: pointer;
   }
-  .pg-pill:hover { color: var(--fg); }
-  .pg-pill[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, var(--bg-code)); font-weight: 600; }
+  .pg-pill:hover { color: var(--ink); border-color: var(--accent); }
+  .pg-pill[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); background: var(--surface-tint); font-weight: 600; }
 
-  .pg-actions { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin-top: var(--sp-4); }
+  .pg-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
   .pg-btn {
-    font-family: var(--font-mono); font-size: var(--text-xs);
+    font: 500 12.5px/1.2 var(--data);
     padding: 7px 12px; border-radius: var(--radius);
-    border: 1px solid var(--border); background: var(--bg-code); color: var(--fg);
+    border: 1px solid var(--rule); background: var(--bg); color: var(--ink);
     cursor: pointer;
   }
   .pg-btn:hover { border-color: var(--accent); color: var(--accent); }
-  .pg-btn-primary { background: var(--accent); color: var(--bg); border-color: var(--accent); font-weight: 600; }
-  .pg-btn-primary:hover { color: var(--bg); opacity: 0.92; }
+  .pg-btn-primary { background: var(--accent); color: var(--paper-hi); border-color: var(--accent); font-weight: 600; }
+  [data-theme="dark"] .pg-btn-primary { color: var(--night); }
+  .pg-btn-primary:hover { color: var(--paper-hi); opacity: 0.92; }
+  [data-theme="dark"] .pg-btn-primary:hover { color: var(--night); }
 
-  .pg-controls { display: flex; flex-direction: column; gap: var(--sp-4); margin-bottom: var(--sp-5); padding-bottom: var(--sp-5); border-bottom: 1px solid var(--border); }
+  .pg-controls { display: flex; flex-direction: column; gap: 16px; margin-bottom: 20px; padding-bottom: 20px; border-bottom: 1px solid var(--rule); }
   .pg-ctrl { display: flex; flex-direction: column; gap: 6px; }
-  .pg-ctrl-row { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); }
-  .pg-ctrl label { font-size: var(--text-sm); color: var(--fg); font-weight: 500; }
-  .pg-ctrl .val { font-family: var(--font-mono); font-size: var(--text-xs); color: var(--accent); }
+  .pg-ctrl-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .pg-ctrl label { font-size: 14px; color: var(--ink); font-weight: 500; }
+  .pg-ctrl .val { font: 500 12px/1.2 var(--data); color: var(--accent); }
   .pg-ctrl input[type="range"] { width: 100%; accent-color: var(--accent); }
   .pg-seg { display: flex; gap: 6px; flex-wrap: wrap; }
 
   .pg-verdict {
-    font-family: var(--font-mono); font-size: var(--text-xs); font-weight: 700;
+    font: 700 11.5px/1.2 var(--data);
     padding: 3px 8px; border-radius: 3px; text-transform: uppercase; letter-spacing: 0.05em;
   }
-  .pg-verdict.pass { background: color-mix(in srgb, var(--ok) 18%, transparent); color: #34d399; border: 1px solid color-mix(in srgb, var(--ok) 45%, transparent); }
-  .pg-verdict.fail { background: color-mix(in srgb, var(--danger) 18%, transparent); color: #f87171; border: 1px solid color-mix(in srgb, var(--danger) 45%, transparent); }
-  .pg-verdict.warn { background: color-mix(in srgb, var(--warn) 18%, transparent); color: #fbbf24; border: 1px solid color-mix(in srgb, var(--warn) 45%, transparent); }
-  @media (prefers-color-scheme: light) {
-    .pg-verdict.pass { color: #047857; }
-    .pg-verdict.fail { color: #b91c1c; }
-    .pg-verdict.warn { color: #b45309; }
-  }
+  .pg-verdict.pass { background: color-mix(in srgb, var(--stbd) 16%, transparent); color: #166534; border: 1px solid color-mix(in srgb, var(--stbd) 50%, transparent); }
+  .pg-verdict.fail { background: color-mix(in srgb, var(--port) 14%, transparent); color: #991b1b; border: 1px solid color-mix(in srgb, var(--port) 45%, transparent); }
+  .pg-verdict.warn { background: rgba(180, 83, 9, 0.12); color: #92400e; border: 1px solid rgba(180, 83, 9, 0.4); }
+  [data-theme="dark"] .pg-verdict.pass { color: #6ee7b7; }
+  [data-theme="dark"] .pg-verdict.fail { color: #fca5a5; }
+  [data-theme="dark"] .pg-verdict.warn { color: #fcd34d; }
 
-  .pg-checks { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: var(--sp-2); }
+  .pg-checks { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 10px; }
   .pg-check {
-    border: 1px solid var(--border); border-radius: var(--radius);
-    background: var(--bg-code); padding: 10px 12px; font-size: var(--text-sm);
+    border: 1px solid var(--rule); border-radius: var(--radius);
+    background: var(--bg); padding: 10px 12px; font-size: 14px;
   }
-  .pg-check-head { display: flex; align-items: center; gap: 8px; font-family: var(--font-mono); font-size: var(--text-xs); margin-bottom: 4px; }
-  .pg-tag { font-weight: 700; padding: 1px 5px; border-radius: 2px; }
-  .pg-tag.pass { color: #34d399; background: color-mix(in srgb, var(--ok) 16%, transparent); }
-  .pg-tag.fail { color: #f87171; background: color-mix(in srgb, var(--danger) 16%, transparent); }
-  .pg-tag.warn { color: #fbbf24; background: color-mix(in srgb, var(--warn) 16%, transparent); }
-  @media (prefers-color-scheme: light) {
-    .pg-tag.pass { color: #047857; }
-    .pg-tag.fail { color: #b91c1c; }
-    .pg-tag.warn { color: #b45309; }
-  }
-  .pg-check p { margin: 0; color: var(--fg-muted); font-size: 13px; line-height: 1.45; }
+  .pg-check-head { display: flex; align-items: center; gap: 8px; font: 500 12px/1.3 var(--data); margin-bottom: 4px; color: var(--ink); }
+  .pg-tag { font-weight: 700; padding: 1px 6px; border-radius: 2px; }
+  .pg-tag.pass { color: #166534; background: color-mix(in srgb, var(--stbd) 16%, transparent); }
+  .pg-tag.fail { color: #991b1b; background: color-mix(in srgb, var(--port) 14%, transparent); }
+  .pg-tag.warn { color: #92400e; background: rgba(180, 83, 9, 0.14); }
+  [data-theme="dark"] .pg-tag.pass { color: #6ee7b7; }
+  [data-theme="dark"] .pg-tag.fail { color: #fca5a5; }
+  [data-theme="dark"] .pg-tag.warn { color: #fcd34d; }
+  .pg-check p { margin: 0; color: var(--muted); font-size: 13.5px; line-height: 1.45; }
 
-  .pg-swatches { display: flex; gap: 6px; flex-wrap: wrap; margin-top: var(--sp-3); }
-  .pg-swatch { display: inline-flex; align-items: center; gap: 6px; font-family: var(--font-mono); font-size: 11px; color: var(--fg-muted); padding: 3px 7px; border: 1px solid var(--border); border-radius: 3px; background: var(--bg-code); }
+  .pg-swatches { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 12px; }
+  .pg-swatch { display: inline-flex; align-items: center; gap: 6px; font: 400 11.5px/1.2 var(--data); color: var(--muted); padding: 3px 7px; border: 1px solid var(--rule); border-radius: 3px; background: var(--bg); }
   .pg-swatch i { width: 10px; height: 10px; border-radius: 2px; display: inline-block; }
 
-  .pg-cli-box { margin-top: var(--sp-5); padding-top: var(--sp-4); border-top: 1px solid var(--border); }
-  .pg-cli-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--sp-2); }
-  .pg-cli-box pre { margin: 0; padding: 12px 14px; font-size: 12px; }
+  .pg-cli-box { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--rule); }
+  .pg-cli-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+  .pg-cli-box pre {
+    margin: 0; padding: 12px 14px; font: 400 12px/1.55 var(--data);
+    background: var(--code-bg); color: var(--code-fg);
+    border: 1px solid var(--code-border); border-radius: var(--radius); overflow-x: auto;
+  }
 </style>
 </head>
 <body>
 
-<header class="site">
-  <div class="pg-wrap" style="display:flex;align-items:center;justify-content:space-between;padding-top:var(--sp-3);padding-bottom:var(--sp-3);gap:var(--sp-5);">
-    <a class="logo" href="./">
-      <span class="mark">vizier</span>
-      <span class="mark-sub">/ playground</span>
-    </a>
-    <nav>
-      <a href="./">overview</a>
-      <a href="reader/">chart forms</a>
-      <a href="playground.html" style="color:var(--fg);">playground</a>
-      <a class="gh" href="https://github.com/lavallee/vizier" rel="noopener">GitHub</a>
-    </nav>
-  </div>
-</header>
+<div class="adm-hero-band">
+  <div class="adm-wrap">
+    <header class="adm-nav">
+      <a class="adm-brand" href="./">
+        <img src="lyra-forge-favicon.svg" width="24" height="24" alt="" aria-hidden="true">
+        <span class="adm-brand-name">vizier</span>
+        <span class="adm-ver">playground</span>
+      </a>
+      <nav class="adm-nav-links" aria-label="Primary">
+        <a href="./">overview</a>
+        <a href="reader/">43 chart forms</a>
+        <a href="playground.html" style="color: var(--white);">playground</a>
+        <a href="https://github.com/lavallee/vizier" rel="noopener">GitHub</a>
+        <button type="button" class="adm-theme-btn" id="theme-toggle" aria-pressed="false">Night Watch</button>
+      </nav>
+    </header>
 
-<main>
-  <section class="pg-hero">
-    <div class="pg-wrap">
+    <section class="pg-hero-inner">
+      <p class="adm-eyebrow">Deterministic Chart Checks · Zero Backend</p>
       <h1>Critique &amp; Repair Playground</h1>
       <p>
         Deterministic chart checks running in your browser with the exact Machado-2009 color math
@@ -151,11 +161,13 @@
         <button class="pg-tab" role="tab" data-scenario="truncated" aria-selected="false">2. Truncated Y-Axis</button>
         <button class="pg-tab" role="tab" data-scenario="spaghetti" aria-selected="false">3. Spaghetti Overplotting</button>
       </div>
-    </div>
-  </section>
+    </section>
+  </div>
+</div>
 
-  <section style="padding: var(--sp-5) 0 var(--sp-8);">
-    <div class="pg-wrap">
+<main class="adm-main">
+  <section class="adm-section" style="padding: 36px 0 56px;">
+    <div class="adm-wrap">
       <div class="pg-grid">
         <!-- Left: Live Chart + CVD Filter -->
         <div class="pg-panel">
@@ -209,16 +221,59 @@
   </section>
 </main>
 
-<footer>
-  <div class="pg-wrap">
-    <p>
-      vizier · zero-backend static playground ·
-      <a href="./">overview</a> ·
-      <a href="reader/">43-form reader</a> ·
-      <a href="https://github.com/lavallee/vizier" rel="noopener">GitHub</a>
-    </p>
+<footer class="adm-footer">
+  <div class="adm-wrap">
+    <div class="adm-footer-top">
+      <a class="adm-footer-brand" href="https://lyra-forge.com" rel="noopener">
+        <img src="lyra-forge-favicon.svg" width="22" height="22" alt="" aria-hidden="true">
+        <span>Lyra Forge OSS</span>
+      </a>
+      <ul class="adm-siblings" aria-label="Lyra Forge Tier 1 OSS tools">
+        <li><a href="https://lavallee.github.io/somm/">somm</a></li>
+        <li><a href="https://lavallee.github.io/milton/">milton</a></li>
+        <li><a href="https://lavallee.github.io/vizier/" aria-current="page">vizier</a></li>
+        <li><a href="https://lavallee.github.io/artoo/">artoo</a></li>
+        <li><a href="https://lavallee.github.io/daymark/">daymark</a></li>
+        <li><a href="https://lavallee.github.io/spindle/">spindle</a></li>
+        <li><a href="https://lavallee.github.io/toucan/">toucan</a></li>
+        <li><a href="https://lavallee.github.io/flip/">flip</a></li>
+        <li><a href="https://lavallee.github.io/yoinker/">yoinker</a></li>
+        <li><a href="https://lavallee.github.io/leyline/">leyline</a></li>
+      </ul>
+    </div>
+    <div class="adm-footer-meta">
+      <span>vizier v0.4.1 · zero-backend static playground · <a href="./">overview</a> · <a href="reader/">43-form guide</a> · <a href="https://github.com/lavallee/vizier" rel="noopener">GitHub</a> · <a href="llms.txt">llms.txt</a></span>
+      <span><a href="https://lyra-forge.com" rel="noopener">lyra-forge.com</a> · <a href="https://lavallee.github.io/" rel="noopener">lavallee.github.io</a></span>
+    </div>
   </div>
 </footer>
+
+<script>
+(() => {
+  "use strict";
+  const themeBtn = document.getElementById("theme-toggle");
+  function syncThemeBtn() {
+    const dark = document.documentElement.dataset.theme === "dark";
+    if (!themeBtn) return;
+    themeBtn.textContent = dark ? "Day Watch" : "Night Watch";
+    themeBtn.setAttribute("aria-pressed", String(dark));
+  }
+  syncThemeBtn();
+  if (themeBtn) {
+    themeBtn.addEventListener("click", () => {
+      const dark = document.documentElement.dataset.theme === "dark";
+      if (dark) {
+        delete document.documentElement.dataset.theme;
+        try { localStorage.setItem("adm-theme", "light"); } catch (e) {}
+      } else {
+        document.documentElement.dataset.theme = "dark";
+        try { localStorage.setItem("adm-theme", "dark"); } catch (e) {}
+      }
+      syncThemeBtn();
+    });
+  }
+})();
+</script>
 
 <script>
 (() => {

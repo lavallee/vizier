@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="color-scheme" content="dark light">
+<meta name="color-scheme" content="light dark">
 <title>vizier · chart judgment for people and agents</title>
 <meta name="description" content="Give your coding agent a graphics desk. vizier picks the chart form from the question your reader is asking — out of 43 documented forms — runs the checks a newsroom applies before publishing, and judges the result. A Claude Code plugin and an MCP server.">
 <meta property="og:title" content="vizier · chart judgment for people and agents">
@@ -16,81 +16,147 @@
 <meta name="twitter:description" content="Give your coding agent a graphics desk. 43 chart forms, deterministic Machado-2009 CVD + structural checks, and an interactive critique playground.">
 <link rel="canonical" href="https://lavallee.github.io/vizier/">
 <link rel="alternate" type="text/markdown" href="llms.txt" title="vizier LLM documentation">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%230a0a0a'/%3E%3Crect x='3' y='8' width='2.4' height='5' fill='%2393c5fd'/%3E%3Crect x='6.8' y='5' width='2.4' height='8' fill='%2386efac'/%3E%3Crect x='10.6' y='3' width='2.4' height='10' fill='%23fca5a5'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="style.css">
+<link rel="icon" type="image/svg+xml" href="lyra-forge-favicon.svg">
+<link rel="stylesheet" href="admiralty-oss.css">
+<script>
+try { if (localStorage.getItem("adm-theme") === "dark") document.documentElement.dataset.theme = "dark"; } catch (e) {}
+</script>
 <style>
-  .hero { padding: var(--sp-7) 0 var(--sp-7); }
-  .cmd-bar {
-    display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3);
-    background: var(--bg-code); border: 1px solid var(--border); border-radius: var(--radius);
-    padding: 8px 10px 8px 14px; margin: var(--sp-5) 0 var(--sp-4); flex-wrap: wrap;
+  /* vizier-specific page refinements atop canonical admiralty-oss.css */
+  .vz-pills {
+    display: inline-flex;
+    gap: 2px;
+    background: var(--watch);
+    padding: 2px;
+    border-radius: var(--radius);
+    border: 1px solid var(--rule-d);
+    flex-shrink: 0;
   }
-  .cmd-bar-left { display: flex; align-items: center; gap: var(--sp-3); min-width: 0; flex: 1 1 320px; }
-  .cmd-pills { display: inline-flex; gap: 4px; background: var(--bg); padding: 3px; border-radius: var(--radius); border: 1px solid var(--border); }
-  .cmd-pill {
-    font-family: var(--font-mono); font-size: var(--text-xs); color: var(--fg-muted);
-    background: transparent; border: none; padding: 4px 8px; border-radius: 3px; cursor: pointer;
-    transition: background var(--motion), color var(--motion);
+  .vz-pill {
+    font: 500 11.5px/1.2 var(--data);
+    color: var(--mist);
+    background: transparent;
+    border: 0;
+    padding: 4px 8px;
+    border-radius: 3px;
+    cursor: pointer;
   }
-  .cmd-pill:hover { color: var(--fg); }
-  .cmd-pill[aria-pressed="true"] { background: var(--bg-code); color: var(--accent); font-weight: 600; }
-  .cmd-text {
-    font-family: var(--font-mono); font-size: var(--text-sm); color: var(--fg);
-    white-space: nowrap; overflow-x: auto; user-select: all;
+  .vz-pill:hover { color: var(--white); }
+  .vz-pill[aria-pressed="true"] {
+    background: var(--night);
+    color: var(--magenta-d);
   }
-  .cmd-text .prompt { color: var(--syn-prompt); user-select: none; margin-right: 6px; }
-  .copy-btn {
-    font-family: var(--font-mono); font-size: var(--text-xs); color: var(--fg);
-    background: var(--bg-alt); border: 1px solid var(--border); border-radius: var(--radius);
-    padding: 6px 12px; cursor: pointer; white-space: nowrap;
-    transition: border-color var(--motion), color var(--motion), background var(--motion);
+  .adm-copy-btn[data-copied="true"] {
+    border-color: var(--stbd);
+    color: var(--stbd);
   }
-  .copy-btn:hover { border-color: var(--accent); color: var(--accent); }
-  .copy-btn[data-copied="true"] { border-color: var(--accent-2); color: var(--accent-2); }
-
-  .proof-fig {
-    margin: var(--sp-5) 0 0; border: 1px solid var(--border); border-radius: var(--radius);
-    background: var(--bg-code); overflow: hidden;
+  .vz-proof-meta {
+    font: 400 12.5px/1.4 var(--data);
+    color: var(--mist);
   }
-  .proof-fig-head {
-    display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3);
-    padding: 8px 14px; border-bottom: 1px solid var(--border); background: var(--bg-alt);
-    font-family: var(--font-mono); font-size: var(--text-xs); color: var(--fg-muted); flex-wrap: wrap;
+  .vz-proof-meta strong { color: var(--white); font-weight: 600; }
+  .vz-proof-meta code { color: var(--magenta-d); font-size: 12px; }
+  .vz-proof-canvas {
+    background: #fcfcfb;
+    padding: 12px;
   }
-  .proof-fig-head strong { color: var(--fg); font-weight: 600; }
-  .proof-fig-body { padding: var(--sp-3); background: #fcfcfb; }
-  .proof-fig-body img { display: block; width: 100%; height: auto; border-radius: 3px; }
-  .proof-fig figcaption {
-    padding: 10px 14px; border-top: 1px solid var(--border);
-    font-size: var(--text-sm); color: var(--fg-muted); display: flex;
-    align-items: center; justify-content: space-between; gap: var(--sp-3); flex-wrap: wrap;
+  .vz-proof-canvas img {
+    width: 100%;
+    height: auto;
+    border-radius: 3px;
   }
+  .vz-proof-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    padding: 10px 14px;
+    border-top: 1px solid var(--rule-d);
+    background: var(--watch);
+    font-size: 13.5px;
+    color: var(--mist);
+  }
+  .vz-proof-foot a {
+    color: var(--magenta-d);
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .vz-proof-foot a:hover { text-decoration: underline; }
+  .vz-code {
+    background: var(--code-bg);
+    color: var(--code-fg);
+    border: 1px solid var(--code-border);
+    border-radius: var(--radius);
+    padding: 14px 18px;
+    margin: 16px 0 24px;
+    overflow-x: auto;
+    font: 400 13px/1.6 var(--data);
+  }
+  .vz-code .p { color: var(--sounding); user-select: none; }
+  .vz-code .c { color: var(--mist); }
+  .vz-code .s { color: var(--magenta-d); }
+  .vz-sub {
+    font: 400 22px/1.2 var(--display);
+    margin: 28px 0 8px;
+  }
+  .vz-agent {
+    margin-top: 24px;
+    border: 1px solid var(--rule);
+    border-radius: var(--radius);
+    background: var(--surface);
+    padding: 18px 20px;
+  }
+  .vz-agent-row {
+    margin: 0 0 10px;
+    font-size: 15px;
+  }
+  .vz-agent-row:last-child { margin-bottom: 0; }
+  .vz-tag {
+    display: inline-block;
+    font: 600 11.5px/1.3 var(--data);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-right: 8px;
+    padding-bottom: 1px;
+  }
+  .vz-link-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 20px;
+    margin-top: 16px;
+    font: 500 14px/1.4 var(--data);
+  }
+  .vz-link-row a { color: var(--accent); text-decoration: none; }
+  .vz-link-row a:hover { text-decoration: underline; }
 </style>
 </head>
 <body>
 
-<header class="site">
-  <div class="wrap">
-    <a class="logo" href="./">
-      <span class="mark">vizier</span>
-      <span class="mark-sub">/ v0.4.1</span>
-    </a>
-    <nav>
-      <a href="#install">install</a>
-      <a href="#decides">what it decides</a>
-      <a href="#critique">critique</a>
-      <a href="playground.html">playground</a>
-      <a href="reader/">chart forms</a>
-      <a class="gh" href="https://github.com/lavallee/vizier" rel="noopener">GitHub</a>
-    </nav>
-  </div>
-</header>
+<div class="adm-hero-band">
+  <div class="adm-wrap">
+    <header class="adm-nav">
+      <a class="adm-brand" href="./">
+        <img src="lyra-forge-favicon.svg" width="24" height="24" alt="" aria-hidden="true">
+        <span class="adm-brand-name">vizier</span>
+        <span class="adm-ver">v0.4.1</span>
+      </a>
+      <nav class="adm-nav-links" aria-label="Primary">
+        <a href="#install">install</a>
+        <a href="#decides">what it does</a>
+        <a href="#compare">compare</a>
+        <a href="playground.html">playground</a>
+        <a href="reader/">43 chart forms</a>
+        <a href="https://github.com/lavallee/vizier" rel="noopener">GitHub</a>
+        <button type="button" class="adm-theme-btn" id="theme-toggle" aria-pressed="false">Night Watch</button>
+      </nav>
+    </header>
 
-<main>
-  <section class="hero">
-    <div class="wrap">
-      <h1>Give your coding agent<span class="brk"> </span>a graphics desk.</h1>
-      <p class="lede">
+    <section class="adm-hero">
+      <p class="adm-eyebrow">Lyra Forge · Chart Judgment &amp; Critique</p>
+      <h1>Give your coding agent a graphics desk.</h1>
+      <p class="adm-lede">
         vizier picks the chart form from the question your reader is asking —
         out of 43 documented forms, with the alternatives that fit your case —
         runs the checks a newsroom applies before publishing, and judges the
@@ -98,125 +164,61 @@
         a decision it can defend.
       </p>
 
-      <div class="cmd-bar" aria-label="Quick run and install command">
-        <div class="cmd-bar-left">
-          <div class="cmd-pills" role="group" aria-label="Command mode">
-            <button type="button" class="cmd-pill" data-cmd="uvx --from datavizier vizier doctor" aria-pressed="true">try</button>
-            <button type="button" class="cmd-pill" data-cmd="uv tool install datavizier" aria-pressed="false">install</button>
+      <div class="adm-cta-row">
+        <div class="adm-cmdbar" role="region" aria-label="Quick run and install command">
+          <div class="vz-pills" role="group" aria-label="Command mode">
+            <button type="button" class="vz-pill" data-cmd="uvx --from datavizier vizier doctor" aria-pressed="true">try</button>
+            <button type="button" class="vz-pill" data-cmd="uv tool install datavizier" aria-pressed="false">install</button>
           </div>
-          <span class="cmd-text"><span class="prompt">$</span><span id="hero-cmd">uvx --from datavizier vizier doctor</span></span>
+          <code><span class="adm-prompt">$ </span><span id="hero-cmd">uvx --from datavizier vizier doctor</span></code>
+          <button type="button" class="adm-copy-btn" id="hero-copy">Copy</button>
         </div>
-        <button type="button" class="copy-btn" id="hero-copy">Copy</button>
+        <a class="adm-btn-primary" href="playground.html">Try the Critique Playground &rarr;</a>
+        <a class="adm-btn-ghost" href="reader/">Browse 43 chart forms</a>
       </div>
 
-      <div class="hero-cta" style="margin-top: var(--sp-4);">
-        <a class="btn" href="playground.html">Try the Critique Playground →</a>
-        <a class="btn btn-ghost" href="#install">Install the plugin</a>
-        <a class="btn btn-ghost" href="reader/">Browse 43 chart forms</a>
-      </div>
-
-      <figure class="proof-fig">
-        <div class="proof-fig-head">
-          <span><strong>Before / After Critique &amp; Repair</strong> · Machado-2009 CVD Strip</span>
-          <span>computed by <code>vizier analyze</code> + <code>vizier show</code></span>
+      <figure class="adm-panel" style="margin: 0;">
+        <div class="adm-panel-bar">
+          <span class="vz-proof-meta"><strong>Before / After Critique &amp; Repair</strong> · Machado-2009 CVD Strip</span>
+          <span class="vz-proof-meta">computed by <code>vizier analyze</code> + <code>vizier show</code></span>
         </div>
-        <div class="proof-fig-body">
+        <div class="vz-proof-canvas">
           <img src="critique-repair-proof.svg" width="960" height="580" alt="Before and after vizier deterministic critique and repair showing red/green deuteranopia collapse fixed with Machado-2009 CVD-safe palette and zero baseline">
         </div>
-        <figcaption>
-          <span>Deterministic checks catch red/green CVD collapse (ΔE 6.3), series-colored text, and truncated baselines before publishing.</span>
-          <a href="playground.html">Test these flaws live in the playground →</a>
+        <figcaption class="vz-proof-foot">
+          <span>Deterministic checks catch red/green CVD collapse (&Delta;E 6.3), series-colored text, and truncated baselines before publishing.</span>
+          <a href="playground.html">Test these flaws live in the playground &rarr;</a>
         </figcaption>
       </figure>
+    </section>
+  </div>
+</div>
 
-      <div class="agent">
-        <p class="turn you">Chart how each of five districts splits its budget across four funds.</p>
-        <p class="turn call">chart-design → vizier <span class="op">recommend_form</span></p>
-<pre class="turn out">stacked-bar          Part-to-whole · Magnitude
-  when NOT to use    reader needs to compare a middle segment
-  reach for instead  grouped-bar, small-multiples</pre>
-        <p class="turn said">
-          Horizontal stacked bars, one per district. Fix the fund order across
-          all five and put the fund the story is about against the baseline —
-          only the first and last segments share one, so those are the
-          comparable ones. Sorted by share, not alphabetically.
-        </p>
-      </div>
-    </div>
-  </section>
-
-  <section id="install" class="section">
-    <div class="wrap">
-      <h2>Install</h2>
-      <p class="section-lede">
-        The primary way to use vizier is as a plugin for your coding agent,
-        where it fires before a chart gets built. Two skills — one that decides
-        a chart, one that critiques one — plus vizier's MCP server, so the same
-        answers are available as tools.
-      </p>
-
-<pre class="code"><span class="c"># in Claude Code</span>
-<span class="prompt">/</span>plugin marketplace add lyra-forge/marketplace
-<span class="prompt">/</span>plugin install vizier@lyra-forge</pre>
-
-      <p class="section-lede">
-        The skills drive the <code>vizier</code> CLI, which installs separately
-        — the PyPI distribution is <code>datavizier</code> (the bare name was
-        taken; the import package and command are both <code>vizier</code>):
-      </p>
-
-<pre class="code"><span class="prompt">$</span> uv tool install datavizier      <span class="c"># or: pip install datavizier</span>
-<span class="prompt">$</span> vizier doctor                   <span class="c"># what's live, what's missing, and how to fix it</span></pre>
-
-      <p class="section-lede">
-        Start a new session and ask for a chart. Python 3.12+. Nothing in the
-        core needs a key, a network call, or a proprietary dependency.
-      </p>
-
-      <h3 class="sub">Or use it directly</h3>
-
-<pre class="code"><span class="prompt">$</span> vizier recommend-form <span class="str">"composition of a total over time"</span> --n-series 5
-<span class="prompt">$</span> vizier patterns show stacked-area   <span class="c"># when to use, when NOT, mistakes, checklist</span>
-<span class="prompt">$</span> vizier guide <span class="str">"district budget module with a per-pupil trend"</span>
-<span class="prompt">$</span> vizier analyze chart.svg            <span class="c"># structural + color checks on what you built</span>
-<span class="prompt">$</span> vizier critique chart.png           <span class="c"># corpus-backed review (optional extra + key)</span></pre>
-
-      <h3 class="sub">Any MCP client</h3>
-
-<pre class="code"><span class="prompt">$</span> claude mcp add vizier -- vizier mcp</pre>
-
-      <p class="section-lede">
-        Cursor, Claude Desktop, or a charting tool of your own can call the
-        same decisions rather than re-deriving them. Setup and troubleshooting:
-        <a href="https://github.com/lavallee/vizier/blob/main/docs/mcp-setup.md">docs/mcp-setup.md</a>.
-      </p>
-    </div>
-  </section>
-
-  <section id="decides" class="section section-alt">
-    <div class="wrap">
+<main class="adm-main">
+  <section id="decides" class="adm-section">
+    <div class="adm-wrap">
       <h2>What it does</h2>
-      <p class="section-lede">
-        Everything below except critique is deterministic — no LLM, no keys, no
-        network. Someone asked to see their data; vizier shows them how, with
+      <p class="adm-section-lead">
+        Everything below except corpus critique is deterministic — no LLM, no keys,
+        no network. Someone asked to see their data; vizier shows them how, with
         the best form first and the trade-offs stated.
       </p>
 
-      <div class="row-list">
-        <div class="row">
+      <ul class="adm-rows">
+        <li class="adm-row">
           <h3>Look first: what is in this table?</h3>
           <p>
             <code>vizier explore data.csv</code> draws a contact sheet before
             anyone has a claim — every field's distribution and oddities,
-            what's missing together, the measures that move together (with
-            the rows that drive them, and what's left when a likely confounder
-            is held fixed), group differences, trends and outliers. It counts
-            the comparisons it made and says that a pattern found by looking
-            at many is a lead, not a finding. Each view hands off to
+            what's missing together, the measures that move together (with the
+            rows that drive them, and what's left when a likely confounder is
+            held fixed), group differences, trends and outliers. It counts the
+            comparisons it made and says that a pattern found by looking at
+            many is a lead, not a finding. Each view hands off to
             <code>show</code>.
           </p>
-        </div>
-        <div class="row">
+        </li>
+        <li class="adm-row">
           <h3>Show a table, drawn from its own rows</h3>
           <p>
             <code>vizier show data.csv --for "&lt;your claim&gt;"</code> profiles
@@ -228,8 +230,8 @@
             build the chart in Datawrapper, or hand a neutral spec to your own
             renderer.
           </p>
-        </div>
-        <div class="row">
+        </li>
+        <li class="adm-row">
           <h3>Which form answers the reader's question</h3>
           <p>
             Describe the comparison and the data shape; get the form that fits
@@ -240,9 +242,9 @@
             where the judgment is: two forms that disagree on the same data are
             telling you what the data is.
           </p>
-        </div>
-        <div class="row">
-          <h3>The questions a graphics desk asks before publishing</h3>
+        </li>
+        <li class="adm-row">
+          <h3>The questions a graphics desk asks</h3>
           <p>
             <code>vizier guide</code> returns the honesty checks for the job at
             hand: what benchmark makes this number interpretable, percent
@@ -251,18 +253,18 @@
             nominal or adjusted. Answer them in the chart and caption — an
             acknowledged gap is honest, a silent one is the defect.
           </p>
-        </div>
-        <div class="row">
-          <h3>Whether the chart you built says what you meant</h3>
+        </li>
+        <li class="adm-row">
+          <h3>Whether the chart says what you meant</h3>
           <p>
             Point <code>vizier analyze</code> at a rendered SVG or HTML and get
             the structural checks plus the palette it <em>actually</em> renders
             — data color separated from axis and grid chrome. It reads what the
             library did, not what you intended.
           </p>
-        </div>
-        <div class="row">
-          <h3>What a corpus of critics would say about it</h3>
+        </li>
+        <li class="adm-row">
+          <h3>What a corpus of critics would say</h3>
           <p>
             <code>vizier critique &lt;image&gt;</code> retrieves the form's
             reading checklist and relevant critical writing — award commentary,
@@ -270,70 +272,59 @@
             review that cites prior art instead of asserting taste. The one path
             that uses an LLM, and the one that's optional.
           </p>
-        </div>
-        <div class="row">
-          <h3>Color, once, and then stop thinking about it</h3>
+        </li>
+        <li class="adm-row">
+          <h3>Color, once, then stop thinking about it</h3>
           <p>
-            The last five percent of a good chart and the first ninety percent
-            of most chart advice. <code>suggest-palette</code> and
-            <code>suggest-ramp</code> return categorical palettes and ordinal
-            ramps that have already cleared colorblind separation, contrast, and
-            lightness checks, so there's nothing left to eyeball;
+            <code>suggest-palette</code> and <code>suggest-ramp</code> return
+            categorical palettes and ordinal ramps that have already cleared
+            Machado-2009 colorblind separation, contrast, and lightness checks;
             <code>validate</code> checks one you were handed. A request that
             can't be met exactly returns the best valid answer and what to
-            change. Then go
-            back to the two rules that matter more than any hue: ordered color
-            for ordered data, and never let color carry meaning alone.
+            change.
           </p>
-        </div>
-        <div class="row">
+        </li>
+        <li class="adm-row">
           <h3>Built to be called, not read</h3>
           <p>
-            A plugin, an MCP server, and a CLI over the same library, so an
-            agent or a charting tool asks vizier for the decision instead of
-            re-deriving it from a half-remembered rule. The core installs with
-            no keys and no heavyweight dependencies; retrieval and LLM critique
-            are opt-in extras.
+            A Claude Code plugin, an MCP server, and a CLI over the same Python
+            library, so an agent or charting tool asks vizier for the decision
+            instead of re-deriving it from a half-remembered rule. The core
+            installs with no keys and no heavyweight dependencies; retrieval
+            and LLM critique are opt-in extras.
           </p>
-        </div>
+        </li>
+      </ul>
+
+      <div class="vz-agent" aria-label="Example agent exchange">
+        <p class="vz-agent-row"><span class="vz-tag adm-st-person">Person</span>Chart how each of five districts splits its budget across four funds.</p>
+        <p class="vz-agent-row"><span class="vz-tag adm-st-agent">Agent</span><code>vizier recommend-form</code> &rarr; <code>stacked-bar</code> (Part-to-whole · Magnitude). When NOT to use: reader needs to compare a middle segment. Reach for instead: <code>grouped-bar</code>, <code>small-multiples</code>.</p>
+        <p class="vz-agent-row" style="color: var(--muted);">Horizontal stacked bars, one per district. Fix the fund order across all five and put the fund the story is about against the baseline — only the first and last segments share one, so those are the comparable ones. Sorted by share, not alphabetically.</p>
+      </div>
+
+      <div class="adm-source">
+        <strong>43 forms, nine families, live demos:</strong> The
+        <a href="reader/">chart-forms guide</a> sorts by the question your
+        reader is asking — what moves, how does it split, what's the order —
+        generated from the same data <code>vizier recommend-form</code> answers
+        with, and built as an <a href="https://lavallee.github.io/artoo/">artoo</a> artifact.
       </div>
     </div>
   </section>
 
-  <section class="section">
-    <div class="wrap">
-      <h2>The chart-forms guide</h2>
-      <div class="callout">
-        <h3>43 forms, nine families, live demos</h3>
-        <p>
-          Most chart catalogs sort by what a chart <em>looks like</em>. This one
-          sorts by the question your reader is asking — what moves, how does it
-          split, what's the order — and lands on the form that answers it. Every
-          pattern carries when it earns its place, when to reach for something
-          else, the mistakes even good people make, and a live demo you can
-          drive. Generated from the same data vizier answers
-          <code>recommend-form</code> with.
-        </p>
-        <a class="btn" href="reader/">Open the guide →</a>
-      </div>
-    </div>
-  </section>
-
-  <section id="critique" class="section section-alt">
-    <div class="wrap">
+  <section id="critique" class="adm-section">
+    <div class="adm-wrap">
       <h2>Propose and judge, from one set of thresholds</h2>
-      <p class="section-lede">
+      <p class="adm-section-lead">
         vizier started as a critic and grew a generator, and they're colocated
         on purpose: the thresholds that let it <em>suggest</em> a form are the
         thresholds it <em>critiques</em> against. What it proposes is what it
-        would pass. Held apart, the two can be pointed at each other — a
-        generator proposes, the critic pushes back.
+        would pass.
       </p>
 
-      <div class="duo">
-        <div class="half">
-          <span class="kind">decide</span>
-          <h3>Give me one that's right</h3>
+      <ul class="adm-rows">
+        <li class="adm-row">
+          <h3>Decide: give me one that's right</h3>
           <p>
             Form recommendation against a documented library, the journalism
             checks for the job, validated color, and the figure itself, drawn
@@ -341,97 +332,172 @@
             returned. A request that can't be met exactly gets the best valid
             answer and what to change.
           </p>
-        </div>
-        <div class="half">
-          <span class="kind">critique</span>
-          <h3>Is this one right?</h3>
+        </li>
+        <li class="adm-row">
+          <h3>Critique: is this one right?</h3>
           <p>
             Structural and color checks straight from the artifact, the form's
             reading checklist answered against the chart, and
             retrieval-augmented judgment against a corpus of critical writing —
             with prior art cited.
           </p>
-        </div>
-      </div>
+        </li>
+      </ul>
 
-      <div class="callout" style="margin-top: var(--sp-6);">
-        <h3>Interactive critique playground (zero backend)</h3>
-        <p>
-          Try vizier's deterministic checks live in your browser on three real failure modes —
-          red/green CVD collapse, truncated bar baselines, and spaghetti overplotting — with
-          SVG <code>feColorMatrix</code> color-vision simulation and <code>#state=</code> URL sharing.
-        </p>
-        <a class="btn" href="playground.html">Open critique playground →</a>
-      </div>
-
-      <p class="section-lede" style="margin-top: var(--sp-6)">
-        The critique path routes LLM calls through
-        <a href="https://github.com/lavallee/somm" rel="noopener">somm</a>, a
-        self-hosted gateway on PyPI; supply a key in <code>.env</code>, or swap
-        in any client by adapting one small module. Measured lift: folding the
+      <div class="adm-source">
+        <strong>Measured lift &amp; interactive proof:</strong> Folding
         computable findings into a critique moved alignment from 2 to 5 on the
-        focused color A/B under <code>evals/</code>.
-      </p>
+        focused color A/B under <code>evals/</code> (routed via
+        <a href="https://lavallee.github.io/somm/">somm</a> when LLM critique is
+        enabled). Test the exact Machado-2009 color math and structural checks
+        offline in the <a href="playground.html">Critique Playground &rarr;</a>.
+      </div>
     </div>
   </section>
 
-  <section class="section">
-    <div class="wrap">
-      <h2>vizier &amp; artoo</h2>
-      <p class="section-lede">
-        vizier decides and judges the chart.
-        <a href="https://github.com/lavallee/artoo" rel="noopener">artoo</a>
-        builds and ships the page it lives on — a self-contained HTML mini-site
-        that carries the research behind the presentation, with provenance and
-        deployment. They meet at the artifact: artoo owns packaging and
-        publication, vizier owns whether the graphic on the page earns its
-        place. The chart-forms guide linked above is an artoo artifact.
+  <section id="compare" class="adm-section">
+    <div class="adm-wrap">
+      <h2>When to use vizier (and when not to)</h2>
+      <p class="adm-section-lead">
+        vizier is a graphics desk and pre-publish gate — not a replacement for
+        your charting library or BI platform.
       </p>
-      <p class="section-lede">
-        More generally, vizier is built to be <em>asked</em>. Any renderer or
-        generator can call it for the form and the color instead of re-deriving
-        them, and the same thresholds serve both directions — see
-        <a href="https://github.com/lavallee/vizier/blob/main/PRINCIPLES.md">PRINCIPLES.md</a>.
-      </p>
+      <div class="adm-table-wrap" role="region" tabindex="0" aria-label="Comparison with adjacent tools">
+        <table class="adm-table">
+          <thead>
+            <tr>
+              <th scope="col">Tool</th>
+              <th scope="col">Best fit</th>
+              <th scope="col">Deterministic checks &amp; CVD</th>
+              <th scope="col">Choose it instead when&hellip;</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>vizier</strong></td>
+              <td>Chart form selection (43 forms), pre-publish honesty checks, Machado-2009 CVD validation, and corpus-backed critique for agents and analysts.</td>
+              <td>Deterministic SVG/HTML analysis, CVD separation &Delta;E checks, baseline &amp; overplotting rules; optional LLM critique.</td>
+              <td>You want an agent or pipeline to defend its chart choice and verify rendered output before shipping.</td>
+            </tr>
+            <tr>
+              <td><strong>Matplotlib / Vega-Lite / ggplot2</strong></td>
+              <td>Low-level programmatic rendering of bespoke statistical graphics and custom visual grammars.</td>
+              <td>Full rendering control, but no built-in form advisor, journalism honesty checklist, or post-render CVD audit.</td>
+              <td>You already know the exact visual encoding and need fine-grained programmatic rendering (pair with <code>vizier analyze</code>).</td>
+            </tr>
+            <tr>
+              <td><strong>Datawrapper / Observable</strong></td>
+              <td>Interactive newsroom chart authoring, hosted embeds, and reactive JavaScript data notebooks.</td>
+              <td>Strong defaults and interactive templates, but hosted/GUI-first rather than a local CLI/MCP gate.</td>
+              <td>You want a visual editor or hosted interactive embed (vizier can also push specs to Datawrapper).</td>
+            </tr>
+            <tr>
+              <td><strong>Raw LLM prompting</strong></td>
+              <td>One-off exploratory code generation when visual accuracy is not audited.</td>
+              <td>No deterministic SVG inspection, no computed CVD math, and inconsistent chart-form judgment across runs.</td>
+              <td>You are throwing away the plot immediately and do not care about colorblind legibility or baseline honesty.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
     </div>
   </section>
 
-  <section class="section section-alt">
-    <div class="wrap">
-      <h2>Status</h2>
-      <p class="section-lede">
-        v0.4.1 · MIT licensed. What the corpus draws on, and the philosophy
-        behind distilling broad expert taste into a determination, are in
-        <a href="https://github.com/lavallee/vizier/blob/main/INFLUENCES.md">INFLUENCES.md</a>;
-        the house posture on charts is in
-        <a href="https://github.com/lavallee/vizier/blob/main/PRINCIPLES.md">PRINCIPLES.md</a>.
+  <section id="install" class="adm-section">
+    <div class="adm-wrap">
+      <h2>Install &amp; use</h2>
+      <p class="adm-section-lead">
+        Install once as a coding-agent plugin, MCP server, or local CLI. Python
+        3.12+. The PyPI distribution is <code>datavizier</code> (the import
+        package and command are both <code>vizier</code>). Nothing in the core
+        needs a key, a network call, or a proprietary dependency.
       </p>
-      <p><a class="btn" href="https://github.com/lavallee/vizier" rel="noopener">Star on GitHub →</a></p>
+
+      <h3 class="vz-sub">Claude Code plugin + CLI</h3>
+<pre class="vz-code"><span class="c"># in Claude Code</span>
+<span class="p">/</span>plugin marketplace add lyra-forge/marketplace
+<span class="p">/</span>plugin install vizier@lyra-forge
+
+<span class="c"># CLI (PyPI distribution: datavizier)</span>
+<span class="p">$ </span>uv tool install datavizier      <span class="c"># or: pip install datavizier</span>
+<span class="p">$ </span>vizier doctor                   <span class="c"># what's live, what's missing, and how to fix it</span></pre>
+
+      <h3 class="vz-sub">Direct CLI &amp; MCP</h3>
+<pre class="vz-code"><span class="p">$ </span>vizier recommend-form <span class="s">"composition of a total over time"</span> --n-series 5
+<span class="p">$ </span>vizier patterns show stacked-area   <span class="c"># when to use, when NOT, mistakes, checklist</span>
+<span class="p">$ </span>vizier guide <span class="s">"district budget module with a per-pupil trend"</span>
+<span class="p">$ </span>vizier analyze chart.svg            <span class="c"># structural + color checks on what you built</span>
+<span class="p">$ </span>vizier critique chart.png           <span class="c"># corpus-backed review (optional extra + key)</span>
+<span class="p">$ </span>claude mcp add vizier -- vizier mcp</pre>
+
+      <div class="adm-source">
+        <strong>vizier &amp; artoo:</strong> vizier decides and judges the
+        chart; <a href="https://lavallee.github.io/artoo/">artoo</a> builds and
+        ships the self-contained HTML artifact it lives on. Status:
+        <code>v0.4.1</code> · MIT licensed ·
+        <a href="https://github.com/lavallee/vizier/blob/main/PRINCIPLES.md">PRINCIPLES.md</a> ·
+        <a href="https://github.com/lavallee/vizier/blob/main/INFLUENCES.md">INFLUENCES.md</a> ·
+        <a href="https://github.com/lavallee/vizier/blob/main/docs/mcp-setup.md">MCP setup</a>.
+      </div>
     </div>
   </section>
 </main>
 
-<footer>
-  <div class="wrap">
-    <p>
-      vizier · <a href="https://github.com/lavallee/vizier" rel="noopener">source</a> ·
-      <a href="https://pypi.org/project/datavizier/" rel="noopener">PyPI</a> ·
-      <a href="https://github.com/lavallee/vizier/blob/main/LICENSE">MIT license</a> ·
-      <a href="https://github.com/lavallee/vizier/blob/main/CHANGELOG.md">changelog</a> ·
-      <a href="https://github.com/lavallee/vizier/blob/main/INFLUENCES.md">influences</a> ·
-      <a href="playground.html">critique playground</a> ·
-      <a href="reader/">chart-forms guide</a> ·
-      <a href="llms.txt">llms.txt</a>
-    </p>
+<footer class="adm-footer">
+  <div class="adm-wrap">
+    <div class="adm-footer-top">
+      <a class="adm-footer-brand" href="https://lyra-forge.com" rel="noopener">
+        <img src="lyra-forge-favicon.svg" width="22" height="22" alt="" aria-hidden="true">
+        <span>Lyra Forge OSS</span>
+      </a>
+      <ul class="adm-siblings" aria-label="Lyra Forge Tier 1 OSS tools">
+        <li><a href="https://lavallee.github.io/somm/">somm</a></li>
+        <li><a href="https://lavallee.github.io/milton/">milton</a></li>
+        <li><a href="https://lavallee.github.io/vizier/" aria-current="page">vizier</a></li>
+        <li><a href="https://lavallee.github.io/artoo/">artoo</a></li>
+        <li><a href="https://lavallee.github.io/daymark/">daymark</a></li>
+        <li><a href="https://lavallee.github.io/spindle/">spindle</a></li>
+        <li><a href="https://lavallee.github.io/toucan/">toucan</a></li>
+        <li><a href="https://lavallee.github.io/flip/">flip</a></li>
+        <li><a href="https://lavallee.github.io/yoinker/">yoinker</a></li>
+        <li><a href="https://lavallee.github.io/leyline/">leyline</a></li>
+      </ul>
+    </div>
+    <div class="adm-footer-meta">
+      <span>vizier v0.4.1 · MIT license · <a href="https://github.com/lavallee/vizier" rel="noopener">GitHub</a> · <a href="https://pypi.org/project/datavizier/" rel="noopener">PyPI</a> · <a href="playground.html">playground</a> · <a href="reader/">43-form guide</a> · <a href="llms.txt">llms.txt</a></span>
+      <span><a href="https://lyra-forge.com" rel="noopener">lyra-forge.com</a> · <a href="https://lavallee.github.io/" rel="noopener">lavallee.github.io</a></span>
+    </div>
   </div>
 </footer>
 
 <script>
 (() => {
   "use strict";
+  const themeBtn = document.getElementById("theme-toggle");
+  function syncThemeBtn() {
+    const dark = document.documentElement.dataset.theme === "dark";
+    if (!themeBtn) return;
+    themeBtn.textContent = dark ? "Day Watch" : "Night Watch";
+    themeBtn.setAttribute("aria-pressed", String(dark));
+  }
+  syncThemeBtn();
+  if (themeBtn) {
+    themeBtn.addEventListener("click", () => {
+      const dark = document.documentElement.dataset.theme === "dark";
+      if (dark) {
+        delete document.documentElement.dataset.theme;
+        try { localStorage.setItem("adm-theme", "light"); } catch (e) {}
+      } else {
+        document.documentElement.dataset.theme = "dark";
+        try { localStorage.setItem("adm-theme", "dark"); } catch (e) {}
+      }
+      syncThemeBtn();
+    });
+  }
+
   const cmdEl = document.getElementById("hero-cmd");
   const copyBtn = document.getElementById("hero-copy");
-  const pills = document.querySelectorAll(".cmd-pill");
+  const pills = document.querySelectorAll(".vz-pill");
   let currentCmd = cmdEl ? cmdEl.textContent.trim() : "uvx --from datavizier vizier doctor";
 
   pills.forEach(btn => {
@@ -467,6 +533,5 @@
   }
 })();
 </script>
-
 </body>
 </html>
