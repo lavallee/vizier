@@ -1,0 +1,933 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<title>Critique Playground · vizier</title>
+<meta name="description" content="Zero-backend interactive chart critique playground for vizier. Inspect truncated axes, Machado-2009 color-vision deficiency failures, and spaghetti overplotting with live repairs and URL-hash sharing.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%230a0a0a'/%3E%3Crect x='3' y='8' width='2.4' height='5' fill='%2393c5fd'/%3E%3Crect x='6.8' y='5' width='2.4' height='8' fill='%2386efac'/%3E%3Crect x='10.6' y='3' width='2.4' height='10' fill='%23fca5a5'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+<style>
+  .pg-wrap { max-width: 1080px; margin: 0 auto; padding: 0 var(--sp-5); }
+  .pg-hero { padding: var(--sp-6) 0 var(--sp-5); border-bottom: 1px solid var(--border); }
+  .pg-hero h1 { font-size: var(--text-2xl); line-height: 1.1; margin: 0 0 var(--sp-2); letter-spacing: -0.02em; }
+  .pg-hero p { margin: 0; color: var(--fg-muted); max-width: 720px; }
+
+  .pg-tabs { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin: var(--sp-5) 0 var(--sp-4); }
+  .pg-tab {
+    font-family: var(--font-mono); font-size: var(--text-sm);
+    padding: 8px 14px; border-radius: var(--radius);
+    border: 1px solid var(--border); background: var(--bg-code); color: var(--fg-muted);
+    cursor: pointer; transition: border-color var(--motion), color var(--motion), background var(--motion);
+  }
+  .pg-tab:hover { color: var(--fg); border-color: var(--fg-dim); }
+  .pg-tab[aria-selected="true"] { background: var(--accent); color: var(--bg); border-color: var(--accent); font-weight: 600; }
+
+  .pg-grid { display: grid; grid-template-columns: 1.35fr 1fr; gap: var(--sp-5); margin-bottom: var(--sp-7); align-items: start; }
+  @media (max-width: 860px) { .pg-grid { grid-template-columns: 1fr; } }
+
+  .pg-panel {
+    border: 1px solid var(--border); border-radius: var(--radius);
+    background: var(--bg-alt); padding: var(--sp-5);
+  }
+  .pg-panel h2 { font-size: var(--text-md); font-family: var(--font-mono); margin: 0 0 var(--sp-3); color: var(--fg); display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2); }
+
+  .pg-stage {
+    background: #fcfcfb; border: 1px solid var(--border); border-radius: var(--radius);
+    padding: var(--sp-3); overflow: hidden;
+  }
+  .pg-stage svg { display: block; width: 100%; height: auto; }
+
+  .pg-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sp-3); margin-top: var(--sp-4); }
+  .pg-cvd-group { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .pg-label-sm { font-family: var(--font-mono); font-size: var(--text-xs); color: var(--fg-dim); text-transform: uppercase; letter-spacing: 0.06em; margin-right: 4px; }
+
+  .pg-pill {
+    font-family: var(--font-mono); font-size: var(--text-xs);
+    padding: 5px 10px; border-radius: var(--radius);
+    border: 1px solid var(--border); background: var(--bg-code); color: var(--fg-muted);
+    cursor: pointer;
+  }
+  .pg-pill:hover { color: var(--fg); }
+  .pg-pill[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, var(--bg-code)); font-weight: 600; }
+
+  .pg-actions { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin-top: var(--sp-4); }
+  .pg-btn {
+    font-family: var(--font-mono); font-size: var(--text-xs);
+    padding: 7px 12px; border-radius: var(--radius);
+    border: 1px solid var(--border); background: var(--bg-code); color: var(--fg);
+    cursor: pointer;
+  }
+  .pg-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .pg-btn-primary { background: var(--accent); color: var(--bg); border-color: var(--accent); font-weight: 600; }
+  .pg-btn-primary:hover { color: var(--bg); opacity: 0.92; }
+
+  .pg-controls { display: flex; flex-direction: column; gap: var(--sp-4); margin-bottom: var(--sp-5); padding-bottom: var(--sp-5); border-bottom: 1px solid var(--border); }
+  .pg-ctrl { display: flex; flex-direction: column; gap: 6px; }
+  .pg-ctrl-row { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); }
+  .pg-ctrl label { font-size: var(--text-sm); color: var(--fg); font-weight: 500; }
+  .pg-ctrl .val { font-family: var(--font-mono); font-size: var(--text-xs); color: var(--accent); }
+  .pg-ctrl input[type="range"] { width: 100%; accent-color: var(--accent); }
+  .pg-seg { display: flex; gap: 6px; flex-wrap: wrap; }
+
+  .pg-verdict {
+    font-family: var(--font-mono); font-size: var(--text-xs); font-weight: 700;
+    padding: 3px 8px; border-radius: 3px; text-transform: uppercase; letter-spacing: 0.05em;
+  }
+  .pg-verdict.pass { background: color-mix(in srgb, var(--ok) 18%, transparent); color: #34d399; border: 1px solid color-mix(in srgb, var(--ok) 45%, transparent); }
+  .pg-verdict.fail { background: color-mix(in srgb, var(--danger) 18%, transparent); color: #f87171; border: 1px solid color-mix(in srgb, var(--danger) 45%, transparent); }
+  .pg-verdict.warn { background: color-mix(in srgb, var(--warn) 18%, transparent); color: #fbbf24; border: 1px solid color-mix(in srgb, var(--warn) 45%, transparent); }
+  @media (prefers-color-scheme: light) {
+    .pg-verdict.pass { color: #047857; }
+    .pg-verdict.fail { color: #b91c1c; }
+    .pg-verdict.warn { color: #b45309; }
+  }
+
+  .pg-checks { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: var(--sp-2); }
+  .pg-check {
+    border: 1px solid var(--border); border-radius: var(--radius);
+    background: var(--bg-code); padding: 10px 12px; font-size: var(--text-sm);
+  }
+  .pg-check-head { display: flex; align-items: center; gap: 8px; font-family: var(--font-mono); font-size: var(--text-xs); margin-bottom: 4px; }
+  .pg-tag { font-weight: 700; padding: 1px 5px; border-radius: 2px; }
+  .pg-tag.pass { color: #34d399; background: color-mix(in srgb, var(--ok) 16%, transparent); }
+  .pg-tag.fail { color: #f87171; background: color-mix(in srgb, var(--danger) 16%, transparent); }
+  .pg-tag.warn { color: #fbbf24; background: color-mix(in srgb, var(--warn) 16%, transparent); }
+  @media (prefers-color-scheme: light) {
+    .pg-tag.pass { color: #047857; }
+    .pg-tag.fail { color: #b91c1c; }
+    .pg-tag.warn { color: #b45309; }
+  }
+  .pg-check p { margin: 0; color: var(--fg-muted); font-size: 13px; line-height: 1.45; }
+
+  .pg-swatches { display: flex; gap: 6px; flex-wrap: wrap; margin-top: var(--sp-3); }
+  .pg-swatch { display: inline-flex; align-items: center; gap: 6px; font-family: var(--font-mono); font-size: 11px; color: var(--fg-muted); padding: 3px 7px; border: 1px solid var(--border); border-radius: 3px; background: var(--bg-code); }
+  .pg-swatch i { width: 10px; height: 10px; border-radius: 2px; display: inline-block; }
+
+  .pg-cli-box { margin-top: var(--sp-5); padding-top: var(--sp-4); border-top: 1px solid var(--border); }
+  .pg-cli-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--sp-2); }
+  .pg-cli-box pre { margin: 0; padding: 12px 14px; font-size: 12px; }
+</style>
+</head>
+<body>
+
+<header class="site">
+  <div class="pg-wrap" style="display:flex;align-items:center;justify-content:space-between;padding-top:var(--sp-3);padding-bottom:var(--sp-3);gap:var(--sp-5);">
+    <a class="logo" href="./">
+      <span class="mark">vizier</span>
+      <span class="mark-sub">/ playground</span>
+    </a>
+    <nav>
+      <a href="./">overview</a>
+      <a href="reader/">chart forms</a>
+      <a href="playground.html" style="color:var(--fg);">playground</a>
+      <a class="gh" href="https://github.com/lavallee/vizier" rel="noopener">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="pg-hero">
+    <div class="pg-wrap">
+      <h1>Critique &amp; Repair Playground</h1>
+      <p>
+        Deterministic chart checks running in your browser with the exact Machado-2009 color math
+        and structural rules from <code>vizier analyze</code>. Toggle flaws, preview color-vision
+        deficiency via SVG <code>feColorMatrix</code>, and share any state via <code>#state=</code>.
+      </p>
+      <div class="pg-tabs" role="tablist" aria-label="Critique scenarios">
+        <button class="pg-tab" role="tab" data-scenario="cvd" aria-selected="true">1. Red/Green CVD Failure</button>
+        <button class="pg-tab" role="tab" data-scenario="truncated" aria-selected="false">2. Truncated Y-Axis</button>
+        <button class="pg-tab" role="tab" data-scenario="spaghetti" aria-selected="false">3. Spaghetti Overplotting</button>
+      </div>
+    </div>
+  </section>
+
+  <section style="padding: var(--sp-5) 0 var(--sp-8);">
+    <div class="pg-wrap">
+      <div class="pg-grid">
+        <!-- Left: Live Chart + CVD Filter -->
+        <div class="pg-panel">
+          <h2>
+            <span id="stage-title">Chart preview</span>
+            <span id="cvd-badge" class="pg-verdict pass" style="font-weight:500;">Normal vision</span>
+          </h2>
+          <div class="pg-stage" id="chart-stage"></div>
+
+          <div class="pg-toolbar">
+            <div class="pg-cvd-group" role="group" aria-label="Color vision simulation">
+              <span class="pg-label-sm">CVD filter:</span>
+              <button class="pg-pill" data-cvd="normal" aria-pressed="true">Normal</button>
+              <button class="pg-pill" data-cvd="deutan" aria-pressed="false">Deuteranopia</button>
+              <button class="pg-pill" data-cvd="protan" aria-pressed="false">Protanopia</button>
+              <button class="pg-pill" data-cvd="tritan" aria-pressed="false">Tritanopia</button>
+              <button class="pg-pill" data-cvd="achrom" aria-pressed="false">Achromatopsia</button>
+            </div>
+          </div>
+
+          <div class="pg-swatches" id="palette-swatches"></div>
+
+          <div class="pg-actions">
+            <button class="pg-btn pg-btn-primary" id="btn-repair">Apply vizier repair</button>
+            <button class="pg-btn" id="btn-reset">Reset to flawed</button>
+            <button class="pg-btn" id="btn-share">Copy #state= share link</button>
+          </div>
+
+          <div class="pg-cli-box">
+            <div class="pg-cli-head">
+              <span class="pg-label-sm">Reproduce with vizier CLI</span>
+              <button class="pg-btn" id="btn-copy-cli">Copy command</button>
+            </div>
+            <pre class="code" id="cli-command"></pre>
+          </div>
+        </div>
+
+        <!-- Right: Interactive Controls + Live Deterministic Findings -->
+        <div class="pg-panel">
+          <h2>
+            <span>Controls &amp; Findings</span>
+            <span id="overall-verdict" class="pg-verdict fail">FAILED</span>
+          </h2>
+
+          <div class="pg-controls" id="controls-root"></div>
+
+          <ul class="pg-checks" id="checks-list"></ul>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="pg-wrap">
+    <p>
+      vizier · zero-backend static playground ·
+      <a href="./">overview</a> ·
+      <a href="reader/">43-form reader</a> ·
+      <a href="https://github.com/lavallee/vizier" rel="noopener">GitHub</a>
+    </p>
+  </div>
+</footer>
+
+<script>
+(() => {
+  "use strict";
+
+  // ── Exact color math mirrored from src/vizier/analyze/color.py ─────────────
+  const SURFACE = "#fcfcfb";
+  const INK = "#1a1a19";
+  const MUTED = "#5f5e5a";
+  const GRID = "#e6e5e0";
+
+  const MACHADO = {
+    protan: [
+      [0.152286, 1.052583, -0.204868],
+      [0.114503, 0.786281,  0.099216],
+      [-0.003882, -0.048116, 1.051998],
+    ],
+    deutan: [
+      [0.367322, 0.860646, -0.227968],
+      [0.280085, 0.672501,  0.047413],
+      [-0.011820, 0.042940, 0.968881],
+    ],
+    tritan: [
+      [1.255528, -0.076749, -0.178779],
+      [-0.078411, 0.930809,  0.147602],
+      [0.004733,  0.691367,  0.303900],
+    ],
+    achrom: [
+      [0.2126, 0.7152, 0.0722],
+      [0.2126, 0.7152, 0.0722],
+      [0.2126, 0.7152, 0.0722],
+    ],
+  };
+
+  function hex2srgb(h) {
+    const s = h.replace("#", "");
+    return [0, 2, 4].map(i => parseInt(s.slice(i, i + 2), 16) / 255);
+  }
+  function s2lin(c) { return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); }
+  function lin(h) { return hex2srgb(h).map(s2lin); }
+  function relLum(h) { const [r, g, b] = lin(h); return 0.2126 * r + 0.7152 * g + 0.0722 * b; }
+  function contrast(a, b) {
+    const la = relLum(a), lb = relLum(b);
+    return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
+  }
+  function oklab(h) {
+    const [r, g, b] = lin(h);
+    const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);
+    const m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b);
+    const s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
+    return [
+      0.2104542553 * l + 0.7936177850 * m - 0.0040720468 * s,
+      1.9779984951 * l - 2.4285922050 * m + 0.4505937099 * s,
+      0.0259040371 * l + 0.7827717662 * m - 0.8086757660 * s,
+    ];
+  }
+  function oklch(h) { const [L, a, b] = oklab(h); return [L, Math.hypot(a, b)]; }
+  function lin2lab(r, g, b) {
+    const X = 0.4124564 * r + 0.3575761 * g + 0.1804375 * b;
+    const Y = 0.2126729 * r + 0.7151522 * g + 0.0721750 * b;
+    const Z = 0.0193339 * r + 0.1191920 * g + 0.9503041 * b;
+    const f = t => t > 0.008856 ? Math.cbrt(t) : 7.787 * t + 16 / 116;
+    const fx = f(X / 0.95047), fy = f(Y), fz = f(Z / 1.08883);
+    return [116 * fy - 16, 500 * (fx - fy), 200 * (fy - fz)];
+  }
+  function simulate(h, kind) {
+    const [r, g, b] = lin(h);
+    const M = MACHADO[kind];
+    const clamp = v => Math.max(0, Math.min(1, v));
+    return [
+      clamp(M[0][0] * r + M[0][1] * g + M[0][2] * b),
+      clamp(M[1][0] * r + M[1][1] * g + M[1][2] * b),
+      clamp(M[2][0] * r + M[2][1] * g + M[2][2] * b),
+    ];
+  }
+  function deltaE(h1, h2, kind) {
+    const a = lin2lab(...(kind ? simulate(h1, kind) : lin(h1)));
+    const b = lin2lab(...(kind ? simulate(h2, kind) : lin(h2)));
+    return Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+  }
+
+  function validatePalette(palette) {
+    const pairs = [];
+    for (let i = 0; i < palette.length; i++) {
+      for (let j = i + 1; j < palette.length; j++) pairs.push([i, j]);
+    }
+    let worst = null;
+    for (const kind of ["protan", "deutan"]) {
+      for (const [i, j] of pairs) {
+        const d = deltaE(palette[i], palette[j], kind);
+        if (!worst || d < worst.delta) worst = { delta: d, kind, a: palette[i], b: palette[j] };
+      }
+    }
+    const tritan = pairs.length ? Math.min(...pairs.map(([i, j]) => deltaE(palette[i], palette[j], "tritan"))) : 99;
+    const normal = pairs.length ? Math.min(...pairs.map(([i, j]) => deltaE(palette[i], palette[j], null))) : 99;
+    const lowContrast = palette.filter(c => contrast(c, SURFACE) < 3.0);
+    const offBand = palette.filter(c => { const [L] = oklch(c); return L < 0.43 || L > 0.77; });
+    const lowChroma = palette.filter(c => oklch(c)[1] < 0.10);
+    return { worst, tritan, normal, lowContrast, offBand, lowChroma };
+  }
+
+  function feMatrixValues(kind) {
+    if (!kind || kind === "normal") return null;
+    const M = MACHADO[kind];
+    return [
+      M[0][0], M[0][1], M[0][2], 0, 0,
+      M[1][0], M[1][1], M[1][2], 0, 0,
+      M[2][0], M[2][1], M[2][2], 0, 0,
+      0,       0,       0,       1, 0,
+    ].map(n => n.toFixed(6)).join(" ");
+  }
+
+  // ── Data (from examples/rent-trends.csv + 8-district spaghetti set) ────────
+  const YEARS = [2019, 2020, 2021, 2022, 2023, 2024];
+  const RENT_SERIES = [
+    { name: "Downtown",  vals: [1850, 1910, 2080, 2290, 2470, 2640] },
+    { name: "Midtown",   vals: [1620, 1650, 1740, 1860, 1950, 2030] },
+    { name: "Westside",  vals: [1410, 1445, 1510, 1605, 1680, 1745] },
+    { name: "Northside", vals: [1290, 1310, 1360, 1430, 1485, 1540] },
+  ];
+
+  const SPAGHETTI_SERIES = [
+    { name: "Downtown",  vals: [100, 103, 112, 124, 134, 143] },
+    { name: "Harbor",    vals: [100, 106, 115, 127, 131, 139] },
+    { name: "Midtown",   vals: [100, 102, 107, 115, 120, 125] },
+    { name: "Westside",  vals: [100, 102, 107, 114, 119, 124] },
+    { name: "Uptown",    vals: [100, 104, 106, 111, 118, 121] },
+    { name: "Eastside",  vals: [100, 101, 109, 112, 115, 120] },
+    { name: "Northside", vals: [100, 102, 105, 111, 115, 119] },
+    { name: "Southpark", vals: [100, 99,  104, 108, 113, 116] },
+  ];
+
+  const PALETTES = {
+    flawed:   ["#c84b2f", "#5e8a2f", "#d98a1f", "#5b6be1"],
+    vizier4:  ["#2a78d6", "#1baf7a", "#eda100", "#008300"],
+    rainbow8: ["#e11d48", "#ea580c", "#ca8a04", "#16a34a", "#0d9488", "#2563eb", "#7c3aed", "#db2777"],
+    focus2:   ["#2a78d6", "#eda100"],
+  };
+
+  // ── Default flawed & repaired states per scenario ──────────────────────────
+  const DEFAULTS = {
+    cvd: {
+      flawed:   { palette: "flawed",  seriesText: true,  zeroAxis: false },
+      repaired: { palette: "vizier4", seriesText: false, zeroAxis: true },
+    },
+    truncated: {
+      flawed:   { baseline: 1200, sorted: false, directLabels: false },
+      repaired: { baseline: 0,    sorted: true,  directLabels: true },
+    },
+    spaghetti: {
+      flawed:   { mode: "spaghetti", rainbow: true },
+      repaired: { mode: "highlight", rainbow: false },
+    },
+  };
+
+  const state = {
+    s: "cvd",
+    cvd: "normal",
+    cvdOpts: { ...DEFAULTS.cvd.flawed },
+    truncOpts: { ...DEFAULTS.truncated.flawed },
+    spagOpts: { ...DEFAULTS.spaghetti.flawed },
+  };
+
+  // ── URL-hash persistence (#state=...) ──────────────────────────────────────
+  function encodeState() {
+    const payload = { s: state.s, cvd: state.cvd };
+    if (state.s === "cvd") payload.o = state.cvdOpts;
+    else if (state.s === "truncated") payload.o = state.truncOpts;
+    else payload.o = state.spagOpts;
+    const json = JSON.stringify(payload);
+    return btoa(unescape(encodeURIComponent(json))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  }
+
+  function decodeHash() {
+    const m = location.hash.match(/^#state=([A-Za-z0-9_-]+)$/);
+    if (!m) return;
+    try {
+      const b64 = m[1].replace(/-/g, "+").replace(/_/g, "/");
+      const json = decodeURIComponent(escape(atob(b64)));
+      const p = JSON.parse(json);
+      if (["cvd", "truncated", "spaghetti"].includes(p.s)) state.s = p.s;
+      if (["normal", "deutan", "protan", "tritan", "achrom"].includes(p.cvd)) state.cvd = p.cvd;
+      if (p.o && typeof p.o === "object") {
+        if (state.s === "cvd") Object.assign(state.cvdOpts, p.o);
+        else if (state.s === "truncated") Object.assign(state.truncOpts, p.o);
+        else Object.assign(state.spagOpts, p.o);
+      }
+    } catch (_) { /* ignore malformed hash */ }
+  }
+
+  function syncHash() {
+    const target = "#state=" + encodeState();
+    if (location.hash !== target) history.replaceState(null, "", target);
+  }
+
+  // ── SVG helpers ────────────────────────────────────────────────────────────
+  function wrapSvg(w, h, inner) {
+    const mat = feMatrixValues(state.cvd);
+    const defs = mat
+      ? `<defs><filter id="cvd-filter"><feColorMatrix type="matrix" color-interpolation-filters="linearRGB" values="${mat}"/></filter></defs>`
+      : "";
+    const gOpen = mat ? `<g filter="url(#cvd-filter)">` : `<g>`;
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" role="img">${defs}${gOpen}<rect width="${w}" height="${h}" fill="${SURFACE}"/>${inner}</g></svg>`;
+  }
+
+  // ── Scenario renderers & evaluators ────────────────────────────────────────
+  function renderCvdScenario() {
+    const o = state.cvdOpts;
+    const pal = o.palette === "vizier4" ? PALETTES.vizier4 : PALETTES.flawed;
+    const w = 620, h = 340, pl = 60, pr = 114, pt = 54, pb = 42;
+    const pw = w - pl - pr, ph = h - pt - pb;
+    const yMin = o.zeroAxis ? 0 : 1250, yMax = 2800;
+    const ticks = o.zeroAxis ? [0, 700, 1400, 2100, 2800] : [1250, 1650, 2050, 2450, 2800];
+    const sx = i => pl + (i / (YEARS.length - 1)) * pw;
+    const sy = v => pt + ph - ((v - yMin) / (yMax - yMin)) * ph;
+
+    let inner = `<text x="${pl}" y="24" font-family="system-ui,sans-serif" font-size="14" font-weight="700" fill="${INK}">Rents rose fastest downtown (2019–2024)</text>`;
+    inner += `<text x="${pl}" y="40" font-family="ui-monospace,monospace" font-size="10" fill="${MUTED}">examples/rent-trends.csv · ${o.palette === "vizier4" ? "vizier suggest-palette 4" : "flawed red/green palette"}</text>`;
+
+    ticks.forEach((t, idx) => {
+      const yy = sy(t);
+      const isBase = idx === 0;
+      const stroke = isBase ? (o.zeroAxis ? INK : "#dc2626") : GRID;
+      const dash = (isBase && !o.zeroAxis) ? ' stroke-dasharray="4,3"' : "";
+      inner += `<line x1="${pl}" y1="${yy.toFixed(1)}" x2="${w - pr}" y2="${yy.toFixed(1)}" stroke="${stroke}" stroke-width="${isBase ? 1.2 : 1}"${dash}/>`;
+      inner += `<text x="${pl - 8}" y="${(yy + 3.5).toFixed(1)}" text-anchor="end" font-family="ui-monospace,monospace" font-size="10" fill="${isBase && !o.zeroAxis ? "#b91c1c" : MUTED}">$${t.toLocaleString()}</text>`;
+    });
+
+    YEARS.forEach((yr, i) => {
+      inner += `<text x="${sx(i).toFixed(1)}" y="${h - 16}" text-anchor="middle" font-family="ui-monospace,monospace" font-size="10" fill="${MUTED}">${yr}</text>`;
+    });
+
+    const labelYs = RENT_SERIES.map(s => sy(s.vals[s.vals.length - 1]));
+    for (let i = 1; i < labelYs.length; i++) {
+      if (labelYs[i] - labelYs[i - 1] < 15) labelYs[i] = labelYs[i - 1] + 15;
+    }
+
+    RENT_SERIES.forEach((s, idx) => {
+      const c = pal[idx];
+      const pts = s.vals.map((v, i) => `${sx(i).toFixed(1)},${sy(v).toFixed(1)}`).join(" ");
+      inner += `<polyline fill="none" stroke="${c}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" points="${pts}"/>`;
+      const lx = w - pr + 8, ly = labelYs[idx];
+      if (o.seriesText) {
+        inner += `<text x="${lx}" y="${(ly + 3.5).toFixed(1)}" font-family="system-ui,sans-serif" font-size="11" font-weight="600" fill="${c}">${s.name}</text>`;
+      } else {
+        inner += `<circle cx="${lx + 4}" cy="${ly.toFixed(1)}" r="4" fill="${c}"/>`;
+        inner += `<text x="${lx + 13}" y="${(ly + 3.5).toFixed(1)}" font-family="system-ui,sans-serif" font-size="11" font-weight="600" fill="${INK}">${s.name}</text>`;
+      }
+    });
+
+    const rep = validatePalette(pal);
+    const cvdState = rep.worst.delta >= 12 ? "pass" : rep.worst.delta >= 8 ? "warn" : "fail";
+    const checks = [
+      {
+        name: "CVD separation (Machado-2009)",
+        state: cvdState,
+        detail: `Worst all-pairs ${rep.worst.a}↔${rep.worst.b} ΔE ${rep.worst.delta.toFixed(1)} (${rep.worst.kind}) · tritan ${rep.tritan.toFixed(1)} · normal ${rep.normal.toFixed(1)}. Target ≥ 12.0.`,
+      },
+      {
+        name: "Structure: text-wears-series-color",
+        state: o.seriesText ? "fail" : "pass",
+        detail: o.seriesText
+          ? "<text> labels are painted in data-series colors — illegible at small sizes. Move identity onto a swatch beside ink text."
+          : "0 structural findings — direct labels wear primary ink (#1a1a19) paired with color swatches.",
+      },
+      {
+        name: "Honesty: y-axis baseline",
+        state: o.zeroAxis ? "pass" : "warn",
+        detail: o.zeroAxis
+          ? "Y-axis starts at $0 — slope and level proportions are undistorted."
+          : "Y-axis starts at $1,250 without a break callout — pass --zero or annotate the truncated baseline.",
+      },
+      {
+        name: "Contrast vs surface (#fcfcfb)",
+        state: rep.lowContrast.length ? "warn" : "pass",
+        detail: rep.lowContrast.length
+          ? `Below 3.0:1 relief band (${rep.lowContrast.join(", ")}) — legal with direct labels or table view.`
+          : "All 4 series colors clear 3.0:1 WCAG contrast on surface.",
+      },
+    ];
+
+    const cli = o.palette === "vizier4" && !o.seriesText
+      ? `vizier show examples/rent-trends.csv --for "Rents rose fastest downtown"${o.zeroAxis ? " --zero" : ""}\nvizier analyze examples/rent-trends-line.svg`
+      : `vizier analyze examples/rent-trends-before.svg\nvizier validate "${pal.join(",")}" --pairs all`;
+
+    return {
+      title: "Scenario 1 · Red/Green CVD & Series-Colored Text",
+      svg: wrapSvg(w, h, inner),
+      palette: pal,
+      checks,
+      cli,
+      controls: [
+        {
+          label: "Color palette",
+          type: "seg",
+          value: o.palette,
+          options: [
+            { v: "flawed",  t: "Flawed Red/Green" },
+            { v: "vizier4", t: "vizier suggest-palette 4" },
+          ],
+          onChange: v => { o.palette = v; },
+        },
+        {
+          label: "Direct label ink",
+          type: "seg",
+          value: o.seriesText ? "series" : "ink",
+          options: [
+            { v: "series", t: "Series-colored <text>" },
+            { v: "ink",    t: "Ink text + swatch" },
+          ],
+          onChange: v => { o.seriesText = (v === "series"); },
+        },
+        {
+          label: "Y-axis baseline",
+          type: "seg",
+          value: o.zeroAxis ? "zero" : "trunc",
+          options: [
+            { v: "trunc", t: "Truncated ($1,250)" },
+            { v: "zero",  t: "Zero ($0)" },
+          ],
+          onChange: v => { o.zeroAxis = (v === "zero"); },
+        },
+      ],
+    };
+  }
+
+  function renderTruncatedScenario() {
+    const o = state.truncOpts;
+    const base = Number(o.baseline);
+    const items = RENT_SERIES.map(s => ({ name: s.name, val: s.vals[s.vals.length - 1] }));
+    const ordered = o.sorted ? [...items].sort((a, b) => b.val - a.val) : [items[0], items[3], items[1], items[2]];
+    const w = 620, h = 340, pl = 66, pr = 30, pt = 54, pb = 48;
+    const pw = w - pl - pr, ph = h - pt - pb;
+    const yMax = 2800;
+    const sy = v => pt + ph - ((v - base) / (yMax - base)) * ph;
+
+    let inner = `<text x="${pl}" y="24" font-family="system-ui,sans-serif" font-size="14" font-weight="700" fill="${INK}">2024 Median Monthly Rent by District</text>`;
+    inner += `<text x="${pl}" y="40" font-family="ui-monospace,monospace" font-size="10" fill="${MUTED}">Bar length encodes magnitude — baseline $${base.toLocaleString()}</text>`;
+
+    const step = (yMax - base) / 4;
+    for (let k = 0; k <= 4; k++) {
+      const t = Math.round(base + k * step);
+      const yy = sy(t);
+      const isBase = k === 0;
+      const stroke = isBase ? (base === 0 ? INK : "#dc2626") : GRID;
+      const dash = (isBase && base > 0) ? ' stroke-dasharray="4,3"' : "";
+      inner += `<line x1="${pl}" y1="${yy.toFixed(1)}" x2="${w - pr}" y2="${yy.toFixed(1)}" stroke="${stroke}" stroke-width="${isBase ? 1.4 : 1}"${dash}/>`;
+      inner += `<text x="${pl - 8}" y="${(yy + 3.5).toFixed(1)}" text-anchor="end" font-family="ui-monospace,monospace" font-size="10" fill="${isBase && base > 0 ? "#b91c1c" : MUTED}">$${t.toLocaleString()}</text>`;
+    }
+
+    const barW = 78;
+    const gap = (pw - barW * ordered.length) / (ordered.length + 1);
+    ordered.forEach((d, i) => {
+      const bx = pl + gap + i * (barW + gap);
+      const by = sy(d.val);
+      const bh = Math.max(2, sy(base) - by);
+      const fill = d.name === "Downtown" ? "#2a78d6" : "#6b8fb8";
+      inner += `<rect x="${bx.toFixed(1)}" y="${by.toFixed(1)}" width="${barW}" height="${bh.toFixed(1)}" rx="3" fill="${fill}"/>`;
+      inner += `<text x="${(bx + barW / 2).toFixed(1)}" y="${h - 20}" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11" font-weight="600" fill="${INK}">${d.name}</text>`;
+      if (o.directLabels) {
+        inner += `<text x="${(bx + barW / 2).toFixed(1)}" y="${(by - 6).toFixed(1)}" text-anchor="middle" font-family="ui-monospace,monospace" font-size="10.5" font-weight="600" fill="${INK}">$${d.val.toLocaleString()}</text>`;
+      }
+    });
+
+    const trueRatio = 2640 / 1540;
+    const visRatio = (2640 - base) / Math.max(1, (1540 - base));
+    const distortion = visRatio / trueRatio;
+
+    const checks = [
+      {
+        name: "Bar baseline (zero-baseline rule)",
+        state: base === 0 ? "pass" : "fail",
+        detail: base === 0
+          ? "Zero baseline ($0) — visual bar ratio (1.71×) matches true data ratio (1.71×), 1.00× distortion."
+          : `Truncated at $${base.toLocaleString()} — Downtown looks ${visRatio.toFixed(2)}× taller than Northside when rent is only ${trueRatio.toFixed(2)}× higher (${distortion.toFixed(2)}× visual distortion). Bars must start at zero.`,
+      },
+      {
+        name: "Category order (sorted by value)",
+        state: o.sorted ? "pass" : "warn",
+        detail: o.sorted
+          ? "Sorted descending by magnitude — reader sees rank order immediately."
+          : "Unsorted category order forces visual scanning to compare ranks.",
+      },
+      {
+        name: "Direct value labels",
+        state: o.directLabels ? "pass" : "warn",
+        detail: o.directLabels
+          ? "Exact values sit above each bar in primary ink — no gridline guesswork."
+          : "No direct labels — reader has to trace back to the y-axis for exact figures.",
+      },
+    ];
+
+    const cli = `vizier show examples/rent-trends.csv --for "Compare 2024 median rent by district" --zero\nvizier patterns show bar-chart`;
+
+    return {
+      title: "Scenario 2 · Truncated Y-Axis on a Bar Chart",
+      svg: wrapSvg(w, h, inner),
+      palette: ["#2a78d6", "#6b8fb8"],
+      checks,
+      cli,
+      controls: [
+        {
+          label: "Y-axis baseline",
+          type: "range",
+          min: 0, max: 1400, step: 100,
+          value: base,
+          display: `$${base.toLocaleString()} (${distortion.toFixed(2)}× distortion)`,
+          onChange: v => { o.baseline = Number(v); },
+        },
+        {
+          label: "Bar ordering",
+          type: "seg",
+          value: o.sorted ? "sorted" : "unsorted",
+          options: [
+            { v: "unsorted", t: "Arbitrary order" },
+            { v: "sorted",   t: "Sorted descending" },
+          ],
+          onChange: v => { o.sorted = (v === "sorted"); },
+        },
+        {
+          label: "Direct value labels",
+          type: "seg",
+          value: o.directLabels ? "on" : "off",
+          options: [
+            { v: "off", t: "Off" },
+            { v: "on",  t: "On (ink)" },
+          ],
+          onChange: v => { o.directLabels = (v === "on"); },
+        },
+      ],
+    };
+  }
+
+  function renderSpaghettiScenario() {
+    const o = state.spagOpts;
+    const w = 620, h = 340;
+    let inner = "";
+    let activePalette = [];
+
+    if (o.mode === "multiples") {
+      activePalette = ["#2a78d6"];
+      inner += `<text x="20" y="24" font-family="system-ui,sans-serif" font-size="14" font-weight="700" fill="${INK}">Rent Index Across 8 Districts (Small Multiples · Shared Scale)</text>`;
+      inner += `<text x="20" y="40" font-family="ui-monospace,monospace" font-size="10" fill="${MUTED}">2019 = 100 · one panel per series eliminates crossings &amp; legend lookup</text>`;
+      const cols = 4, rows = 2, cw = 136, ch = 120, gx = 12, gy = 18, ox = 20, oy = 56;
+      SPAGHETTI_SERIES.forEach((s, idx) => {
+        const col = idx % cols, row = Math.floor(idx / cols);
+        const px = ox + col * (cw + gx), py = oy + row * (ch + gy);
+        inner += `<rect x="${px}" y="${py}" width="${cw}" height="${ch}" rx="4" fill="#ffffff" stroke="${GRID}"/>`;
+        inner += `<text x="${px + 8}" y="${py + 16}" font-family="system-ui,sans-serif" font-size="10.5" font-weight="700" fill="${INK}">${s.name}</text>`;
+        inner += `<text x="${px + cw - 8}" y="${py + 16}" text-anchor="end" font-family="ui-monospace,monospace" font-size="9.5" fill="${MUTED}">${s.vals[5]}</text>`;
+        const sx = i => px + 10 + (i / 5) * (cw - 20);
+        const sy = v => py + ch - 14 - ((v - 95) / 52) * (ch - 38);
+        // Ghost context lines
+        SPAGHETTI_SERIES.forEach(g => {
+          const gpts = g.vals.map((v, i) => `${sx(i).toFixed(1)},${sy(v).toFixed(1)}`).join(" ");
+          inner += `<polyline fill="none" stroke="#e4e4e7" stroke-width="1" points="${gpts}"/>`;
+        });
+        const pts = s.vals.map((v, i) => `${sx(i).toFixed(1)},${sy(v).toFixed(1)}`).join(" ");
+        inner += `<polyline fill="none" stroke="#2a78d6" stroke-width="2.2" stroke-linecap="round" points="${pts}"/>`;
+      });
+    } else {
+      const pl = 52, pr = 108, pt = 54, pb = 40;
+      const pw = w - pl - pr, ph = h - pt - pb;
+      const sx = i => pl + (i / 5) * pw;
+      const sy = v => pt + ph - ((v - 95) / 52) * ph;
+
+      const isHighlight = o.mode === "highlight";
+      activePalette = (isHighlight && !o.rainbow) ? PALETTES.focus2 : PALETTES.rainbow8;
+
+      inner += `<text x="${pl}" y="24" font-family="system-ui,sans-serif" font-size="14" font-weight="700" fill="${INK}">Rent Index Across 8 Districts (2019 = 100)</text>`;
+      inner += `<text x="${pl}" y="40" font-family="ui-monospace,monospace" font-size="10" fill="${MUTED}">${isHighlight ? "Top 2 highlighted + 6 folded to muted gray" : "8 overlapping categorical hues — spaghetti chart"}</text>`;
+
+      [100, 115, 130, 145].forEach(t => {
+        const yy = sy(t);
+        inner += `<line x1="${pl}" y1="${yy.toFixed(1)}" x2="${w - pr}" y2="${yy.toFixed(1)}" stroke="${t === 100 ? INK : GRID}" stroke-width="${t === 100 ? 1.1 : 1}"/>`;
+        inner += `<text x="${pl - 8}" y="${(yy + 3.5).toFixed(1)}" text-anchor="end" font-family="ui-monospace,monospace" font-size="10" fill="${MUTED}">${t}</text>`;
+      });
+      YEARS.forEach((yr, i) => {
+        inner += `<text x="${sx(i).toFixed(1)}" y="${h - 14}" text-anchor="middle" font-family="ui-monospace,monospace" font-size="10" fill="${MUTED}">${yr}</text>`;
+      });
+
+      // Draw muted lines first in highlight mode
+      const order = isHighlight ? [...SPAGHETTI_SERIES.slice(2), SPAGHETTI_SERIES[1], SPAGHETTI_SERIES[0]] : SPAGHETTI_SERIES;
+      order.forEach(s => {
+        const idx = SPAGHETTI_SERIES.indexOf(s);
+        const pts = s.vals.map((v, i) => `${sx(i).toFixed(1)},${sy(v).toFixed(1)}`).join(" ");
+        if (isHighlight && idx >= 2) {
+          inner += `<polyline fill="none" stroke="#c7c6c1" stroke-width="1.4" points="${pts}"/>`;
+        } else {
+          const c = (isHighlight && !o.rainbow) ? PALETTES.focus2[idx] : PALETTES.rainbow8[idx];
+          inner += `<polyline fill="none" stroke="${c}" stroke-width="${isHighlight ? 2.8 : 2}" stroke-linecap="round" points="${pts}"/>`;
+        }
+      });
+
+      if (isHighlight) {
+        [0, 1].forEach(idx => {
+          const s = SPAGHETTI_SERIES[idx];
+          const c = o.rainbow ? PALETTES.rainbow8[idx] : PALETTES.focus2[idx];
+          const ly = sy(s.vals[5]) + (idx === 1 ? 6 : -2);
+          inner += `<circle cx="${w - pr + 10}" cy="${ly.toFixed(1)}" r="4" fill="${c}"/>`;
+          inner += `<text x="${w - pr + 18}" y="${(ly + 3.5).toFixed(1)}" font-family="system-ui,sans-serif" font-size="11" font-weight="600" fill="${INK}">${s.name}</text>`;
+        });
+        inner += `<text x="${w - pr + 10}" y="${(sy(121) + 4).toFixed(1)}" font-family="ui-monospace,monospace" font-size="10" fill="${MUTED}">6 other districts</text>`;
+      } else {
+        // Crowded colliding end labels
+        SPAGHETTI_SERIES.forEach((s, idx) => {
+          const ly = sy(s.vals[5]);
+          inner += `<text x="${w - pr + 8}" y="${(ly + 3).toFixed(1)}" font-family="system-ui,sans-serif" font-size="10" fill="${PALETTES.rainbow8[idx]}">${s.name}</text>`;
+        });
+      }
+    }
+
+    const rep = activePalette.length > 1 ? validatePalette(activePalette) : null;
+    const tooMany = o.mode === "spaghetti";
+    const checks = [
+      {
+        name: "Series count (too-many-series rule)",
+        state: tooMany ? "fail" : "pass",
+        detail: tooMany
+          ? "8 simultaneous categorical lines exceed the 6-hue legibility ceiling — lines and end-labels collide."
+          : o.mode === "multiples"
+            ? "Small multiples isolate each series on a shared scale with ghost context — 1 hue, zero collisions."
+            : "Top 2 series highlighted; 6 remaining districts folded into neutral gray context.",
+      },
+      {
+        name: "CVD separation (Machado-2009)",
+        state: !rep ? "pass" : rep.worst.delta >= 12 ? "pass" : rep.worst.delta >= 8 ? "warn" : "fail",
+        detail: !rep
+          ? "Single accent hue (#2a78d6) — immune to categorical CVD confusion."
+          : `Worst all-pairs ${rep.worst.a}↔${rep.worst.b} ΔE ${rep.worst.delta.toFixed(1)} (${rep.worst.kind}) · normal ${rep.normal.toFixed(1)}.`,
+      },
+      {
+        name: "Form recommendation",
+        state: tooMany ? "warn" : "pass",
+        detail: tooMany
+          ? "vizier recommend-form flags line-chart when n-series > 5 — reach for small-multiples or highlight+Other."
+          : "Form matches series cardinality and comparison task.",
+      },
+    ];
+
+    const cli = o.mode === "multiples"
+      ? `vizier recommend-form "trend over time across eight districts" --n-series 8\nvizier patterns show small-multiples`
+      : `vizier suggest-palette ${activePalette.length}\nvizier recommend-form "compare top two districts against six others over time" --n-series 8`;
+
+    return {
+      title: "Scenario 3 · Spaghetti Overplotting (8 Series)",
+      svg: wrapSvg(w, h, inner),
+      palette: activePalette,
+      checks,
+      cli,
+      controls: [
+        {
+          label: "Layout strategy",
+          type: "seg",
+          value: o.mode,
+          options: [
+            { v: "spaghetti", t: "8-line spaghetti" },
+            { v: "highlight", t: "Highlight top 2 + gray" },
+            { v: "multiples", t: "Small multiples (2×4)" },
+          ],
+          onChange: v => { o.mode = v; },
+        },
+        {
+          label: "Color encoding",
+          type: "seg",
+          value: o.rainbow ? "rainbow" : "vizier",
+          options: [
+            { v: "rainbow", t: "8-hue rainbow" },
+            { v: "vizier",  t: "vizier CVD-safe" },
+          ],
+          onChange: v => { o.rainbow = (v === "rainbow"); },
+        },
+      ],
+    };
+  }
+
+  // ── Render loop ────────────────────────────────────────────────────────────
+  function render() {
+    const res = state.s === "cvd"
+      ? renderCvdScenario()
+      : state.s === "truncated"
+        ? renderTruncatedScenario()
+        : renderSpaghettiScenario();
+
+    // Tabs
+    document.querySelectorAll(".pg-tab").forEach(btn => {
+      btn.setAttribute("aria-selected", String(btn.dataset.scenario === state.s));
+    });
+
+    // CVD buttons & badge
+    const cvdLabels = { normal: "Normal vision", deutan: "Deuteranopia", protan: "Protanopia", tritan: "Tritanopia", achrom: "Achromatopsia" };
+    document.querySelectorAll("[data-cvd]").forEach(btn => {
+      btn.setAttribute("aria-pressed", String(btn.dataset.cvd === state.cvd));
+    });
+    const cvdBadge = document.getElementById("cvd-badge");
+    cvdBadge.textContent = cvdLabels[state.cvd];
+    cvdBadge.className = "pg-verdict " + (state.cvd === "normal" ? "pass" : "warn");
+
+    // Stage
+    document.getElementById("stage-title").textContent = res.title;
+    document.getElementById("chart-stage").innerHTML = res.svg;
+
+    // Swatches
+    document.getElementById("palette-swatches").innerHTML = res.palette
+      .map(hex => `<span class="pg-swatch"><i style="background:${hex}"></i>${hex}</span>`)
+      .join("");
+
+    // Overall verdict
+    const hasFail = res.checks.some(c => c.state === "fail");
+    const hasWarn = res.checks.some(c => c.state === "warn");
+    const verdict = document.getElementById("overall-verdict");
+    if (hasFail) {
+      verdict.textContent = "FAILED";
+      verdict.className = "pg-verdict fail";
+    } else if (hasWarn) {
+      verdict.textContent = "PASS WITH NOTES";
+      verdict.className = "pg-verdict warn";
+    } else {
+      verdict.textContent = "ALL CHECKS PASS";
+      verdict.className = "pg-verdict pass";
+    }
+
+    // Controls
+    const ctrlRoot = document.getElementById("controls-root");
+    ctrlRoot.innerHTML = "";
+    res.controls.forEach(c => {
+      const wrap = document.createElement("div");
+      wrap.className = "pg-ctrl";
+      if (c.type === "range") {
+        wrap.innerHTML = `<div class="pg-ctrl-row"><label>${c.label}</label><span class="val">${c.display}</span></div>`;
+        const inp = document.createElement("input");
+        inp.type = "range";
+        inp.min = c.min; inp.max = c.max; inp.step = c.step; inp.value = c.value;
+        inp.addEventListener("input", () => { c.onChange(inp.value); render(); });
+        wrap.appendChild(inp);
+      } else {
+        wrap.innerHTML = `<label>${c.label}</label>`;
+        const seg = document.createElement("div");
+        seg.className = "pg-seg";
+        c.options.forEach(opt => {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "pg-pill";
+          b.textContent = opt.t;
+          b.setAttribute("aria-pressed", String(opt.v === c.value));
+          b.addEventListener("click", () => { c.onChange(opt.v); render(); });
+          seg.appendChild(b);
+        });
+        wrap.appendChild(seg);
+      }
+      ctrlRoot.appendChild(wrap);
+    });
+
+    // Checks
+    document.getElementById("checks-list").innerHTML = res.checks.map(ch => `
+      <li class="pg-check">
+        <div class="pg-check-head">
+          <span class="pg-tag ${ch.state}">${ch.state.toUpperCase()}</span>
+          <strong>${ch.name}</strong>
+        </div>
+        <p>${ch.detail}</p>
+      </li>
+    `).join("");
+
+    // CLI box
+    document.getElementById("cli-command").textContent = res.cli;
+
+    syncHash();
+  }
+
+  // ── Event wiring ───────────────────────────────────────────────────────────
+  document.querySelectorAll(".pg-tab").forEach(btn => {
+    btn.addEventListener("click", () => { state.s = btn.dataset.scenario; render(); });
+  });
+
+  document.querySelectorAll("[data-cvd]").forEach(btn => {
+    btn.addEventListener("click", () => { state.cvd = btn.dataset.cvd; render(); });
+  });
+
+  document.getElementById("btn-repair").addEventListener("click", () => {
+    if (state.s === "cvd") Object.assign(state.cvdOpts, DEFAULTS.cvd.repaired);
+    else if (state.s === "truncated") Object.assign(state.truncOpts, DEFAULTS.truncated.repaired);
+    else Object.assign(state.spagOpts, DEFAULTS.spaghetti.repaired);
+    render();
+  });
+
+  document.getElementById("btn-reset").addEventListener("click", () => {
+    if (state.s === "cvd") Object.assign(state.cvdOpts, DEFAULTS.cvd.flawed);
+    else if (state.s === "truncated") Object.assign(state.truncOpts, DEFAULTS.truncated.flawed);
+    else Object.assign(state.spagOpts, DEFAULTS.spaghetti.flawed);
+    state.cvd = "normal";
+    render();
+  });
+
+  function copyWithFeedback(btn, text) {
+    const orig = btn.textContent;
+    navigator.clipboard.writeText(text).then(() => {
+      btn.textContent = "Copied!";
+      setTimeout(() => { btn.textContent = orig; }, 1400);
+    }).catch(() => {
+      btn.textContent = "Copy failed";
+      setTimeout(() => { btn.textContent = orig; }, 1400);
+    });
+  }
+
+  document.getElementById("btn-share").addEventListener("click", e => {
+    syncHash();
+    copyWithFeedback(e.currentTarget, location.href);
+  });
+
+  document.getElementById("btn-copy-cli").addEventListener("click", e => {
+    copyWithFeedback(e.currentTarget, document.getElementById("cli-command").textContent);
+  });
+
+  window.addEventListener("hashchange", () => { decodeHash(); render(); });
+
+  decodeHash();
+  render();
+})();
+</script>
+</body>
+</html>
