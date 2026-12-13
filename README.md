@@ -23,6 +23,8 @@ no network, and hands off to Datawrapper or to any renderer through a neutral sp
 
 [Docs & overview](https://lavallee.github.io/vizier/) · [Critique playground](https://lavallee.github.io/vizier/playground.html) · [Interactive 43-form reader](https://lavallee.github.io/vizier/reader/) · [`llms.txt`](llms.txt) · [`examples/run.sh`](examples/run.sh)
 
+![vizier CLI demo](docs/demo.gif)
+
 ![Before/after vizier critique and repair with Machado-2009 color-vision deficiency comparison](examples/critique-repair-proof.svg)
 
 Reproduce the proof above locally against [`examples/rent-trends.csv`](examples/rent-trends.csv) (zero model, zero network):
