@@ -321,3 +321,5 @@ installs, and whether the optional paths explain themselves when they can't run.
 MIT licensed. Contributions welcome — see [CONTRIBUTING.md](CONTRIBUTING.md). Release
 process and versioning: [RELEASING.md](RELEASING.md); notable changes:
 [CHANGELOG.md](CHANGELOG.md).
+
+<!-- mcp-name: io.github.lavallee/vizier -->
