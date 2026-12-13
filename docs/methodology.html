@@ -1,0 +1,579 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-5KKW832H"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+</script>
+<meta name="color-scheme" content="light dark">
+<title>Methodology &amp; Thresholds · vizier</title>
+<meta name="description" content="Exact Machado-2009 CVD simulation matrices, CIE76 ΔE pairwise thresholds, structural SVG heuristics, the 43-form FT Visual Vocabulary taxonomy, and where vizier loses to Observable Plot, Vega-Lite, Datawrapper, and Matplotlib.">
+<meta property="og:title" content="Methodology &amp; Thresholds · vizier">
+<meta property="og:description" content="Answer-first technical reference for vizier: Machado-2009 CVD matrices, CIE ΔE thresholds, structural SVG rules, 43-form FT Visual Vocabulary taxonomy, and explicit tool boundaries.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://lavallee.github.io/vizier/methodology.html">
+<meta property="og:site_name" content="vizier">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Methodology &amp; Thresholds · vizier">
+<meta name="twitter:description" content="Exact Machado-2009 CVD matrices, CIE76 ΔE thresholds, structural SVG heuristics, 43-form FT taxonomy, and where to use Observable Plot, Vega-Lite, Datawrapper, or Matplotlib instead.">
+<link rel="canonical" href="https://lavallee.github.io/vizier/methodology.html">
+<link rel="alternate" type="text/markdown" href="llms.txt" title="vizier LLM documentation">
+<link rel="icon" type="image/svg+xml" href="lyra-forge-favicon.svg">
+<link rel="stylesheet" href="admiralty-oss.css">
+<script>
+try { if (localStorage.getItem("adm-theme") === "dark") document.documentElement.dataset.theme = "dark"; } catch (e) {}
+</script>
+<style>
+  .meth-hero { padding: 36px 0 42px; }
+  .meth-hero h1 { font: 400 clamp(32px, 4.8vw, 52px)/1.08 var(--display); margin: 0 0 12px; color: var(--white); letter-spacing: -0.01em; max-width: 22ch; }
+  .meth-hero p { margin: 0; color: var(--mist); max-width: 68ch; font-size: 17px; line-height: 1.55; }
+  .meth-hero code { color: var(--magenta-d); font-size: 0.9em; }
+
+  .meth-toc {
+    display: flex; flex-wrap: wrap; gap: 8px; margin-top: 22px;
+  }
+  .meth-toc a {
+    font: 500 12.5px/1.2 var(--data);
+    padding: 7px 12px; border-radius: var(--radius);
+    border: 1px solid var(--rule-d); background: var(--night); color: var(--mist);
+    text-decoration: none;
+  }
+  .meth-toc a:hover { color: var(--white); border-color: var(--magenta-d); }
+
+  .meth-answer {
+    border-left: 3px solid var(--accent);
+    background: var(--surface);
+    border-top: 1px solid var(--rule);
+    border-right: 1px solid var(--rule);
+    border-bottom: 1px solid var(--rule);
+    border-radius: 0 var(--radius) var(--radius) 0;
+    padding: 16px 20px;
+    margin: 18px 0 24px;
+    font-size: 16px;
+  }
+  .meth-answer strong { color: var(--ink); }
+
+  .meth-matrix-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin: 20px 0 24px;
+  }
+  @media (max-width: 860px) { .meth-matrix-grid { grid-template-columns: 1fr; } }
+  .meth-matrix-card {
+    border: 1px solid var(--rule);
+    border-radius: var(--radius);
+    background: var(--surface);
+    padding: 14px 16px;
+  }
+  .meth-matrix-card h3 {
+    font: 600 13px/1.3 var(--data);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    margin: 0 0 8px;
+    color: var(--ink);
+  }
+  .meth-matrix-card pre {
+    margin: 0;
+    padding: 10px 12px;
+    background: var(--code-bg);
+    color: var(--code-fg);
+    border: 1px solid var(--code-border);
+    border-radius: var(--radius);
+    font: 400 12px/1.5 var(--data);
+    overflow-x: auto;
+  }
+  .meth-matrix-card p {
+    margin: 8px 0 0;
+    font-size: 13.5px;
+    color: var(--muted);
+    line-height: 1.45;
+  }
+
+  .meth-code {
+    background: var(--code-bg);
+    color: var(--code-fg);
+    border: 1px solid var(--code-border);
+    border-radius: var(--radius);
+    padding: 14px 18px;
+    margin: 16px 0 22px;
+    overflow-x: auto;
+    font: 400 12.5px/1.55 var(--data);
+  }
+
+  .meth-pill {
+    display: inline-block;
+    font: 600 11px/1.2 var(--data);
+    padding: 2px 6px;
+    border-radius: 3px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    border: 1px solid var(--rule);
+    background: var(--bg);
+    color: var(--muted);
+  }
+  .meth-pill.fail { color: #991b1b; background: color-mix(in srgb, var(--port) 14%, transparent); border-color: color-mix(in srgb, var(--port) 40%, transparent); }
+  .meth-pill.warn { color: #92400e; background: rgba(180, 83, 9, 0.12); border-color: rgba(180, 83, 9, 0.35); }
+  .meth-pill.pass { color: #166534; background: color-mix(in srgb, var(--stbd) 15%, transparent); border-color: color-mix(in srgb, var(--stbd) 45%, transparent); }
+  [data-theme="dark"] .meth-pill.fail { color: #fca5a5; }
+  [data-theme="dark"] .meth-pill.warn { color: #fcd34d; }
+  [data-theme="dark"] .meth-pill.pass { color: #6ee7b7; }
+
+  .meth-forms-list {
+    font: 400 12.5px/1.55 var(--data);
+    color: var(--muted);
+  }
+</style>
+</head>
+<body>
+
+<div class="adm-hero-band">
+  <div class="adm-wrap">
+    <header class="adm-nav">
+      <a class="adm-brand" href="./">
+        <img src="lyra-forge-favicon.svg" width="24" height="24" alt="" aria-hidden="true">
+        <span class="adm-brand-name">vizier</span>
+        <span class="adm-ver">methodology</span>
+      </a>
+      <nav class="adm-nav-links" aria-label="Primary">
+        <a href="./">overview</a>
+        <a href="playground.html">playground</a>
+        <a href="reader/">43 chart forms</a>
+        <a href="methodology.html" style="color: var(--white);">methodology</a>
+        <a href="https://github.com/lavallee/vizier" rel="noopener">GitHub</a>
+        <button type="button" class="adm-theme-btn" id="theme-toggle" aria-pressed="false">Night Watch</button>
+      </nav>
+    </header>
+
+    <section class="meth-hero">
+      <p class="adm-eyebrow">Deterministic Reference · Cited Thresholds &amp; Boundaries</p>
+      <h1>How vizier checks charts — and where it loses</h1>
+      <p>
+        Every deterministic check in <code>vizier analyze</code>, <code>vizier validate</code>,
+        and <code>vizier recommend-form</code> is grounded in published color-vision math,
+        high-precision SVG markup rules, and the 43-form Financial Times Visual Vocabulary taxonomy.
+        This page documents the exact matrices, thresholds, heuristics, and the tools you should
+        choose instead of vizier.
+      </p>
+      <nav class="meth-toc" aria-label="On this page">
+        <a href="#machado-cvd">1. Machado-2009 CVD &amp; &Delta;E</a>
+        <a href="#svg-heuristics">2. Structural SVG Heuristics</a>
+        <a href="#ft-taxonomy">3. 43-Form FT Taxonomy</a>
+        <a href="#where-vizier-loses">4. Where Vizier Loses</a>
+      </nav>
+    </section>
+  </div>
+</div>
+
+<main class="adm-main">
+
+  <!-- 1. Machado-2009 CVD Simulation Matrices & CIE ΔE Pairwise Thresholds -->
+  <section id="machado-cvd" class="adm-section">
+    <div class="adm-wrap">
+      <h2>1. Machado-2009 CVD simulation matrices &amp; CIE &Delta;E thresholds</h2>
+      <div class="meth-answer">
+        <strong>Short answer:</strong> <code>vizier</code> converts hex sRGB colors to linear RGB,
+        applies the <strong>Machado, Oliveira &amp; Fernandes (2009)</strong> severity-1.0 dichromacy
+        matrices for Protanopia, Deuteranopia, and Tritanopia, projects into CIE L*a*b* (D65), and
+        computes pairwise CIE76 Euclidean &Delta;E. In CLI validation (<code>src/vizier/analyze/color.py</code>),
+        protan/deutan pairs pass at <strong>&Delta;E &ge; 12.0</strong>, warn in the floor band
+        <strong>8.0 &le; &Delta;E &lt; 12.0</strong>, and fail below <strong>8.0</strong>; the
+        interactive browser dropzone flags any all-pairs CVD separation below <strong>&Delta;E 15.0</strong>
+        for high-safety multi-series legibility.
+      </div>
+
+      <p>
+        All color math in <code>src/vizier/analyze/color.py</code> uses pure Python standard-library
+        floating-point operations with no NumPy dependency, kept byte-identical to the browser
+        implementation in <a href="playground.html">playground.html</a>. The transformation pipeline
+        for any two hex colors <code>h1</code>, <code>h2</code> is:
+      </p>
+<pre class="meth-code">1. sRGB [0,1] → Linear RGB (IEC 61966-2-1):
+   c_lin = c / 12.92  if c &lt;= 0.04045  else ((c + 0.055) / 1.055) ** 2.4
+
+2. Linear RGB → Simulated CVD Linear RGB (Machado 2009, severity = 1.0):
+   [r', g', b'] = clamp(M_kind @ [r, g, b], 0.0, 1.0)
+
+3. Linear RGB → CIE XYZ (D65) → CIE L*a*b*:
+   X = 0.4124564*r + 0.3575761*g + 0.1804375*b   (Xn = 0.95047)
+   Y = 0.2126729*r + 0.7151522*g + 0.0721750*b   (Yn = 1.00000)
+   Z = 0.0193339*r + 0.1191920*g + 0.9503041*b   (Zn = 1.08883)
+   f(t) = t**(1/3) if t &gt; 0.008856 else 7.787*t + 16/116
+   L* = 116*f(Y/Yn) - 16,  a* = 500*(f(X/Xn) - f(Y/Yn)),  b* = 200*(f(Y/Yn) - f(Z/Zn))
+
+4. Pairwise CIE76 ΔE:
+   ΔE(h1, h2, kind) = sqrt((L1 - L2)^2 + (a1 - a2)^2 + (b1 - b2)^2)</pre>
+
+      <div class="meth-matrix-grid">
+        <div class="meth-matrix-card">
+          <h3>Protanopia (L-cone, s=1.0)</h3>
+<pre>[ 0.152286,  1.052583, -0.204868 ]
+[ 0.114503,  0.786281,  0.099216 ]
+[-0.003882, -0.048116,  1.051998 ]</pre>
+          <p>Red-cone deficiency (~1% of males). Collapses saturated reds and forest greens into olive-brown.</p>
+        </div>
+        <div class="meth-matrix-card">
+          <h3>Deuteranopia (M-cone, s=1.0)</h3>
+<pre>[ 0.367322,  0.860646, -0.227968 ]
+[ 0.280085,  0.672501,  0.047413 ]
+[-0.011820,  0.042940,  0.968881 ]</pre>
+          <p>Green-cone deficiency (~5% of males, most common CVD). Primary bottleneck for red/green/orange charts.</p>
+        </div>
+        <div class="meth-matrix-card">
+          <h3>Tritanopia (S-cone, s=1.0)</h3>
+<pre>[ 1.255528, -0.076749, -0.178779 ]
+[-0.078411,  0.930809,  0.147602 ]
+[ 0.004733,  0.691367,  0.303900 ]</pre>
+          <p>Blue-cone deficiency (~0.01% of population). Reported alongside protan/deutan on every validation.</p>
+        </div>
+      </div>
+
+      <div class="adm-table-wrap" role="region" tabindex="0" aria-label="Color validation thresholds">
+        <table class="adm-table">
+          <thead>
+            <tr>
+              <th scope="col">Check</th>
+              <th scope="col">Constant in <code>color.py</code></th>
+              <th scope="col">Threshold</th>
+              <th scope="col">Outcome &amp; rationale</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>CVD separation (CLI)</strong></td>
+              <td><code>CVD_TARGET</code> / <code>CVD_FLOOR</code></td>
+              <td>Pass &ge; 12.0 · Warn 8.0–11.9 · Fail &lt; 8.0</td>
+              <td>Evaluated over protanopia &amp; deuteranopia (adjacent pairs by default; <code>--pairs all</code> for scatter/maps/lines).</td>
+            </tr>
+            <tr>
+              <td><strong>CVD strict flag (Dropzone)</strong></td>
+              <td><code>playground.html</code></td>
+              <td>Flag any pair with &Delta;E &lt; 15.0</td>
+              <td>Surfaces borderline protan/deutan/tritan pairs across all extracted chromatic series colors in dropped SVGs.</td>
+            </tr>
+            <tr>
+              <td><strong>OKLCH Lightness band</strong></td>
+              <td><code>BAND["light"]</code> / <code>BAND["dark"]</code></td>
+              <td>Light: 0.43–0.77 · Dark: 0.48–0.67</td>
+              <td>Prevents one series from visually shouting (too dark on light ground) or vanishing (too pale).</td>
+            </tr>
+            <tr>
+              <td><strong>OKLCH Chroma floor</strong></td>
+              <td><code>CHROMA_FLOOR</code></td>
+              <td>C &ge; 0.10</td>
+              <td>Separates chromatic data series from achromatic chrome (axes, gridlines, muted context gray).</td>
+            </tr>
+            <tr>
+              <td><strong>WCAG surface contrast</strong></td>
+              <td><code>CONTRAST_MIN</code></td>
+              <td>&ge; 3.0:1 vs <code>#fcfcfb</code> / <code>#1a1a19</code></td>
+              <td>WCAG 2.1 SC 1.4.11 non-text contrast. Sub-3:1 triggers a <code>relief</code> warning (requires direct labels or table view).</td>
+            </tr>
+            <tr>
+              <td><strong>Ordinal ramp steps</strong></td>
+              <td><code>ORDINAL_MIN_DL</code> / <code>ORDINAL_LIGHT_FLOOR</code></td>
+              <td>&Delta;L &ge; 0.06 · Lightest &ge; 2.0:1</td>
+              <td>Ensures sequential/binned ramps stay monotonically ordered in lightness and visible against the canvas.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. Structural SVG Heuristics -->
+  <section id="svg-heuristics" class="adm-section">
+    <div class="adm-wrap">
+      <h2>2. Structural SVG heuristics</h2>
+      <div class="meth-answer">
+        <strong>Short answer:</strong> <code>vizier</code> favors <strong>high-precision, low-false-positive</strong>
+        markup checks over brittle DOM guessing. From raw SVG/HTML it deterministically extracts exact
+        fill/stroke colors, flags <code>&lt;text&gt;</code> painted in saturated series hues, and
+        enforces baseline and series-cardinality honesty rules during chart generation and critique.
+      </div>
+
+      <ul class="adm-rows">
+        <li class="adm-row">
+          <h3>Text wearing series color (<code>text-wears-series-color</code>)</h3>
+          <p>
+            <span class="meth-pill fail">High · Deterministic in SVG</span><br>
+            Implemented in <code>src/vizier/analyze/structure.py</code>. After extracting the chart's
+            chromatic data palette (<code>oklch(h)[1] &ge; 0.10</code> from <code>fill</code>,
+            <code>stroke</code>, <code>stop-color</code>, and inline styles), vizier inspects every
+            <code>&lt;text&gt;</code> element's fill. If a text fill matches an extracted data-series
+            color, it emits a high-severity <code>text-wears-series-color</code> failure: mid-tone
+            categorical hues fail small-text WCAG legibility (4.5:1) and blur under CVD. The repair is
+            always primary ink text (<code>#1a1a19</code> on light) paired with a colored swatch or
+            endpoint marker. A chromatic text fill outside the data palette triggers a medium-severity
+            <code>colored-text</code> warning.
+          </p>
+        </li>
+        <li class="adm-row">
+          <h3>Truncated baseline on length-encoded marks</h3>
+          <p>
+            <span class="meth-pill fail">Honesty · Zero-baseline rule</span><br>
+            Bar charts, stacked bars, and area charts encode magnitude by <em>length or area from a
+            baseline</em>. Starting a bar axis at <code>b &gt; 0</code> inflates the apparent ratio
+            between two values <code>v1 &gt; v2</code> by a visual distortion factor of
+            <code>((v1 - b) / (v2 - b)) / (v1 / v2)</code>. For example, rents of $2,640 vs. $1,540
+            (true ratio 1.71&times;) look <strong>4.24&times;</strong> taller when truncated at $1,200
+            (2.47&times; distortion). Vizier enforces <code>--zero</code> baselines on bars and warns on
+            non-zero line baselines lacking an explicit range callout.
+          </p>
+        </li>
+        <li class="adm-row">
+          <h3>Spaghetti overplotting &amp; series cardinality ceiling</h3>
+          <p>
+            <span class="meth-pill warn">Form guard · n-series &gt; 5</span><br>
+            Once a line chart exceeds 5–6 simultaneous categorical series, no 2D categorical palette can
+            simultaneously clear OKLCH lightness-band equality and Machado-2009 &Delta;E &ge; 12 across
+            all pairs — and end-of-line direct labels collide. <code>vizier recommend-form</code> and
+            <code>vizier show</code> flag high-cardinality multi-line requests and steer toward
+            <code>small-multiples</code> (shared scale + ghost context lines, 1 accent hue) or
+            <strong>highlight-top-N + muted gray context</strong>.
+          </p>
+        </li>
+        <li class="adm-row">
+          <h3>Honest scope boundary: what markup analysis cannot see</h3>
+          <p>
+            <span class="meth-pill">Scope note</span><br>
+            Static SVG parsing cannot resolve external CSS stylesheets or rasterized PNG/JPEG pixels
+            into exact hexes, nor can it judge whether a headline matches the data claim. Where markup
+            is silent, <code>vizier analyze</code> reports only what it observed rather than guessing.
+            For raster images or editorial copy review, <code>vizier critique &lt;image&gt;</code>
+            optionally pairs computed findings with retrieval-augmented LLM critique against the
+            critique corpus.
+          </p>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 3. The 43-Form FT Visual Vocabulary Taxonomy -->
+  <section id="ft-taxonomy" class="adm-section">
+    <div class="adm-wrap">
+      <h2>3. The 43-form FT Visual Vocabulary taxonomy</h2>
+      <div class="meth-answer">
+        <strong>Short answer:</strong> <code>vizier</code> ships <strong>43 documented chart-form
+        patterns</strong> organized across the <strong>9 Financial Times Visual Vocabulary purpose
+        families</strong> inside <code>corpus/chart-forms/</code>. Each pattern encodes
+        <code>when_to_use</code>, <code>when_not_to_use</code>, common practitioner mistakes, a
+        reading checklist, and explicit alternatives. Forms may belong to more than one family when
+        they serve multiple analytical jobs.
+      </div>
+
+      <div class="adm-table-wrap" role="region" tabindex="0" aria-label="43-form FT Visual Vocabulary taxonomy">
+        <table class="adm-table">
+          <thead>
+            <tr>
+              <th scope="col">FT Purpose Family</th>
+              <th scope="col">Forms</th>
+              <th scope="col">Documented pattern IDs in <code>corpus/chart-forms/</code></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Magnitude</strong></td>
+              <td>15</td>
+              <td class="meth-forms-list">bar-chart, cartogram, choropleth, diverging-bar, dot-plot, heatmap, hex-bin-map, lollipop-chart, marimekko, proportional-symbol-map, radar-chart, small-multiples, stacked-bar, treemap, waffle-chart</td>
+            </tr>
+            <tr>
+              <td><strong>Distribution</strong></td>
+              <td>14</td>
+              <td class="meth-forms-list">box-and-jitter-strip, boxplot, calendar-heatmap, dot-map, dot-plot, heatmap, histogram, mosaic, parallel-sets, ridgeline, scatterplot, small-multiples, strip-plot, violin</td>
+            </tr>
+            <tr>
+              <td><strong>Part-to-whole</strong></td>
+              <td>14</td>
+              <td class="meth-forms-list">dendrogram, gantt-chart, icicle-plot, marimekko, mosaic, parallel-sets, pie-chart, sankey, stacked-area, stacked-bar, streamgraph, sunburst, treemap, waffle-chart</td>
+            </tr>
+            <tr>
+              <td><strong>Correlation</strong></td>
+              <td>10</td>
+              <td class="meth-forms-list">arc-diagram, chord-diagram, connected-scatter, dendrogram, heatmap, line-chart, matrix-plot, network-diagram, radar-chart, scatterplot</td>
+            </tr>
+            <tr>
+              <td><strong>Change over time</strong></td>
+              <td>9</td>
+              <td class="meth-forms-list">bump-chart, calendar-heatmap, connected-scatter, gantt-chart, line-chart, slope-chart, small-multiples, stacked-area, streamgraph</td>
+            </tr>
+            <tr>
+              <td><strong>Flow</strong></td>
+              <td>6</td>
+              <td class="meth-forms-list">arc-diagram, chord-diagram, flow-map, matrix-plot, network-diagram, sankey</td>
+            </tr>
+            <tr>
+              <td><strong>Spatial</strong></td>
+              <td>6</td>
+              <td class="meth-forms-list">cartogram, choropleth, dot-map, flow-map, hex-bin-map, proportional-symbol-map</td>
+            </tr>
+            <tr>
+              <td><strong>Ranking</strong></td>
+              <td>5</td>
+              <td class="meth-forms-list">bar-chart, bump-chart, dot-plot, lollipop-chart, slope-chart</td>
+            </tr>
+            <tr>
+              <td><strong>Deviation</strong></td>
+              <td>1</td>
+              <td class="meth-forms-list">diverging-bar</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="adm-source">
+        <strong>Browse &amp; query directly:</strong> Explore all 43 forms with live demos in the
+        <a href="reader/">Interactive Chart-Forms Reader</a>, or query via CLI with
+        <code>vizier recommend-form "&lt;reader question&gt;" --n-series N</code> and
+        <code>vizier patterns show &lt;pattern-id&gt;</code>.
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. Where Vizier Loses / When to Use Something Else -->
+  <section id="where-vizier-loses" class="adm-section">
+    <div class="adm-wrap">
+      <h2>4. Where vizier loses (when to use something else)</h2>
+      <div class="meth-answer">
+        <strong>Short answer:</strong> <code>vizier</code> is a <strong>chart-judgment advisor and
+        deterministic pre-publish gate</strong>, not a full-featured rendering grammar, interactive
+        dashboard runtime, or GUI chart editor. If you already know the exact visual encoding and need
+        bespoke rendering, browser interactivity, or collaborative GUI editing, use one of the tools
+        below — and optionally pipe its SVG output through <code>vizier analyze</code> before shipping.
+      </div>
+
+      <div class="adm-table-wrap" role="region" tabindex="0" aria-label="Where vizier loses to adjacent charting tools">
+        <table class="adm-table">
+          <thead>
+            <tr>
+              <th scope="col">Tool</th>
+              <th scope="col">Where it beats vizier decisively</th>
+              <th scope="col">How it pairs with vizier</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Observable Plot</strong></td>
+              <td>
+                Concise, composable JavaScript grammar of graphics for exploratory data analysis and
+                interactive web graphics: custom facets, pointer tooltips, Voronois, geo projections,
+                and reactive Framework/notebook dataflows. Vizier's built-in SVG renderer intentionally
+                covers common editorial forms and does not attempt general-purpose mark composition.
+              </td>
+              <td>
+                Ask <code>vizier recommend-form</code> and <code>vizier suggest-palette N</code> for
+                the form and CVD-safe hexes, build the interactive chart in Observable Plot, then run
+                <code>vizier analyze</code> on exported SVG snapshots.
+              </td>
+            </tr>
+            <tr>
+              <td><strong>Vega-Lite</strong></td>
+              <td>
+                Declarative JSON specification with formal scale/selection semantics, linked
+                cross-filtering, brushing, multi-view concatenation, and cross-language bindings
+                (Altair in Python, Vega-Embed in JS). Vizier is not a declarative multi-view
+                interaction grammar.
+              </td>
+              <td>
+                Use <code>vizier show --format spec</code> for a neutral chart spec or validate your
+                Vega-Lite color scale with <code>vizier validate "#hex1,#hex2,..." --pairs all</code>.
+              </td>
+            </tr>
+            <tr>
+              <td><strong>Datawrapper</strong></td>
+              <td>
+                Zero-code visual editor for journalists and editors, responsive hosted embeds,
+                locator/choropleth map tiles, mobile reflow, and newsroom team workflows. Vizier has
+                no hosted embed infrastructure or drag-and-drop copy-desk GUI.
+              </td>
+              <td>
+                Vizier natively targets Datawrapper via <code>vizier show data.csv --format datawrapper</code>,
+                handing off a pre-vetted form, title, and CVD-safe palette into Datawrapper's editor.
+              </td>
+            </tr>
+            <tr>
+              <td><strong>Matplotlib</strong></td>
+              <td>
+                Deep scientific and statistical plotting ecosystem: LaTeX math typesetting, error bars,
+                contour/3D/polar axes, seaborn/scipy integration, and sub-millimeter print-PDF control
+                for academic papers. Vizier does not aim to replace scientific plotting libraries.
+              </td>
+              <td>
+                Pass <code>vizier suggest-palette</code> / <code>suggest-ramp</code> hexes into
+                <code>rcParams["axes.prop_cycle"]</code>, save as SVG (<code>fig.savefig("out.svg")</code>),
+                and gate CI with <code>vizier analyze out.svg</code>.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="adm-source">
+        <strong>Try the math live:</strong> Drop any Matplotlib, Observable Plot, Vega-Lite, or
+        Datawrapper SVG into the <a href="playground.html#svg-dropzone">Client-Side SVG Dropzone &rarr;</a>
+        to run Machado-2009 CVD separation and structural checks locally in your browser.
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="adm-footer">
+  <div class="adm-wrap">
+    <div class="adm-footer-top">
+      <a class="adm-footer-brand" href="https://lyra-forge.com" rel="noopener">
+        <img src="lyra-forge-favicon.svg" width="22" height="22" alt="" aria-hidden="true">
+        <span>Lyra Forge OSS</span>
+      </a>
+      <ul class="adm-siblings" aria-label="Lyra Forge Tier 1 OSS tools">
+        <li><a href="https://lavallee.github.io/somm/">somm</a></li>
+        <li><a href="https://lavallee.github.io/milton/">milton</a></li>
+        <li><a href="https://lavallee.github.io/vizier/" aria-current="page">vizier</a></li>
+        <li><a href="https://lavallee.github.io/artoo/">artoo</a></li>
+        <li><a href="https://lavallee.github.io/daymark/">daymark</a></li>
+        <li><a href="https://lavallee.github.io/spindle/">spindle</a></li>
+        <li><a href="https://lavallee.github.io/toucan/">toucan</a></li>
+        <li><a href="https://lavallee.github.io/flip/">flip</a></li>
+        <li><a href="https://lavallee.github.io/yoinker/">yoinker</a></li>
+        <li><a href="https://lavallee.github.io/leyline/">leyline</a></li>
+      </ul>
+    </div>
+    <div class="adm-footer-meta">
+      <span>vizier v0.4.1 · methodology &amp; thresholds · <a href="./">overview</a> · <a href="playground.html">playground</a> · <a href="reader/">43-form guide</a> · <a href="https://github.com/lavallee/vizier" rel="noopener">GitHub</a> · <a href="llms.txt">llms.txt</a></span>
+      <span><a href="https://lyra-forge.com" rel="noopener">lyra-forge.com</a> · <a href="https://lavallee.github.io/" rel="noopener">lavallee.github.io</a></span>
+    </div>
+  </div>
+</footer>
+
+<script>
+(() => {
+  "use strict";
+  const themeBtn = document.getElementById("theme-toggle");
+  function syncThemeBtn() {
+    const dark = document.documentElement.dataset.theme === "dark";
+    if (!themeBtn) return;
+    themeBtn.textContent = dark ? "Day Watch" : "Night Watch";
+    themeBtn.setAttribute("aria-pressed", String(dark));
+  }
+  syncThemeBtn();
+  if (themeBtn) {
+    themeBtn.addEventListener("click", () => {
+      const dark = document.documentElement.dataset.theme === "dark";
+      if (dark) {
+        delete document.documentElement.dataset.theme;
+        try { localStorage.setItem("adm-theme", "light"); } catch (e) {}
+      } else {
+        document.documentElement.dataset.theme = "dark";
+        try { localStorage.setItem("adm-theme", "dark"); } catch (e) {}
+      }
+      syncThemeBtn();
+    });
+  }
+})();
+</script>
+</body>
+</html>
