@@ -281,6 +281,12 @@ class ColumnProfile:
     examples: list[str] = field(default_factory=list)
     top: list[tuple[str, int]] = field(default_factory=list)  # most frequent categories
     order: list[str] = field(default_factory=list)  # ordinal categories (range labels), natural order
+    period: str | None = None        # "fiscal": the time cells are written FY2020, and are shown that way
+
+    @property
+    def display_granularity(self) -> str | None:
+        """The granularity to format times with: `fiscal-year` keeps "FY2020" as written."""
+        return "fiscal-year" if self.period == "fiscal" and self.granularity == "year" else self.granularity
 
     @property
     def n_suppressed(self) -> int:
@@ -654,6 +660,11 @@ def profile_table(table: Table) -> Profile:
         if c.role == "dimension" and c.n_distinct == c.n and c.n > 12 and not c.order:
             c.role = "label"
             c.kind = "text"
+    for c in cols:
+        if c.role == "time" and c.granularity == "year":
+            raw = [v for v in table.column(c.name) if v is not None]
+            if raw and all(_FY.match(v.strip()) for v in raw):
+                c.period = "fiscal"
     supp = [c for c in cols if c.n_suppressed]
     for c in supp:
         notes.append(

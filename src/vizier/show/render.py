@@ -106,8 +106,9 @@ class Ctx:
         return p.label if p else col
 
     def gran(self, col: str) -> str | None:
+        """Granularity to format `col`'s times with (FY2020 stays FY2020)."""
         p = self.profile.get(col)
-        return p.granularity if p else None
+        return p.display_granularity if p else None
 
     def order(self, col: str | None) -> dict[str, int] | None:
         """Natural rank of an ordinal column's values (age bands, income brackets), else None."""
@@ -381,7 +382,7 @@ def _bars_grouped(ctx: Ctx, xcol: str, ycol: str, series: str | None, *, stacked
     def keyed(col):
         p = ctx.profile.get(col)
         if p and p.role == "time":
-            return [S.fmt_time(t, p.granularity) if t is not None else None for t in ctx.tval(col)]
+            return [S.fmt_time(t, p.display_granularity) if t is not None else None for t in ctx.tval(col)]
         return ctx.cat(col)
     cats = keyed(xcol)
     sers = keyed(series) if series else ["value"] * len(cats)

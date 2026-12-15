@@ -37,7 +37,19 @@ All notable changes to vizier are recorded here. The format follows
 - Range labels (`18-29`, `65+`, `$50k–$75k`, `<18`) are ordered categories, kept in
   their natural order on bars, dots, strips and heatmaps.
 - Period-named columns (`2019`…, `FY2020`…, `2020Q1`…) are melted to long form; the
-  reshape is in `spec.source.reshape` and the profile notes.
+  reshape is in `spec.source.reshape` and the profile notes. Headers with one
+  measure stem (`homicides_2022`, `homicides_2023`) melt too, and the values take the
+  stem's name; fiscal periods stay `FY2020` on axes, sentences and verdicts. When nothing
+  names the melted values, a claim's word for them ("Defense *spending* grew") becomes the
+  label, and a note says so. This is the only wide-layout path: claim checks and claim
+  views read the melted table (the separate year-column verifier and years view are gone).
+- Claim views derived from the rows (percent change, gap over time, share over time) keep
+  suppressed and missing periods as gaps instead of joining the line across them, and
+  carry the suppressed-values note; stacked areas break at a withheld layer instead of
+  stacking it as zero.
+- Small multiples: panel titles count as series labels for the `unlabeled-series` check
+  (panels are `<g class="vz-panel">` with a `vz-panel-title`), so an accent-plus-grey
+  claim emphasis isn't reported as unlabeled series.
 - 26–60 named rows with one number each rank sorted top-15 bars (with the
   "top 15 of N; full list in the table" note) and a dot plot above the histogram.
 

@@ -80,9 +80,6 @@ class Verdict:
     numerator: list[str] = field(default_factory=list)
     #: single points the rows single out, by their raw time value: the poll where the lead flipped
     marks: dict[str, str] = field(default_factory=dict)
-    #: a wide layout: year -> the column that holds it
-    year_columns: dict[str, str] = field(default_factory=dict)
-    value_label: str | None = None                      # what the values are, when no column says
 
     def to_dict(self) -> dict[str, Any]:
         d = asdict(self)
@@ -189,6 +186,11 @@ def _plural(label: str) -> str:
     return w + "s"
 
 
+def _possessive(k: str) -> str:
+    """Downtown's, Health and Human Services'."""
+    return f"{k}'" if k.endswith("s") and not k.endswith("ss") else f"{k}'s"
+
+
 def _ordinal(n: int) -> str:
     suf = "th" if 10 <= n % 100 <= 20 else {1: "st", 2: "nd", 3: "rd"}.get(n % 10, "th")
     return f"{n}{suf}"
@@ -227,9 +229,7 @@ def verify(c: Claim | None, table: Table, profile: Profile, fields: Fields) -> V
           "share": _v_share, "relationship": _v_relationship, "outlier": _v_outlier, "spread": _v_spread,
           "distribution": _v_distribution, "peak": _v_peak, "level": _v_level}[c.kind]
     if c.kind in ("growth", "trend") and fields.time is None and not c.axis:
-        if _year_columns(c, profile):
-            fn = _v_wide_years
-        elif _name_tokens(m.name) & _CHANGE_MEASURE or "change" in m.label.lower():
+        if _name_tokens(m.name) & _CHANGE_MEASURE or "change" in m.label.lower():
             # the column already is a change ("hpi_change_1yr"): rank it, don't change it again
             c = _copy(c, kind="ranking", extreme=("least" if (c.direction == "down") == (c.extreme != "least")
                                                   else "most"))
@@ -279,7 +279,7 @@ def _v_growth(c: Claim, table: Table, profile: Profile, fields: Fields) -> Verdi
         return Verdict(CANT_TELL, "growth", "Can't tell from these rows: a claim about how fast something changed needs "
                        "a time column, and this table has none.")
     m = profile.get(c.measures[0])
-    gran = T.granularity
+    gran = T.display_granularity
     # "Rents rose faster than incomes": the groups are measures, averaged across categories.
     by_measure = len(c.measures) >= 2 and not c.entities
     if by_measure:
@@ -401,7 +401,7 @@ def _v_trend(c: Claim, table: Table, profile: Profile, fields: Fields) -> Verdic
     if T is None:
         return Verdict(CANT_TELL, "trend", f"Can't tell from these rows: a claim that {lower_label(m.label)} "
                        f"{'rose' if c.direction != 'down' else 'fell'} needs a time column, and this table has none.")
-    gran = T.granularity
+    gran = T.display_granularity
     group = c.entity_column
     series = _series(table, T.name, group, m.name)
     keys = [e.value for e in c.entities if e.value in series] if group else []
@@ -429,12 +429,13 @@ def _v_trend(c: Claim, table: Table, profile: Profile, fields: Fields) -> Verdic
     went = "up" if d["abs"] > 0 else "down"
     flat = rel < 0.5
     ok = (not flat) and (c.direction is None or went == c.direction)
-    name = (k + "'s " if k != "__all__" else "") + lower_label(m.label)
+    name = (_possessive(k) + " " if k != "__all__" else "") + lower_label(m.label)
     name = name[:1].upper() + name[1:]
     a_s, b_s = S.fmt(d["a"], m.unit), S.fmt(d["b"], m.unit)
-    span = f"{_when(d['t0'], gran)} to {_when(d['t1'], gran)}"
+    w0, w1 = _when(d['t0'], gran), _when(d['t1'], gran)
+    span = f"{w0} to {w1}"
     head = "Supported" if ok else "Not supported"
-    body = f"{name} went from {a_s} to {b_s}, {span}: {change}{pct}." if not flat else \
+    body = f"{name} went from {a_s} in {w0} to {b_s} in {w1}: {change}{pct}." if not flat else \
         f"{name} was flat, {span}: {a_s} to {b_s}."
     v = Verdict(SUPPORTED if ok else NOT_SUPPORTED, "trend", f"{head} by these rows: {body}", column=group,
                 measure=m.name, values={k: d["abs"]}, claimed=[x for x in keys if x != "__all__"],
@@ -460,8 +461,9 @@ def _v_trend(c: Claim, table: Table, profile: Profile, fields: Fields) -> Verdic
                             f"from {_when(bad[0][0], gran)} to {_when(bad[0][1], gran)}"
                             + (f" (and {len(bad) - 1} other step{'s' if len(bad) > 2 else ''})." if len(bad) > 1 else "."))
         else:
-            v.detail.insert(0, f"It {'rose' if (c.direction or 'up') == 'up' else 'fell'} in every one of the "
-                            f"{len(w) - 1} steps.")
+            step = {"year": "years", "fiscal-year": "years", "quarter": "quarters", "month": "months"}.get(gran, "steps")
+            v.detail.insert(0, f"It {'rose' if (c.direction or 'up') == 'up' else 'fell'} in each of the "
+                            f"{len(w) - 1} {step}.")
     if c.number is not None and v.status == SUPPORTED:
         _check_size(v, c, d, unit)
     pk, tr = d["peak"], d["trough"]
@@ -472,6 +474,8 @@ def _v_trend(c: Claim, table: Table, profile: Profile, fields: Fields) -> Verdic
     if not c.entities and fields.dims:
         dim = fields.dims[0].name
         per = _changes(_series(table, T.name, dim, m.name), c.years)
+        if len(per) < 2:
+            return v      # one row per period: nothing was averaged
         same = [g for g, x in per.items() if (x["abs"] > 0) == (c.direction != "down")]
         v.detail.append(f"Averaged across {len(per)} {_plural(fields.dims[0].label)}; "
                         f"{len(same)} of {len(per)} went {c.direction or 'up'} on their own.")
@@ -492,7 +496,7 @@ def _v_ranking(c: Claim, table: Table, profile: Profile, fields: Fields) -> Verd
     word = "highest" if most else "lowest"
     own = next((w for w in re.findall(r"[a-z]+", c.text.lower()) if w.endswith("est") and len(w) > 4
                 and w not in ("latest", "interest", "forest", "midwest", "southwest", "northwest")), None)
-    when = f" in {_when(at, fields.time.granularity)}" if at is not None and fields.time else ""
+    when = f" in {_when(at, fields.time.display_granularity)}" if at is not None and fields.time else ""
     noun = _plural(profile.get(group).label)
     if fields.time is not None and group == fields.time.name:
         noun = _plural(profile.get(group).label if profile.get(group).granularity != "year" else "year")
@@ -539,7 +543,7 @@ def _v_gap(c: Claim, table: Table, profile: Profile, fields: Fields) -> Verdict:
         return Verdict(CANT_TELL, "gap", "Can't tell from these rows: a gap needs two things the table has, and the "
                        f"claim names {len(ents) or 'none'}" + (f" ({', '.join(ents)})" if ents else "") + ".")
     unit = m.unit
-    gran = T.granularity if T else None
+    gran = T.display_granularity if T else None
     # gap over time: widened / narrowed
     if T is not None and c.direction and len(ents) >= 2:
         series = _series(table, T.name, group, m.name)
@@ -658,7 +662,7 @@ def _v_share(c: Claim, table: Table, profile: Profile, fields: Fields) -> Verdic
     if not total:
         return Verdict(CANT_TELL, "share", "Can't tell from these rows: the total is zero.")
     shares = {g: v / total * 100 for g, v in vals.items()}
-    when = f" in {_when(at, fields.time.granularity)}" if at is not None and fields.time else ""
+    when = f" in {_when(at, fields.time.display_granularity)}" if at is not None and fields.time else ""
     ents = [e.value for e in c.entities if e.value in shares]
     v = Verdict(CANT_TELL, "share", "", column=group, measure=m.name, values=shares, claimed=ents, metric="share",
                 window=[at, at] if at is not None else None)
@@ -769,22 +773,6 @@ def _copy(c: Claim, **kw) -> Claim:
     return replace(c, **kw)
 
 
-_YEAR_IN_NAME = re.compile(r"(?:^|[_\s-])(?:fy|cy)?((?:19|20)\d\d)(?:$|[_\s-])", re.I)
-
-
-def _year_columns(c: Claim, profile: Profile) -> dict[int, str]:
-    """Wide layouts: one measure column per year (homicides_2022, homicides_2023, FY2024)."""
-    out: dict[int, str] = {}
-    for m in profile.measures:
-        mt = _YEAR_IN_NAME.search(m.name)
-        if mt:
-            out[int(mt.group(1))] = m.name
-    if len(out) < 2:
-        return {}
-    named = [n for n in c.measures if n in out.values()]
-    return out if (named or c.years) else {}
-
-
 def _row_value(table: Table, col: str, c: Claim) -> tuple[float | None, str]:
     """One value of `col`: the claimed entity's row, the only row, or the sum over rows."""
     V = [parse_number(x) for x in table.column(col)]
@@ -799,61 +787,6 @@ def _row_value(table: Table, col: str, c: Claim) -> tuple[float | None, str]:
     return (sum(pres), "Summed over rows: ") if pres else (None, "")
 
 
-def _v_wide_years(c: Claim, table: Table, profile: Profile, fields: Fields) -> Verdict:
-    cols = _year_columns(c, profile)
-    ys = sorted(cols)
-    if c.years:
-        lo, hi = c.years[0], (c.years[-1] if len(c.years) > 1 else ys[-1])
-        ys = [y for y in ys if lo <= y <= hi] or ys
-    y0, y1 = ys[0], ys[-1]
-    m0 = profile.get(cols[y0])
-    a, who = _row_value(table, cols[y0], c)
-    b, _ = _row_value(table, cols[y1], c)
-    if a is None or b is None:
-        return Verdict(CANT_TELL, c.kind, f"Can't tell from these rows: {y0} or {y1} has no value.")
-    stem = re.sub(r"\s*(fy|cy)?\s*(19|20)\d\d\s*", " ", m0.label, flags=re.I).strip()
-    noun = "" if stem else _claim_noun(c)
-    unit = m0.unit
-    y0s, y1s = _year_label(cols[y0], y0), _year_label(cols[y1], y1)
-    if not stem and who:   # "Defense spending went from …", or plain "Defense went from …"
-        stem, who = (who.rstrip(": ") + (" " + noun.lower() if noun else "")), ""
-    stem = stem or noun or "The value"
-    pct = (b / a - 1) * 100 if a else None
-    went = "up" if b > a else "down" if b < a else "flat"
-    ok = went == (c.direction or "up")
-    seq = [(y, _row_value(table, cols[y], c)[0]) for y in ys]
-    v = Verdict(SUPPORTED if ok else NOT_SUPPORTED, c.kind,
-                f"{'Supported' if ok else 'Not supported'} by these rows: {who}{lower_label(stem) if who else stem} "
-                f"went from {S.fmt(a, unit)} in {y0s} to {S.fmt(b, unit)} in {y1s}"
-                + (f", {pct_str(pct)}." if pct is not None else "."), measure=cols[y1], metric="percent",
-                values={str(y): x for y, x in seq if x is not None}, window=[float(y0), float(y1)])
-    if c.every and ok and len(seq) > 2:
-        bad = [(seq[i][0], seq[i + 1][0]) for i in range(len(seq) - 1)
-               if None not in (seq[i][1], seq[i + 1][1]) and
-               (seq[i + 1][1] <= seq[i][1] if went == "up" else seq[i + 1][1] >= seq[i][1])]
-        if bad:
-            v.status = NOT_SUPPORTED
-            v.summary = v.summary.replace("Supported by", "Not supported by", 1)
-            v.detail.insert(0, f"Not every year: no {'rise' if went == 'up' else 'fall'} from {bad[0][0]} to {bad[0][1]}.")
-        else:
-            v.detail.insert(0, f"It {'rose' if went == 'up' else 'fell'} in each of the {len(seq) - 1} years.")
-    if c.number is not None and ok and pct is not None:
-        _check_size(v, c, {"pct": pct, "abs": b - a}, "pts" if unit == "%" else unit)
-    v.label = f"Change in {lower_label(noun or stem)}, {y0s} to {y1s}"
-    v.year_columns = {str(y): cols[y] for y in sorted(cols)}
-    if c.entities and c.entity_column:
-        v.column, v.claimed, v.actual = c.entity_column, [c.entities[0].value], [c.entities[0].value]
-    v.label = v.label if stem != "The value" else None
-    v.value_label = noun or (stem if stem != "The value" else None)
-    return v
-
-
-def _year_label(col: str, y: int) -> str:
-    """FY2024 stays FY2024; homicides_2023 is 2023."""
-    m = re.search(r"(fy|cy)\s*[_-]?\s*" + str(y), col, re.I)
-    return f"{m.group(1).upper()}{y}" if m else str(y)
-
-
 def _claim_noun(c: Claim) -> str:
     """The noun right after the named entity: "Defense *spending* grew" -> "spending"."""
     from .claim import CHANGE, DOWN, UP
@@ -865,6 +798,58 @@ def _claim_noun(c: Claim) -> str:
     if not m or m.group(1).lower() in UP | DOWN | CHANGE | {"has", "had", "have", "was", "were", "is", "are"}:
         return ""
     return m.group(1).capitalize()
+
+
+_NOUN_STOP = {"the", "a", "an", "total", "overall", "annual", "yearly", "has", "have", "had", "was", "were", "is",
+              "are", "every", "each", "all", "our", "its", "their", "this", "that", "u.s.", "us"}
+_NOUN_BREAK = {"in", "of", "for", "at", "from", "to", "by", "on", "across", "since", "between", "among", "and", "than"}
+
+
+def measure_noun(c: Claim | None) -> str:
+    """What the claim calls the measure: the words before its verb, without the named
+    entity ("Defense *spending* grew" → "spending", "Homicides fell" → "homicides")."""
+    from .claim import CHANGE, DOWN, UP
+    if c is None:
+        return ""
+    noun = _claim_noun(c)
+    if noun:
+        return noun.lower()
+    words = re.findall(r"[A-Za-z][\w'.-]*", c.text)
+    ent = {w.lower() for e in c.entities for w in (e.text or "").split()}
+    out: list[str] = []
+    for w in words:
+        wl = w.lower().strip(".'")
+        if wl in UP | DOWN | CHANGE:
+            break
+        if wl in _NOUN_BREAK:
+            if out:
+                break
+            continue
+        if wl in ent or wl in _NOUN_STOP or re.match(r"^(fy|cy)?\d{2,4}$", wl):
+            continue
+        out.append(wl)
+    return " ".join(out[:3]) if out and len(out) <= 3 else ""
+
+
+def name_melted_measure(c: Claim | None, table: Table) -> str | None:
+    """A wide table melted on load has a `value` column nothing names. When the claim
+    names it ("Defense *spending* grew …"), that becomes its label, and a note says
+    where the label came from. Returns the label applied, or None."""
+    rs = table.reshape
+    if c is None or not rs or rs.get("kind") != "melt" or rs.get("value_named"):
+        return None
+    noun = measure_noun(c)
+    col = rs.get("value")
+    if not noun or not col:
+        return None
+    old = table.meta.get(col)
+    label = noun[:1].upper() + noun[1:]
+    table.meta[col] = FieldMeta(name=col, type=old.type if old else None, unit=old.unit if old else None,
+                                title=label, description=old.description if old else None)
+    rs["value_label"], rs["value_label_from"] = label, "claim"
+    table.notes.append(f"The melted values are labelled “{label}” from the claim; the table itself doesn't say "
+                       "what they measure.")
+    return label
 
 
 def _check_size(v: Verdict, c: Claim, d: dict, unit: str | None) -> None:
@@ -938,7 +923,7 @@ def _v_gap_measures(c: Claim, table: Table, profile: Profile, fields: Fields) ->
             rows = [r for r in rows if r[0] >= c.years[0] - 1e-9 and (len(c.years) < 2 or r[0] <= c.years[-1] + 1e-9)] or rows
         if len(rows) < 1:
             return Verdict(CANT_TELL, "gap", "Can't tell from these rows: no period has both values.")
-        gran = T.granularity
+        gran = T.display_granularity
         v = Verdict(SUPPORTED, "gap", "", column="__measures__", measure=A.name, claimed=[la, lb], actual=[la, lb],
                     values={raw: a - b for _, a, b, raw in rows}, metric="difference",
                     window=[rows[0][0], rows[-1][0]])
@@ -995,7 +980,7 @@ def _v_gap_every(c: Claim, table: Table, profile: Profile, fields: Fields, group
         return Verdict(CANT_TELL, "gap", "Can't tell from these rows: the two series share no period.")
     more = c.extreme != "less"
     lost = [t for t in ts if not (A[t] > B[t] if more else A[t] < B[t])]
-    gran = T.granularity
+    gran = T.display_granularity
     word = "higher" if more else "lower"
     v = Verdict(NOT_SUPPORTED if lost else SUPPORTED, "gap", "", column=group, measure=m.name, claimed=[a, b],
                 actual=[a, b], values={_when(t, gran): A[t] - B[t] for t in ts}, metric="difference",
@@ -1089,7 +1074,7 @@ def _v_share_time(c: Claim, table: Table, profile: Profile, fields: Fields, grou
     """ "Wind and solar's share grew while coal's collapsed": each named part's share, first period to last."""
     m = profile.get(c.measures[0])
     T = fields.time
-    gran = T.granularity
+    gran = T.display_granularity
     series = _series(table, T.name, group, m.name)
     tot: dict[float, float] = {}
     for pts in series.values():
@@ -1231,7 +1216,7 @@ def _v_peak(c: Claim, table: Table, profile: Profile, fields: Fields) -> Verdict
     m = profile.get(c.measures[0])
     if T is None or not c.entities:
         return Verdict(CANT_TELL, "peak", "Can't tell from these rows: a peak needs a time column and a named series.")
-    gran = T.granularity
+    gran = T.display_granularity
     group = c.entity_column
     series = _series(table, T.name, group, m.name)
     hi = c.direction != "down"
@@ -1267,7 +1252,7 @@ def _v_level(c: Claim, table: Table, profile: Profile, fields: Fields) -> Verdic
         s = _series(table, T.name, None, m.name).get("__all__", [])
         pick = [p for p in s if c.at_year and int(p[0]) == c.at_year] or s[-1:]
         x = pick[-1][1] if pick else None
-        who = f"In {_when(pick[-1][0], T.granularity)}, " if pick else ""
+        who = f"In {_when(pick[-1][0], T.display_granularity)}, " if pick else ""
     else:
         x, who = _row_value(table, m.name, c)
     if x is None:
@@ -1346,16 +1331,12 @@ def claim_views(c: Claim | None, v: Verdict | None, table: Table, profile: Profi
         return []
     best = max((o.score for o in options if o.drawable and o.is_chart), default=100)
     out: list[tuple[Option, Table]] = []
-    gran = T.granularity if T else None
+    gran = T.display_granularity if T else None
     traw: dict[float, str] = {}
     if T is not None:
         for t, raw in zip(_times(table, T.name), table.column(T.name)):
             if t is not None and raw is not None:
                 traw.setdefault(t, raw)
-
-    if v.year_columns and v.column and T is None:
-        out.append(_years_view(c, v, table, profile, best))
-        return out
 
     if c.kind == "growth" and T is not None and v.column and len(v.values) >= 2 and v.window:
         series = _series(table, T.name, v.column, m.name)
@@ -1661,29 +1642,3 @@ def _poll_note(c: Claim, v: Verdict, table: Table, profile: Profile) -> dict[str
             "fix": "Read the run of polls, not one; say the margin beside any single lead.",
             "detail": detail, "values": {"moe_min": round(lo, 1), "moe_max": round(hi, 1), "inside": inside,
                                          "polls": len(margins)}}
-
-
-def _years_view(c: Claim, v: Verdict, table: Table, profile: Profile, best: float) -> tuple[Option, Table]:
-    """A wide layout (FY2020 … FY2024 as columns) drawn as lines over the years, the claimed row in accent."""
-    ys = sorted(v.year_columns, key=int)
-    unit = profile.get(v.year_columns[ys[-1]]).unit
-    fy = all(_year_label(v.year_columns[y], int(y)).startswith("FY") for y in ys)
-    rows = []
-    for r in table.rows:
-        g = r.get(v.column)
-        if g is None:
-            continue
-        for y in ys:
-            x = parse_number(r.get(v.year_columns[y]))
-            rows.append({v.column: g, "__year__": y, "__value__": _num_s(x) if x is not None else None})
-    label = v.value_label or "Value"
-    dt = _derived(table, f"{table.name}-years", [v.column, "__year__", "__value__"], rows,
-                  {"__year__": FieldMeta(name="__year__", title="Fiscal year" if fy else "Year", type="year"),
-                   "__value__": FieldMeta(name="__value__", title=label, unit=unit, type="number")})
-    o = _opt("line-chart", best + 10,
-             f"The claim is about change over the years, and the years are columns here, so each "
-             f"{lower_label(profile.get(v.column).label)} becomes a line across {_year_label(v.year_columns[ys[0]], int(ys[0]))}"
-             f"–{_year_label(v.year_columns[ys[-1]], int(ys[-1]))}.",
-             {"x": "__year__", "y": "__value__", "series": v.column}, variant="years")
-    o.transform = {"kind": "years-as-rows", "columns": [v.year_columns[y] for y in ys], "label": label}
-    return o, dt

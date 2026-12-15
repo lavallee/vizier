@@ -275,6 +275,25 @@ def test_wide_fiscal_years_melt_and_carry_suppression(tmp_path):
     assert spec["source"]["reshape"]["kind"] == "melt"
 
 
+def test_period_headers_with_a_measure_stem_melt_and_name_the_values():
+    t = table_from_records([{"city": "Metro", "homicides_2022": "410", "homicides_2023": "336"}])
+    assert t.columns == ["city", "year", "homicides"] and t.column("year") == ["2022", "2023"]
+    assert t.reshape["value_named"] and profile_table(t).get("homicides").label == "Homicides"
+
+
+def test_two_measures_across_periods_are_not_melted_into_one():
+    t = table_from_records([{"city": "Metro", "rent_2020": "1", "rent_2021": "2", "income_2020": "3", "income_2021": "4"}])
+    assert t.reshape is None
+
+
+def test_fiscal_periods_keep_their_labels_and_the_claim_names_the_values(tmp_path):
+    r = show(FIX / "wide_fy.csv", claim="Defense spending grew every year", out_dir=tmp_path / "out")
+    assert r["source"]["reshape"]["value_label"] == "Spending"
+    assert any("labelled “Spending” from the claim" in n for n in r["profile"]["notes"])
+    fy = next(c for c in r["profile"]["columns"] if c["name"] == "fiscal_year")
+    assert fy["period"] == "fiscal" and "FY2020" in r["verification"]["summary"]
+
+
 def test_a_lone_year_column_beside_measures_is_not_melted():
     t = load_table(FIX / "not_wide.csv")
     assert t.reshape is None and t.columns == ["city", "population", "2020"]

@@ -230,11 +230,6 @@ def _transform_note(o: Option) -> dict[str, Any]:
                 "fix": "The raw table is offered beside it in the ranking.",
                 "detail": f"Drawn as each row split into its {len(t['parts'])} parts, as percents of the row, "
                           f"with {' + '.join(t['numerator'])} totalled at the end of each bar."}
-    if t.get("kind") == "years-as-rows":
-        return {"check": "claim-view", "severity": "info", "applied": True,
-                "misread": "Year columns drawn as separate measures hide the change between them.",
-                "fix": "The original layout is offered beside it in the ranking.",
-                "detail": f"The {len(t['columns'])} year columns are drawn as one time axis."}
     if t.get("in_text"):
         return {"check": "claim-view", "severity": "info", "applied": True,
                 "misread": "A computed change can hide the levels it came from.",
@@ -324,6 +319,10 @@ def show(
         gj = geometry if isinstance(geometry, dict) else json.loads(Path(geometry).read_text())
     overrides = {k: v for k, v in (overrides or {}).items() if v}
     parsed = CL.parse(claim, table, profile) if claim else None
+    if parsed is not None and V.name_melted_measure(parsed, table):
+        # the melt's `value` column now carries the claim's word for it: read the claim against that
+        profile = profile_table(table)
+        parsed = CL.parse(claim, table, profile)
     options, fields = rank_forms(profile, claim, overrides=overrides,
                                  geometry_available=(profile.geometry is not None or gj is not None),
                                  prefer_dims=[parsed.entity_column] if parsed and parsed.entity_column
@@ -364,8 +363,9 @@ def show(
         options.append(o)
         if dt is not table:
             derived[id(o)] = (dt, profile_table(dt))
-    if verdict is not None and verdict.metric == "percent" and verdict.kind in ("growth", "trend") \
-            and len(verdict.values) == 2 and verdict.window:
+    two_periods = fields.time is not None and len({v for v in table.column(fields.time.name) if v is not None}) == 2
+    if verdict is not None and verdict.kind in ("growth", "trend") and verdict.window and verdict.metric != "percentage points" \
+            and (two_periods or (verdict.metric == "percent" and len(verdict.values) == 2)):
         # the sentence computes the change between the two periods: say so in the spec
         for o in options:
             if o.form == "sentence" and o.transform is None:

@@ -70,8 +70,27 @@ def _dayfirst_dates(table: Table) -> None:
 
 # ---------------------------------------------------------------- wide → long
 
+_STEM_PERIOD = re.compile(r"^(?P<stem>[A-Za-z][\w .-]*?)[_\s.-]+(?P<period>(?:fy|cy)?\s?\d{4}(?:\s?[-_]?q[1-4])?)$", re.I)
+
+
+def _header_period(h: str) -> tuple[float, str, str, str] | None:
+    """(time, granularity, stem, period label) for a period header: `2020`, `FY2020`,
+    `2020Q1`, or a measure stem before one (`homicides_2022`, `rent FY2021`)."""
+    t = parse_time(h, year_ok=True)
+    if t is not None:
+        return t[0], t[1], "", h.strip()
+    m = _STEM_PERIOD.match(h.strip())
+    if m:
+        per = m.group("period").replace("_", "").strip()
+        t = parse_time(per, year_ok=True) or parse_time(per.replace(" ", ""), year_ok=True)
+        if t is not None:
+            return t[0], t[1], m.group("stem").strip(), per
+    return None
+
+
 def _header_time(h: str) -> tuple[float, str] | None:
-    return parse_time(h, year_ok=True)
+    p = _header_period(h)
+    return (p[0], p[1]) if p else None
 
 
 def _numeric_frac(vals: list[str | None]) -> float:
@@ -95,9 +114,13 @@ def wide_time_columns(table: Table) -> list[str]:
     table isn't laid out that way."""
     timed = []
     for c in table.columns:
-        t = _header_time(c)
-        if t is not None and _numeric_frac(table.column(c)) >= 0.9:
-            timed.append((c, t))
+        p = _header_period(c)
+        if p is not None and _numeric_frac(table.column(c)) >= 0.9:
+            timed.append((c, (p[0], p[1]), p[2].lower()))
+    stems = {st for _, _, st in timed}
+    if len(stems) != 1:
+        return []      # two measures across the periods (rent_2020, income_2020): not one series
+    timed = [(c, t) for c, t, _ in timed]
     if len(timed) < 2:
         return []
     grans = {g for _, (_, g) in timed}
@@ -119,24 +142,42 @@ def _zero_padded(vals: list[str | None]) -> bool:
     return any(v is not None and len(v) > 1 and v[0] == "0" and v.isdigit() for v in vals)
 
 
+def _measure_title(table: Table, tcols: list[str]) -> str | None:
+    """What the melted values are, when the period columns say so: their datapackage
+    titles with the period taken out ("Outlays FY2020" … → "Outlays"), if they agree."""
+    rest = set()
+    for c in tcols:
+        m = table.meta.get(c)
+        if not (m and m.title):
+            return None
+        p = _header_period(m.title)
+        rest.add(p[2] if p else re.sub(r"\s*\b(fy|cy)?\s?\d{4}\b\s*", " ", m.title, flags=re.I).strip())
+    return rest.pop() if len(rest) == 1 and "" not in rest else None
+
+
 def _melt_wide_time(table: Table) -> Table:
     tcols = wide_time_columns(table)
     if not tcols or len(table.rows) * len(tcols) > MAX_MELT_CELLS:
         return table
     ids = [c for c in table.columns if c not in tcols]
-    gran = _header_time(tcols[0])[1]
-    fiscal = all(_FY_HEADER.match(c) for c in tcols)
+    periods = {c: _header_period(c) for c in tcols}
+    gran = periods[tcols[0]][1]
+    stem = periods[tcols[0]][2]
+    #: the period as the header wrote it ("FY2020", "2022"), kept as the cell so labels read as the source does
+    labels = {c: periods[c][3] for c in tcols}
+    fiscal = all(_FY_HEADER.match(labels[c]) for c in tcols)
     taken = set(ids)
     tname = _fresh("fiscal_year" if fiscal else {"year": "year", "quarter": "quarter", "month": "month"}.get(gran, "date"), taken)
     taken.add(tname)
-    vname = _fresh("value", taken)
+    # the values are named for what they measure when the headers say (homicides_2022 → homicides)
+    vname = _fresh(re.sub(r"[^\w]+", "_", stem).strip("_").lower() if stem else "value", taken)
     rows: list[dict[str, str | None]] = []
     vstates: list[str | None] = []
     id_states = {c: [] for c in ids if c in table.states}
     for i, r in enumerate(table.rows):
         for c in tcols:
             row = {k: r.get(k) for k in ids}
-            row[tname] = c
+            row[tname] = labels[c]
             row[vname] = r.get(c)
             rows.append(row)
             vstates.append(table.state_of(c, i))
@@ -147,14 +188,19 @@ def _melt_wide_time(table: Table) -> Table:
         states[vname] = vstates
     meta = {k: v for k, v in table.meta.items() if k in ids}
     units = {(table.meta[c].unit if c in table.meta else None) for c in tcols}
-    if len(units) == 1 and None not in units:
-        meta[vname] = FieldMeta(name=vname, unit=units.pop())
+    unit = units.pop() if len(units) == 1 and None not in units else None
+    title = _measure_title(table, tcols)
+    if unit or title:
+        meta[vname] = FieldMeta(name=vname, unit=unit, title=title)
     span = f"{tcols[0]}–{tcols[-1]}"
     reshape = {"kind": "melt", "from": "wide-time-columns", "id_columns": ids, "time_columns": tcols,
-               "time": tname, "value": vname, "rows_before": len(table.rows), "rows_after": len(rows)}
+               "time": tname, "value": vname, "periods": labels,
+               # False: nothing in the table says what the values are; a claim may name them
+               "value_named": bool(stem or title),
+               "rows_before": len(table.rows), "rows_after": len(rows)}
     notes = list(table.notes) + [
         f"Wide layout: {len(tcols)} period columns ({span}) melted to long form — "
-        f"{', '.join(ids)}, {tname}, {vname} ({len(table.rows)} rows → {len(rows)})."]
+        f"{', '.join(ids)}, {tname}, {vname} ({len(table.rows)} row{'s' if len(table.rows) != 1 else ''} → {len(rows)})."]
     return Table(columns=ids + [tname, vname], rows=rows, source=table.source, name=table.name, meta=meta,
                  states=states, package=table.package, missing_values=table.missing_values,
                  notes=notes, reshape=reshape)

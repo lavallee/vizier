@@ -180,6 +180,8 @@ def tick_formatter(ticks: list[float], unit: str | None):
 
 def fmt_time(v: float, granularity: str | None) -> str:
     year = int(math.floor(v + 1e-9))
+    if granularity == "fiscal-year":
+        return f"FY{int(round(v))}"
     if granularity in (None, "year"):
         return str(int(round(v)))
     frac = v - year
@@ -196,7 +198,7 @@ def fmt_time(v: float, granularity: str | None) -> str:
 
 
 def time_ticks(lo: float, hi: float, granularity: str | None, count: int = 6) -> list[float]:
-    if granularity in (None, "year") or hi - lo >= 3:
+    if granularity in (None, "year", "fiscal-year") or hi - lo >= 3:
         step = max(1.0, nice_step(hi - lo, count))
         step = max(1.0, round(step))
         start = math.ceil(lo - 1e-9)

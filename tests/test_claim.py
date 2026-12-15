@@ -150,7 +150,7 @@ def test_parser_no_claim_and_no_match():
     (RENT, "Midtown rents rose faster than Downtown rents", "not-supported", "+25%"),
     (HOMES, "Home prices rose fastest in Boston", "not-supported", "Boise rose fastest (+129%)"),
     (HOMES, "Austin home prices fell after 2022", "supported", "−20%"),
-    (HOMES, "Austin home prices rose after 2022", "not-supported", "$560,000 to $450,000"),
+    (HOMES, "Austin home prices rose after 2022", "not-supported", "$560,000 in 2022 to $450,000 in 2024"),
     (UNINSURED, "Texas has the highest uninsured rate", "supported", "16.6%"),
     (UNINSURED, "Florida has the highest uninsured rate", "not-supported", "Texas is highest"),
     (UNINSURED, "Texas has twice the uninsured rate of California", "supported", "2.6×"),
@@ -392,20 +392,25 @@ DEFENSE = ("agency,FY2020,FY2021,FY2022,FY2023,FY2024\n"
 
 
 def test_wide_year_columns_are_checked_and_drawn_as_years(tmp_path):
+    # The loader melts FY2020…FY2024 to long form; the claim names the values ("spending").
     r = show(_csv(tmp_path, "d.csv", DEFENSE), claim="Defense spending grew every year from FY2020 to FY2024",
              out_dir=tmp_path / "o")
     v = r["verification"]
-    assert v["status"] == "supported" and "Defense spending went from 724,580 in FY2020 to 826,264 in FY2024" in v["summary"]
+    assert r["source"]["reshape"]["value_label"] == "Spending"
+    assert v["status"] == "supported" and "Defense's spending went from 724,580 in FY2020 to 826,264 in FY2024" in v["summary"]
     assert "It rose in each of the 4 years." in v["detail"]
     o = r["options"][0]
-    assert (o["form"], o["variant"]) == ("line-chart", "years") and o["emphasis"]["keys"] == ["Defense"]
+    assert o["form"] == "line-chart" and o["emphasis"]["keys"] == ["Defense"]
+    assert o["roles"]["x"] == "fiscal_year" and o["words"]["y_label"] == "Spending"
+    svg = (tmp_path / "o" / o["files"]["svg"]).read_text()
+    assert ">FY2020<" in svg and ">FY2024<" in svg      # the periods read as the source wrote them
 
 
 def test_wide_year_claim_that_skips_a_year_is_not_supported(tmp_path):
     p = _csv(tmp_path, "d.csv", DEFENSE)
     r = show(p, claim="Health spending grew every year from FY2020 to FY2024", out_dir=tmp_path / "o")
     assert r["verification"]["status"] == "not-supported"
-    assert "FY2020" not in r["verification"]["detail"][0] and "2020 to 2021" in r["verification"]["detail"][0]
+    assert "from FY2020 to FY2021" in r["verification"]["detail"][0]
 
 
 def test_two_year_columns_make_a_sentence_with_the_change(tmp_path):
