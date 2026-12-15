@@ -382,10 +382,13 @@ class Explorer:
         if focus and p.get(focus) is None:
             raise ValueError(f"--focus: no column named {focus!r}")
         self.measures = [c for c in p.measures if c.n_present >= 3 and c.n_distinct > 1]
-        self.dims = [c for c in p.columns if (c.role == "dimension" or (c.role == "geography" and c.kind == "category"))
+        # A place-name column with one row per place labels rows; it doesn't group them.
+        self.dims = [c for c in p.columns if (c.role == "dimension" or (c.role == "geography" and c.kind == "category"
+                                                                          and c.n_distinct < c.n_present))
                      and 2 <= c.n_distinct <= MAX_DIM_CARD]
         self.time = next((c for c in p.times if c.n_distinct >= 3), None)
         self.label = next((c for c in p.columns if c.role == "label"), None) or \
+            next((c for c in p.columns if c.role == "geography" and c.kind == "category" and c.n_distinct >= c.n_present > 0), None) or \
             next((c for c in p.columns if c.role in ("identifier",) or (c.role == "geography" and c.kind == "identifier")), None)
         self._num = {c.name: [parse_number(v) for v in table.column(c.name)] for c in self.measures}
 

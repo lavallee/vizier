@@ -9,6 +9,14 @@ What the loader *does* own:
 - **Missing tokens.** A datapackage's `missingValues` (schema- or
   resource-level) replaces the defaults, exactly as Frictionless specifies.
   Without one, a conservative default set is used.
+- **Inline absence tokens.** Agencies write gaps into the cell itself. Two
+  kinds are told apart (see `SUPPRESSED_TOKENS` / `DEFAULT_MISSING`):
+  *missing* (`NA`, `N/A`, `n/a`, `Not Available`, `-`, `—`, `..`) becomes a
+  gap; *suppressed* (`*`, `<5`, `<10`, any `<N`, `(D)`, `(S)`, `suppressed`)
+  becomes a gap **and** records the state `suppressed` for that row, so the
+  honesty note fires and nothing is drawn as zero. Suppression tokens are only
+  read that way in a column whose other cells are numbers: `<18` in an age-band
+  column is a label, not a withheld count.
 - **State columns.** A column named `<field>__state` marks, row by row, why a
   value of `<field>` is absent ("suppressed", "not_collected", …). Those
   columns are lifted out of the table and attached to their field, so a
@@ -22,11 +30,26 @@ from __future__ import annotations
 import csv
 import io
 import json
+import re
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
-DEFAULT_MISSING = ("", "NA", "N/A", "n/a", "na", "null", "NULL", "None", "NaN", "nan", "-", "..", ".")
+#: Tokens that mean "no value here". `..` is read as *missing*, not suppressed:
+#: the agencies that use it (World Bank WDI, UN, OECD, Eurostat, ABS, StatCan)
+#: use it for "not available"; where they mean confidential they write `x`,
+#: `c` or a flag, which vizier leaves as text rather than guess.
+DEFAULT_MISSING = ("", "NA", "N/A", "n/a", "na", "N.A.", "n.a.", "(NA)", "null", "NULL", "None", "NaN", "nan",
+                   "-", "—", "–", "--", "..", "...", ".",
+                   "Not Available", "Not available", "not available", "NOT AVAILABLE",
+                   "Not Applicable", "Not applicable", "not applicable")
+
+#: Cells that mean "a value exists but is withheld" (privacy / reliability
+#: suppression): CDC WONDER and NCHS `*`, BLS/BEA/Census `(D)` and `(S)`,
+#: small-cell `<5` / `<10`, and the word itself. Matched case-insensitively.
+SUPPRESSED_TOKENS = {"*", "**", "***", "(d)", "(s)", "suppressed", "supp", "supp."}
+_LESS_THAN = re.compile(r"^(<|≤|<=)\s*\d+(\.\d+)?$")
+SUPPRESSED_STATE = "suppressed"
 
 #: State values that mean "the value is present and usable".
 PRESENT_STATES = {"", "ok", "observed", "valid", "present", "reported", "measured", "available"}
@@ -57,6 +80,10 @@ class Table:
     states: dict[str, list[str | None]] = field(default_factory=dict)
     package: dict[str, Any] | None = None
     missing_values: tuple[str, ...] = DEFAULT_MISSING
+    #: What loading did to the cells beyond reading them, in words (profile notes).
+    notes: list[str] = field(default_factory=list)
+    #: A reshape applied on load (wide time columns melted to long), or None.
+    reshape: dict[str, Any] | None = None
 
     def __len__(self) -> int:
         return len(self.rows)
@@ -182,8 +209,97 @@ def _apply_package(pkg: dict[str, Any], path: Path) -> tuple[dict[str, FieldMeta
     return meta, missing, title
 
 
-def load_table(path: str | Path, *, datapackage: str | Path | None = None) -> Table:
-    """Read a CSV / JSON table and its datapackage (if one sits beside it)."""
+def is_suppressed_token(v: str | None) -> bool:
+    """True for a cell that says a value was withheld (`*`, `<5`, `(D)` …)."""
+    if v is None:
+        return False
+    t = v.strip()
+    return t.lower() in SUPPRESSED_TOKENS or bool(_LESS_THAN.match(t))
+
+
+def _read_cells(columns: list[str], raw_rows: list[dict[str, Any]], missing: set[str]
+                ) -> tuple[list[dict[str, str | None]], dict[str, list[str | None]], dict[str, dict[str, int]]]:
+    """Cells to strings-or-None, lifting inline suppression tokens into states.
+
+    A suppression token counts only in a column whose other present cells are
+    (at least 90%) numbers; elsewhere it is ordinary text. Returns the rows, the
+    inline states (field -> per-row state) and the tokens seen per field."""
+    from .profile import parse_number  # local: profile imports this module
+
+    stripped = [{c: (None if v is None else str(v).strip()) for c, v in r.items()} for r in raw_rows]
+    states: dict[str, list[str | None]] = {}
+    tokens: dict[str, dict[str, int]] = {}
+    for c in columns:
+        if c.endswith(STATE_SUFFIX):
+            continue
+        vals = [r.get(c) for r in stripped]
+        supp = [is_suppressed_token(v) for v in vals]
+        if not any(supp):
+            continue
+        others = [v for v, s_ in zip(vals, supp) if not s_ and v is not None and v not in missing]
+        if not others:
+            continue
+        if sum(parse_number(v) is not None for v in others) < 0.9 * len(others):
+            continue
+        st: list[str | None] = [None] * len(vals)
+        seen: dict[str, int] = {}
+        for i, (v, s_) in enumerate(zip(vals, supp)):
+            if s_:
+                st[i] = SUPPRESSED_STATE
+                seen[v] = seen.get(v, 0) + 1
+                stripped[i][c] = None
+        states[c] = st
+        tokens[c] = seen
+    rows = [{c: (None if v is None or v in missing else v) for c, v in r.items()} for r in stripped]
+    return rows, states, tokens
+
+
+def _merge_states(rows: list[dict[str, str | None]], columns: list[str],
+                  inline: dict[str, list[str | None]]) -> dict[str, list[str | None]]:
+    """Lift `<field>__state` columns out of the rows; merge with inline states.
+
+    An explicit state column wins for any row where it records something."""
+    states: dict[str, list[str | None]] = {}
+    for c in list(columns):
+        if c.endswith(STATE_SUFFIX):
+            base = c[: -len(STATE_SUFFIX)]
+            states[base] = [r.get(c) for r in rows]
+            columns.remove(c)
+            for r in rows:
+                r.pop(c, None)
+    # A state column also turns the matching value into a gap even if the
+    # cell held a placeholder like 0 — "suppressed" is never a zero.
+    for base, st in states.items():
+        if base not in columns:
+            continue
+        for i, s in enumerate(st):
+            if s is not None and s.strip().lower() not in PRESENT_STATES:
+                rows[i][base] = None
+    for base, st in inline.items():
+        if base not in states:
+            states[base] = st
+            continue
+        explicit = states[base]
+        states[base] = [e if (e is not None and e.strip().lower() not in PRESENT_STATES) else (s or e)
+                        for e, s in zip(explicit, st)]
+    return states
+
+
+def _token_notes(table_tokens: dict[str, dict[str, int]]) -> list[str]:
+    out = []
+    for c, seen in table_tokens.items():
+        written = ", ".join(f"'{k}' ({v})" for k, v in seen.items())
+        out.append(f"{c}: cells written as {written} read as suppressed — gaps, not zeros; "
+                   "the column is still numeric.")
+    return out
+
+
+def load_table(path: str | Path, *, datapackage: str | Path | None = None, tidy: bool = True) -> Table:
+    """Read a CSV / JSON table and its datapackage (if one sits beside it).
+
+    With `tidy` (the default) the table is also normalised for profiling:
+    day-first dates rewritten as ISO, and wide time columns melted to long
+    form (see `reshape.tidy`); what was done is in `table.notes`."""
     path = Path(path)
     text = path.read_text(encoding="utf-8-sig")
     pkg_path = Path(datapackage) if datapackage else _find_package(path)
@@ -220,29 +336,10 @@ def load_table(path: str | Path, *, datapackage: str | Path | None = None) -> Ta
         for r in all_rows[1:]:
             raw_rows.append({c: (r[i] if i < len(r) else None) for i, c in enumerate(columns)})
 
-    miss = set(missing_values)
-    rows: list[dict[str, str | None]] = []
-    for r in raw_rows:
-        rows.append({c: (None if v is None or v.strip() in miss else v.strip()) for c, v in r.items()})
+    rows, inline, tokens = _read_cells(columns, raw_rows, set(missing_values))
+    states = _merge_states(rows, columns, inline)
 
-    states: dict[str, list[str | None]] = {}
-    for c in list(columns):
-        if c.endswith(STATE_SUFFIX):
-            base = c[: -len(STATE_SUFFIX)]
-            states[base] = [r.get(c) for r in rows]
-            columns.remove(c)
-            for r in rows:
-                r.pop(c, None)
-    # A state column also turns the matching value into a gap even if the
-    # cell held a placeholder like 0 — "suppressed" is never a zero.
-    for base, st in states.items():
-        if base not in columns:
-            continue
-        for i, s in enumerate(st):
-            if s is not None and s.strip().lower() not in PRESENT_STATES:
-                rows[i][base] = None
-
-    return Table(
+    table = Table(
         columns=columns,
         rows=rows,
         source=str(path),
@@ -251,11 +348,16 @@ def load_table(path: str | Path, *, datapackage: str | Path | None = None) -> Ta
         states=states,
         package=pkg,
         missing_values=tuple(missing_values),
+        notes=_token_notes(tokens),
     )
+    if tidy:
+        from .reshape import tidy as _tidy
+        table = _tidy(table)
+    return table
 
 
 def table_from_records(records: list[dict[str, Any]], *, name: str = "table",
-                       meta: dict[str, FieldMeta] | None = None) -> Table:
+                       meta: dict[str, FieldMeta] | None = None, tidy: bool = True) -> Table:
     """Build a Table from in-memory records (MCP / library callers)."""
     taken: set[str] = set()
     flat = [_flatten(r, taken) for r in records]
@@ -264,24 +366,12 @@ def table_from_records(records: list[dict[str, Any]], *, name: str = "table",
         for k in r:
             if k not in columns:
                 columns.append(k)
-    miss = set(DEFAULT_MISSING)
-    rows = []
-    for r in flat:
-        row = {}
-        for c in columns:
-            v = _cell(r.get(c))
-            row[c] = None if v is None or v.strip() in miss else v.strip()
-        rows.append(row)
-    states: dict[str, list[str | None]] = {}
-    for c in list(columns):
-        if c.endswith(STATE_SUFFIX):
-            base = c[: -len(STATE_SUFFIX)]
-            states[base] = [r.get(c) for r in rows]
-            columns.remove(c)
-            for r in rows:
-                r.pop(c, None)
-    for base, st in states.items():
-        for i, s in enumerate(st):
-            if base in columns and s is not None and s.strip().lower() not in PRESENT_STATES:
-                rows[i][base] = None
-    return Table(columns=columns, rows=rows, name=name, meta=meta or {}, states=states)
+    raw = [{c: _cell(r.get(c)) for c in columns} for r in flat]
+    rows, inline, tokens = _read_cells(columns, raw, set(DEFAULT_MISSING))
+    states = _merge_states(rows, columns, inline)
+    table = Table(columns=columns, rows=rows, name=name, meta=meta or {}, states=states,
+                  notes=_token_notes(tokens))
+    if tidy:
+        from .reshape import tidy as _tidy
+        table = _tidy(table)
+    return table
