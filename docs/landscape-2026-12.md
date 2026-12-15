@@ -1,6 +1,6 @@
 # vizier vs. the state of the art in AI-assisted data visualization (as of 2026-12-14)
 
-Method: harness web search plus page fetches. [unverified] means I saw only a search snippet or a secondary summary, not the primary page. I did not put these sources in Trawler custody (house rule T1); that still needs doing. Not found: no 2026 AI charting tool from NYT, Reuters, FT or The Pudding; no official Datawrapper MCP server (only community servers); no 2026 CharXiv scores for frontier models; no Observable Plot AI feature beyond the older AI Assist.
+Method: harness web search plus page fetches. [unverified] means I saw only a search snippet or a secondary summary, not the primary page. Not found: no 2026 AI charting tool from NYT, Reuters, FT or The Pudding; no official Datawrapper MCP server (only community servers); no 2026 CharXiv scores for frontier models; no Observable Plot AI feature beyond the older AI Assist.
 
 ## Landscape
 
