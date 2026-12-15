@@ -184,9 +184,10 @@ def fmt_time(v: float, granularity: str | None) -> str:
     if granularity == "month":
         months = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split()
         return f"{months[min(11, int(round(frac * 12)))]} {year}"
-    day = int(round(frac * 365.25))
     import datetime as _dt
-    d = _dt.date(year, 1, 1) + _dt.timedelta(days=min(day, 364))
+    days = (_dt.date(year + 1, 1, 1) - _dt.date(year, 1, 1)).days   # the inverse of profile._decimal_year
+    day = int(round(frac * days))
+    d = _dt.date(year, 1, 1) + _dt.timedelta(days=min(day, days - 1))
     return d.isoformat()
 
 

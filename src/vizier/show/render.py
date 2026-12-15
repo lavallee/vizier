@@ -155,6 +155,12 @@ class Ctx:
             return f
         return lambda v: ("+" if v > 1e-12 else "−" if v < -1e-12 else "") + f(abs(v))
 
+    def fmt_end(self, v, unit) -> str:
+        """A value beside a label: compact past 100,000 (1.72M), so the name keeps the room."""
+        if v is not None and not self.signed and abs(v) >= 100_000:
+            return S.fmt(v, unit, compact=True)
+        return self.fmt_value(v, unit)
+
     def fmt_value(self, v, unit) -> str:
         if not self.signed or v is None:
             return S.fmt(v, unit)
@@ -392,6 +398,16 @@ def _bars_grouped(ctx: Ctx, xcol: str, ycol: str, series: str | None, *, stacked
     else:
         cat_keys.sort(key=lambda c: -totals[c])
     colors = ctx.series_colors(ser_keys, importance=imp)
+    tf = ctx.option.transform or {}
+    numer = [s for s in ser_keys if s in (tf.get("numerator") or [])] if stacked else []
+    if numer:
+        # the parts the claim counts in accent, the rest in grays that step lighter away from them
+        r = G.suggest_ramp(max(3, len(numer) + 1), hue="blue")["ramp"]
+        accent = list(reversed(r))[: len(numer)]   # one hue, the strongest answer darkest
+        grays = ["#a5a49e", S.MUTE, S.MUTE_BAR, "#e2e1db"]
+        rest = [s for s in ser_keys if s not in numer]
+        colors = {s: accent[i] for i, s in enumerate(numer)}
+        colors.update({s: grays[min(i, len(grays) - 1)] for i, s in enumerate(rest)})
     unit = ctx.unit(ycol)
     labels = [str(c) for c in cat_keys]
     left = _left_margin(labels, 12, cap=W * 0.34) + 8
@@ -421,7 +437,9 @@ def _bars_grouped(ctx: Ctx, xcol: str, ycol: str, series: str | None, *, stacked
     out.append(S.text(W - right, ybase + 32, lab, size=12, fill=S.INK2, anchor="end", extra='class="vz-axis-label"'))
     for gi, c in enumerate(cat_keys):
         gy = top + gi * group_h
-        out.append(S.text(left - 8, gy + (per * bar_h) / 2 + 4, S.truncate(c, 12, left - 12), size=12, fill=S.INK, anchor="end"))
+        em = ctx.is_emph(c)
+        out.append(S.text(left - 8, gy + (per * bar_h) / 2 + 4, ("▸ " if em else "") + S.truncate(c, 12, left - 12), size=12,
+                          fill=S.INK, anchor="end", weight="600" if em else None))
         cursor = xs(0)
         for si, s in enumerate(ser_keys):
             v, st = cells.get((c, s), (None, "no data"))
@@ -445,8 +463,17 @@ def _bars_grouped(ctx: Ctx, xcol: str, ycol: str, series: str | None, *, stacked
                                   tip=f"{c} · {s}: {S.fmt(v, unit)}"))
                 if bar_h >= 11:
                     out.append(S.text(x1 + 4, y + bar_h / 2 + 4, S.fmt(v, unit), size=10, fill=S.INK2))
-        if stacked:
+        if stacked and numer:
+            part = sum(cells.get((c, s), (0, None))[0] or 0 for s in numer)
+            em = ctx.is_emph(c)
+            out.append(S.text(cursor + 6, gy + bar_h / 2 + 4, S.fmt(round(part), unit), size=11 if not em else 12,
+                              fill=S.INK if em else S.INK2, weight="600" if em else None))
+        elif stacked:
             out.append(S.text(cursor + 6, gy + bar_h / 2 + 4, S.fmt(totals[c], unit), size=11, fill=S.INK2))
+    if numer and tf.get("threshold") is not None and d0 < tf["threshold"] < d1:
+        tx = xs(tf["threshold"])
+        out.append(S.line(tx, top - 6, tx, ybase, stroke=S.INK, extra='stroke-dasharray="3 3"'))
+        out.append(S.text(tx + 4, ybase + 30, f"{S.fmt(tf['threshold'], unit)}: the claim's line", size=11, fill=S.INK2))
     if any(cells.get((c, s), (None,))[0] is None for c in cat_keys for s in ser_keys):
         h, hh = S.legend([("no data / suppressed", "")], left, H - 12, W, size=11, kind="hatch")
         out.append(h)
@@ -553,18 +580,19 @@ def render_line(ctx: Ctx, *, area: bool = False) -> tuple[str, float]:
     lab_w = 0
     if not single:
         widest = max([S.text_width(k, 11) + 36 for k in keys] +
-                     [S.text_width(f"{k} {ctx.fmt_value(last[k], unit)}", 11) * (1.08 if ctx.is_emph(k) else 1)
+                     [S.text_width(f"{k} {ctx.fmt_end(last[k], unit)}", 11) * (1.08 if ctx.is_emph(k) else 1)
                       for k in keys if last[k] is not None])
         if emph:
             widest = max([widest] + [S.text_width(ctx.callouts[k], 11) for k in keys if k in ctx.callouts and ctx.is_emph(k)])
-        lab_w = min(200, widest + 26)
+        lab_w = min(232, widest + 26)
     right = 24 + lab_w
     top, bottom = 28, 44
     x0d, x1d = min(allx), max(allx)
     xs = S.Linear(x0d, x1d, left, W - right)
     ys = S.Linear(d0, d1, H - bottom, top)
-    out = _y_axis(ticks, ys, left, W - right, fmtf,
-                  label=ctx.words.y_label or f"{ctx.label(o.roles['y'] if isinstance(o.roles['y'], str) else o.roles['y'][0])}{S.unit_suffix(unit)}")
+    if not ctx.words.y_label:   # the spec carries the label the figure prints
+        ctx.words.y_label = f"{ctx.label(o.roles['y'] if isinstance(o.roles['y'], str) else o.roles['y'][0])}{S.unit_suffix(unit)}"
+    out = _y_axis(ticks, ys, left, W - right, fmtf, label=ctx.words.y_label)
     xt = S.time_ticks(x0d, x1d, gran) if ctx.profile.get(xcol).role == "time" else S.nice_ticks(x0d, x1d, 6)
     xt = [t for t in xt if x0d - 1e-9 <= t <= x1d + 1e-9]
     xfmt = (lambda t: S.fmt_time(t, gran)) if ctx.profile.get(xcol).role == "time" else S.tick_formatter(xt, ctx.unit(xcol))
@@ -603,13 +631,44 @@ def render_line(ctx: Ctx, *, area: bool = False) -> tuple[str, float]:
         if lv and not single:
             endlabels.append([ys(lv[1]), k, c, lv[1]])
             ctx.anchors[k] = (xs(lv[0]), ys(lv[1]))
-        elif lv and single:
+        if single and ctx.emphasis:
+            for x, v, _ in pts:
+                if v is not None and ctx.is_emph(xfmt(x)):
+                    px, py = xs(x), ys(v)
+                    out.append(S.circle(px, py, 5.5, ctx.emphasis[xfmt(x)],
+                                        extra=f'class="vz-mark vz-emph" stroke="{S.SURFACE}" stroke-width="1.5"',
+                                        tip=f"{xfmt(x)}: {ctx.fmt_value(v, unit)}"))
+                    lbl = f"{xfmt(x)}: {ctx.fmt_value(v, unit)}" + (f" · {ctx.callouts[xfmt(x)]}" if xfmt(x) in ctx.callouts else "")
+                    anc = "end" if px > W * 0.6 else "start"
+                    out.append(S.text(px + (-9 if anc == "end" else 9), max(top + 10, py - 9), lbl, size=12, fill=S.INK,
+                                      anchor=anc, weight="600",
+                                      extra=f'class="vz-callout" stroke="{S.SURFACE}" stroke-width="4" paint-order="stroke"'))
+        if single and (o.transform or {}).get("marks"):
+            # the points the claim trips on: ringed, with what happened there
+            marks = o.transform["marks"]
+            raw_x = ctx.table.column(xcol)
+            tv = ctx.tval(xcol)
+            yv = ctx.num(o.roles["y"] if isinstance(o.roles["y"], str) else o.roles["y"][0])
+            for raw, xv, val in zip(raw_x, tv, yv):
+                if raw in marks and xv is not None and val is not None:
+                    px, py = xs(xv), ys(val)
+                    out.append(S.circle(px, py, 5.5, S.SURFACE, extra=f'class="vz-emph" stroke="{S.INK}" stroke-width="2"',
+                                        tip=f"{xfmt(xv)}: {ctx.fmt_value(val, unit)}"))
+                    anc = "end" if px > W * 0.6 else "start"
+                    below = py + 20 if py + 20 < H - bottom - 4 else py - 12
+                    out.append(S.text(px + (-9 if anc == "end" else 9), below, f"{xfmt(xv)}: {marks[raw]}", size=12,
+                                      fill=S.INK, anchor=anc, weight="600",
+                                      extra=f'class="vz-callout" stroke="{S.SURFACE}" stroke-width="4" paint-order="stroke"'))
+        if lv and single and not ctx.emphasis:
             end_txt = ctx.fmt_value(lv[1], unit)
             call = ctx.callouts.get("__gap__") or ctx.callouts.get("__one__")
             if call:
                 out.append(S.circle(xs(lv[0]), ys(lv[1]), 4.5, c, extra=f'stroke="{S.SURFACE}" stroke-width="1.5"'))
                 end_txt = call
-            hy = ys(lv[1]) - 10 if ys(lv[1]) > top + 30 else ys(lv[1]) + 20
+            prev = next((v for x, v, _ in reversed(pts[:-1]) if v is not None), None)
+            from_above = prev is not None and ys(prev) < ys(lv[1])
+            hy = ys(lv[1]) + 22 if (from_above or ys(lv[1]) <= top + 30) and ys(lv[1]) + 22 < H - bottom - 4 \
+                else ys(lv[1]) - 10
             out.append(S.text(xs(lv[0]) + 6, hy, end_txt, size=11 if not call else 12, fill=S.INK,
                               anchor="end" if xs(lv[0]) > W - 60 else "start", weight="600" if call else None,
                               extra=f'class="vz-callout" stroke="{S.SURFACE}" stroke-width="4" paint-order="stroke"' if call else ""))
@@ -626,7 +685,7 @@ def render_line(ctx: Ctx, *, area: bool = False) -> tuple[str, float]:
         xe = W - right + 8
         hot = emph and ctx.is_emph(k)
         out.append(S.line(xe, y - 3, xe + 10, y - 3, stroke=c, width=3))
-        out.append(S.text(xe + 14, y + 1, S.truncate(f"{k} {ctx.fmt_value(v, unit)}" if v is not None else k, 11, lab_w - 14),
+        out.append(S.text(xe + 14, y + 1, S.truncate(f"{k} {ctx.fmt_end(v, unit)}" if v is not None else k, 11, lab_w - 14),
                           size=11, fill=S.INK if (hot or not emph) else S.INK2, weight="600" if hot else None))
         if hot and k in ctx.callouts:
             out.append(S.text(xe + 14, y + 14, S.truncate(ctx.callouts[k], 11, lab_w - 14), size=11, fill=S.INK2,
@@ -689,8 +748,10 @@ def render_scatter(ctx: Ctx, *, panel: tuple[float, float, float, float] | None 
     right, top, bottom = (24, 24, 50) if panel is None else (10, 18, 34)
     xs = S.Linear(xd[0], xd[1], left, W - right)
     ys = S.Linear(yd[0], yd[1], H - bottom, top)
-    out = _y_axis(yd[2], ys, left, W - right, yf,
-                  label=(ctx.words.y_label or f"{ctx.label(ycol)}{S.unit_suffix(yu)}") if panel is None else "")
+    if panel is None:
+        ctx.words.y_label = ctx.words.y_label or f"{ctx.label(ycol)}{S.unit_suffix(yu)}"
+        ctx.words.x_label = ctx.words.x_label or f"{ctx.label(xcol)}{S.unit_suffix(xu)}"
+    out = _y_axis(yd[2], ys, left, W - right, yf, label=ctx.words.y_label if panel is None else "")
     out += _x_axis(xd[2], xs, H - bottom, xf, label=f"{ctx.label(xcol)}{S.unit_suffix(xu)}", grid_top=top, x_end=W - right)
     if panel_title:
         out.append(S.text(left, 12, panel_title, size=11, fill=S.INK, weight="600"))
@@ -839,14 +900,18 @@ def render_strip(ctx: Ctx) -> tuple[str, float]:
             small = len(groups[g]) < ctx.min_group
             fs = 11 if ctx.label_n else 12
             out.append(S.text(left - 8, cy + 4, S.truncate(shown[g], fs, left - 12), size=fs,
-                              fill=S.MUTED if small else S.INK, anchor="end"))
+                              fill=S.MUTED if small else S.INK, anchor="end", weight="600" if ctx.is_emph(g) else None,
+                              extra='class="vz-emph-label"' if ctx.is_emph(g) else ""))
+            if ctx.is_emph(g) and str(g) in ctx.callouts:
+                out.append(S.text(W - right, cy - band * 0.42 + 2, ctx.callouts[str(g)], size=11, fill=S.INK2,
+                                  anchor="end", extra='class="vz-callout"'))
         hot_dots = []
         for i, (v, l) in enumerate(groups[g]):
             y = cy + _jitter(i, len(groups[g])) * band * 0.32
             if ctx.emphasis and l is not None and ctx.is_emph(l):
                 hot_dots.append((v, l, y))
                 continue
-            fill = S.MUTE if ctx.emphasis else acc
+            fill = (ctx.emphasis[str(g)] if ctx.is_emph(g) else S.MUTE) if ctx.emphasis else acc
             out.append(S.circle(xs(v), y, r, fill, extra='class="vz-mark" fill-opacity="0.55"',
                                 tip=f"{(l + ': ') if l else ''}{S.fmt(v, unit)}"))
             if l:
@@ -1148,7 +1213,13 @@ def render_heatmap(ctx: Ctx) -> tuple[str, float]:
     ykeys = list(dict.fromkeys(y for y in Y if y is not None))
     rowmean = {y: (sum(v for (x_, y_), (v, _) in cells.items() if y_ == y and v is not None) /
                    max(1, sum(1 for (x_, y_), (v, _) in cells.items() if y_ == y and v is not None))) for y in ykeys}
-    ykeys.sort(key=lambda y: -rowmean[y])
+    from .claim import _range_of
+    if all(_range_of(str(y)) for y in ykeys):   # ordered ranges (age groups, income bands) keep their order
+        ykeys.sort(key=lambda y: _range_of(str(y))[0])
+    else:
+        ykeys.sort(key=lambda y: -rowmean[y])
+    if not is_time and all(_range_of(str(x)) for x in xkeys):
+        xkeys.sort(key=lambda x: _range_of(str(x))[0])
     vals = [v for v, _ in cells.values() if v is not None]
     if not vals:
         return S.text(20, 30, "No values to draw.", size=13), 50
@@ -1176,6 +1247,10 @@ def render_heatmap(ctx: Ctx) -> tuple[str, float]:
             room = min(room, 2 * (W - cx) - 4)
             dy = (14 if j % 2 == 0 else 0) if stagger else 0
             out.append(S.text(cx, top - 8 - dy, S.truncate(x, 11, room), size=11, fill=S.MUTED, anchor="middle"))
+    # the row labels' column heads them, in the corner above them
+    ctx.words.y_label = ctx.words.y_label or ctx.label(ycol)
+    out.append(S.text(left - 8, top - 8, S.truncate(ctx.words.y_label, 12, left - 12), size=11, fill=S.INK2,
+                      anchor="end", weight="600", extra='class="vz-axis-label"'))
     show_vals = cw >= 34 and ch >= 18
     for i, y in enumerate(ykeys):
         yy = top + i * ch

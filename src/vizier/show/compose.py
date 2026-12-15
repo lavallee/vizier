@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import re
+
 from html import escape
 from statistics import median
 from typing import Any
@@ -79,6 +81,23 @@ def _sentence(table: Table, profile: Profile, option: Option) -> str:
                 if tm not in (t0, t1):
                     s += f", peaking at {S.fmt(vm, unit)} in {S.fmt_time(tm, gran)}"
             return s + "."
+    if n == 1 and len(vals) == 2:
+        # one column per year (homicides_2022, homicides_2023): say it as a change, not two facts
+        ym = [re.search(r"(?:^|[_\s-])(?:fy)?((?:19|20)\d\d)(?:$|[_\s-])", c, re.I) for c in vals]
+        if all(ym):
+            y0, y1 = (int(x.group(1)) for x in ym)
+            stem = re.sub(r"\s*(FY)?\s*(19|20)\d\d\s*", " ", _label(profile, vals[0]), flags=re.I).strip()
+            a, b = (_v(table, c, 0) for c in vals)
+            if stem and a is not None and b is not None and y0 != y1:
+                (y0, a), (y1, b) = sorted([(y0, a), (y1, b)])
+                unit = _unit(profile, vals[0])
+                verb = "rose" if b > a else ("fell" if b < a else "held")
+                tail = ""
+                if verb != "held":
+                    tail = f", {'down' if b < a else 'up'} {S.fmt(abs(b - a), unit)}"
+                    if a and unit != "%":
+                        tail += f" ({abs(b / a - 1) * 100:.0f}%)"
+                return f"{stem} {verb} from {S.fmt(a, unit)} in {y0} to {S.fmt(b, unit)} in {y1}{tail}."
     if n == 1 and vals:
         parts = [f"{_label(profile, c)} is {S.fmt(_v(table, c, 0), _unit(profile, c))}" for c in vals]
         if len(parts) == 2:

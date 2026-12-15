@@ -105,8 +105,10 @@ def _subtitle(table: Table, profile: Profile, o: Option, claim: str | None, expl
         parts.append(f"Percent change since {t['base']}; every line starts at zero, so slopes compare growth, not size.")
     elif t.get("kind") == "points-change":
         parts.append(f"Change in percentage points since {t['base']}: every line starts at zero.")
-    elif t.get("kind") == "difference":
+    elif t.get("kind") == "difference" and t.get("minuend"):
         parts.append(f"{t['minuend']} minus {t['subtrahend']}, each period.")
+    elif t.get("kind") == "difference":
+        parts.append(f"{t.get('label', 'The gap')}, per {_lab(profile, r.get('x')).lower()}, sorted.")
     elif t.get("kind") == "latest":
         parts.append(f"{t['at']}, sorted.")
     if o.form == "scatterplot":
@@ -209,8 +211,28 @@ def _claim_note(claim: str | None, v: V.Verdict | None) -> dict[str, Any] | None
     }
 
 
+def _num_label(x) -> str:
+    return str(int(x)) if isinstance(x, float) and x.is_integer() else str(x)
+
+
 def _transform_note(o: Option) -> dict[str, Any]:
     t = o.transform or {}
+    if t.get("parts"):
+        return {"check": "claim-view", "severity": "info", "applied": True,
+                "misread": "Parts of a whole hide the counts behind them.",
+                "fix": "The raw table is offered beside it in the ranking.",
+                "detail": f"Drawn as each row split into its {len(t['parts'])} parts, as percents of the row, "
+                          f"with {' + '.join(t['numerator'])} totalled at the end of each bar."}
+    if t.get("kind") == "years-as-rows":
+        return {"check": "claim-view", "severity": "info", "applied": True,
+                "misread": "Year columns drawn as separate measures hide the change between them.",
+                "fix": "The original layout is offered beside it in the ranking.",
+                "detail": f"The {len(t['columns'])} year columns are drawn as one time axis."}
+    if t.get("in_text"):
+        return {"check": "claim-view", "severity": "info", "applied": True,
+                "misread": "A computed change can hide the levels it came from.",
+                "fix": "The sentence keeps both levels beside the change.",
+                "detail": f"The sentence states the percent change since {t.get('base')}, computed from the rows."}
     what = {"percent-change": f"percent change since {t.get('base')} (each series indexed to its own start)",
             "points-change": f"change in percentage points since {t.get('base')}",
             "difference": f"the difference, {t.get('minuend')} minus {t.get('subtrahend')}",
@@ -229,7 +251,11 @@ def _emphasize(ctx: R.Ctx, o: Option, emph: dict[str, Any] | None, table: Table)
     col = emph["column"]
     roles = o.roles
     drawn = [roles.get(k) for k in ("series", "x", "facet", "label", "y")]
-    if col not in drawn:
+    if col == "__measures__":
+        ys = roles.get("y") if isinstance(roles.get("y"), list) else []
+        if len(ys) < 2 or o.form not in ("line-chart", "dot-plot"):
+            return None
+    elif col not in drawn:
         return None
     if o.form == "scatterplot":
         keys = set(emph["keys"])
@@ -294,7 +320,10 @@ def show(
     options, fields = rank_forms(profile, claim, overrides=overrides,
                                  geometry_available=(profile.geometry is not None or gj is not None),
                                  prefer_dims=[parsed.entity_column] if parsed and parsed.entity_column
-                                 and not overrides.get("series") and not overrides.get("x") else None)
+                                 and not overrides.get("series") and not overrides.get("x") else None,
+                                 prefer_measures=parsed.measures if parsed and not parsed.measure_inferred
+                                 and not overrides.get("y") else None,
+                                 claim_kind=parsed.kind if parsed and parsed.kind else None)
     if gj is not None:
         for o in options:
             if o.form == "choropleth":
@@ -328,6 +357,13 @@ def show(
         options.append(o)
         if dt is not table:
             derived[id(o)] = (dt, profile_table(dt))
+    if verdict is not None and verdict.metric == "percent" and verdict.kind in ("growth", "trend") \
+            and len(verdict.values) == 2 and verdict.window:
+        # the sentence computes the change between the two periods: say so in the spec
+        for o in options:
+            if o.form == "sentence" and o.transform is None:
+                o.transform = {"kind": "percent-change", "base": _num_label(verdict.window[0]),
+                               "measure": verdict.measure, "in_text": True}
     if parsed is not None and parsed.kind:
         options.sort(key=lambda o: (not o.drawable, -o.score))
         for i, o in enumerate(options, 1):
@@ -338,6 +374,7 @@ def show(
         emph["colors"] = {k: pal[i] for i, k in enumerate(emph["keys"])}
         emph["muted"] = S.MUTE
     claim_note = _claim_note(claim, verdict)
+    small_base = V.base_note(parsed, verdict, table, profile)
 
     picked = _pick(options, top)
     out = Path(out_dir) if out_dir else None
@@ -384,11 +421,11 @@ def show(
         if o.form == "sentence":
             sentences[i] = Cm.sentence(table, profile, o)
             e["text"] = sentences[i]
-            e["notes"] = [claim_note] if claim_note else []
+            e["notes"] = ([claim_note] if claim_note else []) + ([small_base] if small_base else [])
         elif o.form == "table":
             tables[i] = Cm.table_html(table, profile, sort_by=primary)
             e["notes"] = N.honesty_notes(profile, fields, o, applied=[])
-            e["notes"] = ([claim_note] if claim_note else []) + \
+            e["notes"] = ([claim_note] if claim_note else []) + ([small_base] if small_base else []) + \
                 [n for n in e["notes"] if n["check"] in ("suppressed-values", "rate-without-denominator")]
         else:
             ctx = R.Ctx(table=otable, profile=oprofile, option=o, words=words, width=width, zero=zero,
@@ -407,6 +444,8 @@ def show(
                                     dual_axis=dual if o.form == "line-chart" else None)
             if o.transform:
                 notes.insert(0, _transform_note(o))
+            if small_base:
+                notes.insert(0, small_base)
             if claim_note:
                 notes.insert(0, claim_note)
             if any(n["check"] == "small-sample" for n in notes):

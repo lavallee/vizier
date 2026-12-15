@@ -375,3 +375,162 @@ def test_trend_across_a_missing_period_says_so():
 def test_tick_labels_print_their_step_exactly(step, label):
     # a 2.5 step used to print 7.5 as "8%"
     assert S.tick_formatter([0, step, 2 * step, 3 * step], "%")(3 * step) == label
+
+
+# ------------------------------------------------------------------ claim types found by the show-bench
+
+def _csv(tmp_path, name, text):
+    p = tmp_path / name
+    p.write_text(text)
+    return p
+
+
+DEFENSE = ("agency,FY2020,FY2021,FY2022,FY2023,FY2024\n"
+           "Defense,\"724,580\",\"742,317\",\"765,811\",\"776,250\",\"826,264\"\n"
+           "Health,\"1,503,436\",\"1,466,528\",\"1,642,952\",\"1,716,864\",\"1,720,420\"\n"
+           "Veterans,\"218,393\",\"233,804\",\"273,943\",\"301,068\",\"325,136\"\n")
+
+
+def test_wide_year_columns_are_checked_and_drawn_as_years(tmp_path):
+    r = show(_csv(tmp_path, "d.csv", DEFENSE), claim="Defense spending grew every year from FY2020 to FY2024",
+             out_dir=tmp_path / "o")
+    v = r["verification"]
+    assert v["status"] == "supported" and "Defense spending went from 724,580 in FY2020 to 826,264 in FY2024" in v["summary"]
+    assert "It rose in each of the 4 years." in v["detail"]
+    o = r["options"][0]
+    assert (o["form"], o["variant"]) == ("line-chart", "years") and o["emphasis"]["keys"] == ["Defense"]
+
+
+def test_wide_year_claim_that_skips_a_year_is_not_supported(tmp_path):
+    p = _csv(tmp_path, "d.csv", DEFENSE)
+    r = show(p, claim="Health spending grew every year from FY2020 to FY2024", out_dir=tmp_path / "o")
+    assert r["verification"]["status"] == "not-supported"
+    assert "FY2020" not in r["verification"]["detail"][0] and "2020 to 2021" in r["verification"]["detail"][0]
+
+
+def test_two_year_columns_make_a_sentence_with_the_change(tmp_path):
+    p = _csv(tmp_path, "h.csv", "city,homicides_2022,homicides_2023\nMetro City,410,336\n")
+    r = show(p, claim="Homicides fell 18% from 2022 to 2023", out_dir=tmp_path / "o")
+    assert r["verification"]["status"] == "supported"
+    o = r["options"][0]
+    assert o["form"] == "sentence" and o["text"] == "Homicides fell from 410 in 2022 to 336 in 2023, down 74 (18%)."
+    assert o["transform"]["kind"] == "percent-change" and o["transform"]["in_text"]
+
+
+@pytest.mark.parametrize("text,status", [
+    ("7.9% of Americans had no health insurance in 2023", "supported"),
+    ("The uninsured rate was above 9% in 2023", "not-supported"),
+])
+def test_one_number_is_checked_against_the_stated_value(tmp_path, text, status):
+    p = _csv(tmp_path, "u.csv", "year,uninsured_rate_pct\n2023,7.9\n")
+    r = show(p, claim=text, out_dir=tmp_path / "o")
+    assert r["claim_parse"]["kind"] == "level"
+    assert r["verification"]["status"] == status and "7.9%" in r["verification"]["summary"]
+    assert r["options"][0]["form"] == "stat-tile"
+
+
+LIKERT = ("age_group,strongly_agree,agree,neither,disagree,strongly_disagree\n"
+          "18-29,31%,28%,17%,14%,10%\n30-44,26%,27%,19%,15%,13%\n45-64,21%,25%,18%,18%,18%\n65+,19%,24%,16%,19%,22%\n")
+
+
+def test_share_within_a_row_sums_the_answers_the_claim_counts(tmp_path):
+    p = _csv(tmp_path, "s.csv", LIKERT)
+    r = show(p, claim="Most adults under 30 agree that climate change is a serious threat", out_dir=tmp_path / "o")
+    v = r["verification"]
+    assert v["status"] == "supported" and "Strongly agree + Agree is 59.0% of the total in 18-29" in v["summary"]
+    assert v["parts"] == ["strongly_agree", "agree", "neither", "disagree", "strongly_disagree"]
+    o, svg = _svg(tmp_path, r)
+    assert (o["form"], o["variant"]) == ("stacked-bar", "parts")
+    assert o["transform"]["numerator"] == ["Strongly agree", "Agree"] and ">59%<" in svg
+    assert "the claim" in svg and "50%" in svg
+
+
+def test_small_sample_behind_the_claimed_group_gets_a_note(tmp_path):
+    p = _csv(tmp_path, "a.csv", "group,approve,n_respondents\nWhite,41%,812\nBlack,58%,164\nHispanic,47%,201\n"
+                                "Asian American,61%,38\nOther,44%,90\nAll,45%,1305\n")
+    r = show(p, claim="Approval is highest among Asian American respondents", out_dir=tmp_path / "o")
+    assert r["claim_parse"]["measures"][0] == "approve"         # not the sample size
+    note = next(n for n in r["options"][0]["notes"] if n["check"] == "small-base")
+    assert "n=38 respondents" in note["detail"] and "±16 points" in note["detail"]
+
+
+def test_tiny_population_behind_a_per_capita_outlier_gets_a_note(tmp_path):
+    rows = "\n".join(f"C{i} County,{100000 + i * 9000},{900 + i * 7}" for i in range(12))
+    p = _csv(tmp_path, "c.csv", "county,population,expenditure_per_capita\nLoving County,64,14820\n" + rows + "\n")
+    r = show(p, claim="Loving County spends far more per resident than any other county", out_dir=tmp_path / "o")
+    assert r["verification"]["status"] == "supported"
+    note = next(n for n in r["options"][0]["notes"] if n["check"] == "small-base")
+    assert note["detail"].startswith("Small population: Loving County has 64 people")
+
+
+POLLS = ("poll_end_date,rivera_pct,chen_pct,sample_size\n9/3/2024,45.6,44.2,1011\n9/10/2024,47.2,44.1,1011\n"
+         "9/17/2024,45.8,44.2,498\n10/15/2024,45.2,46.0,800\n10/22/2024,46.0,43.9,900\n")
+
+
+def test_lead_in_every_poll_marks_the_poll_where_it_flipped_with_the_margin(tmp_path):
+    r = show(_csv(tmp_path, "p.csv", POLLS), claim="Rivera has led Chen in every poll since September",
+             out_dir=tmp_path / "o")
+    v = r["verification"]
+    assert v["status"] == "not-supported" and "on 10/15/2024" in v["summary"]
+    assert v["marks"] == {"10/15/2024": "Chen +0.8 pts"}
+    o, svg = _svg(tmp_path, r)
+    assert (o["form"], o["variant"]) == ("line-chart", "difference")
+    assert "2024-10-15: Chen +0.8 pts" in svg and "(percentage points)" in svg
+    note = next(n for n in o["notes"] if n["check"] == "small-base")
+    assert note["detail"].startswith("Margin of error:") and "5 of 5 leads are inside it" in note["detail"]
+
+
+def test_rises_with_an_ordered_category_is_checked_within_each_group(tmp_path):
+    ages = ["6 months-4 years", "5-12 years", "13-17 years", "18-49 years", "50-64 years", "65+ years"]
+    vals = {"Ohio": [43.5, 35.7, 27.2, 27.6, 41.6, 68.7], "Texas": [47.9, 43.2, 33.2, 33.9, 51.6, 73.6]}
+    body = "\n".join(f"{s},{a},{x}" for s, xs in vals.items() for a, x in zip(ages, xs))
+    p = _csv(tmp_path, "v.csv", "state,age_group,flu_vax_coverage_pct\n" + body + "\n")
+    r = show(p, claim="Flu vaccination coverage rises with age in every state", out_dir=tmp_path / "o")
+    assert r["claim_parse"]["axis"] == "age_group"
+    assert r["verification"]["status"] == "not-supported"     # coverage falls through childhood
+    o, svg = _svg(tmp_path, r)
+    if o["form"] == "heatmap":                                  # age groups keep their order, not sorted by value
+        assert svg.index(">6 months-4 years<") < svg.index(">5-12 years<") < svg.index(">65+ years<")
+
+
+def test_best_record_reads_the_win_percentage_and_a_proportion_is_not_a_percent(tmp_path):
+    rows = "\n".join(f"T{i},{60 - i},{22 + i},{(60 - i) / 82:.3f}" for i in range(10))
+    p = _csv(tmp_path, "n.csv", "team,wins,losses,win_pct\nThunder,68,14,0.829\n" + rows + "\n")
+    r = show(p, claim="The Thunder had the best regular-season record in the league", out_dir=tmp_path / "o")
+    v = r["verification"]
+    assert v["measure"] == "win_pct" and "0.829" in v["summary"] and "0.829%" not in v["summary"]
+
+
+def test_claim_kind_decides_the_chart_family():
+    from vizier.show.rank import claim_families
+    assert claim_families("growth", True) == {"Change over time", "Ranking"}
+    assert claim_families("growth", False) == {"Ranking"}
+    assert claim_families("share") == {"Part-to-whole"}
+    assert claim_families("level") == {"Magnitude"}
+    assert claim_families(None) == set()
+
+
+def test_rose_and_fell_is_a_trend_not_a_ranking():
+    c, _, _ = _parse(HOMES, "Austin home prices rose through 2022 and fell after")
+    assert c.kind == "trend"
+
+
+@pytest.mark.parametrize("label,lower", [("CO₂", "CO₂"), ("GDP per capita", "GDP per capita"),
+                                         ("Median home price", "median home price"), ("PM2.5 average", "PM2.5 average")])
+def test_labels_lowercase_mid_sentence_but_keep_acronyms(label, lower):
+    from vizier.show.profile import lower_label
+    assert lower_label(label) == lower
+
+
+@pytest.mark.parametrize("day", ["10/15/2024", "2023-01-01", "2023-12-31", "2024-12-31", "2024-02-29"])
+def test_daily_dates_format_back_to_the_same_day(day):
+    from vizier.show.profile import parse_time
+    t, g = parse_time(day)
+    import datetime as dt
+    want = dt.datetime.strptime(day, "%m/%d/%Y" if "/" in day else "%Y-%m-%d").date().isoformat()
+    assert S.fmt_time(t, "day") == want
+
+
+def test_proportion_named_pct_has_no_percent_unit():
+    assert _unit_hint("win_pct", ["0.829", "0.78", "0.5"]) is None
+    assert _unit_hint("uninsured_pct", ["7.9", "12.1"]) == "%"

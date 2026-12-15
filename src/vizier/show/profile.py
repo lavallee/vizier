@@ -365,15 +365,22 @@ _ABBREV = {
     "no": "number", "cnt": "count", "yr": "year", "yrs": "years", "mo": "month", "pop": "population",
     "hh": "household", "hhs": "households", "emp": "employment", "temp": "temperature",
     "amt": "amount", "qty": "quantity", "tot": "total", "est": "estimate", "pc": "per capita",
-    "per100k": "per 100,000", "pp": "percentage points",
+    "per100k": "per 100,000", "pp": "percentage points", "vax": "vaccination", "vacc": "vaccination",
 }
 #: Tokens kept upper-case.
 _ACRONYMS = {"id", "gdp", "us", "usa", "uk", "eu", "un", "co2", "pm25", "pm10", "nox", "aqi", "cpi",
-             "fips", "zip", "zcta", "iso", "covid", "hiv", "k12", "sat", "act", "nyc", "la", "dc", "ev", "ai"}
+             "fips", "zip", "zcta", "iso", "covid", "hiv", "k12", "sat", "act", "nyc", "la", "dc", "ev", "ai",
+             "ed", "er", "icu", "hpi", "nhs", "gop", "ppm", "fy", "cy", "gpa", "bmi"}
 _SPECIAL = {"pm25": "PM2.5", "pm10": "PM10", "co2": "CO₂", "k12": "K–12"}
 #: Name tokens that state a unit; dropped from the label when the unit is shown beside it.
 _UNIT_TOKENS = {"usd": "USD", "dollars": "USD", "dollar": "USD", "eur": "EUR", "euros": "EUR", "euro": "EUR",
-                "gbp": "GBP", "pct": "%", "percent": "%", "perc": "%"}
+                "gbp": "GBP", "pct": "%", "percent": "%", "perc": "%",
+                "ppm": "ppm", "ppb": "ppb", "twh": "TWh", "gwh": "GWh", "mwh": "MWh", "kwh": "kWh", "mw": "MW",
+                "km": "km", "kg": "kg", "lbs": "lb", "tonnes": "tonnes", "mph": "mph", "celsius": "°C",
+                "fahrenheit": "°F", "minutes": "minutes", "mins": "minutes", "hours": "hours", "hrs": "hours",
+                "thousands": "thousands", "millions": "millions", "billions": "billions"}
+#: unit tokens that only count as the last word of a name ("temp_anomaly_c", "high_f")
+_UNIT_TAIL = {"c": "°C", "f": "°F", "degc": "°C", "degf": "°F", "k": "thousands", "m": "millions", "bn": "billions"}
 _MONEY = {"rent", "rents", "price", "prices", "cost", "costs", "income", "incomes", "salary", "salaries",
           "wage", "wages", "revenue", "revenues", "spend", "spending", "earnings", "pay", "payroll",
           "fare", "fares", "tuition", "budget", "expenditure", "expenditures", "profit", "profits",
@@ -385,6 +392,15 @@ _MONEY_WEAK = {"value", "fine", "fines", "pay"}
 def _name_tokens(name: str) -> list[str]:
     s = re.sub(r"([a-z])([A-Z])", r"\1 \2", name.strip())
     return [t for t in re.split(r"[\s_.\-/]+", s) if t]
+
+
+def lower_label(label: str) -> str:
+    """A label for use mid-sentence: lower-case, except acronyms and symbols ("CO₂", "GDP", "PM2.5")."""
+    def one(w: str) -> str:
+        if sum(ch.isupper() for ch in w) >= 2 or any(ch.isdigit() or ord(ch) > 0x2000 for ch in w):
+            return w
+        return w.lower()
+    return " ".join(one(w) for w in label.split(" "))
 
 
 def humanize(name: str, unit: str | None = None) -> str:
@@ -402,7 +418,8 @@ def humanize(name: str, unit: str | None = None) -> str:
     words: list[str] = []
     for i, t in enumerate(toks):
         tl = t.lower()
-        if unit and tl in _UNIT_TOKENS and len(toks) > 1 and _UNIT_TOKENS[tl] == _norm_unit(unit):
+        if unit and len(toks) > 1 and (tl in _UNIT_TOKENS and _UNIT_TOKENS[tl] == _norm_unit(unit)
+                                       or i == len(toks) - 1 and _UNIT_TAIL.get(tl) == unit):
             continue
         if tl in _SPECIAL:
             words.append(_SPECIAL[tl])
@@ -435,6 +452,21 @@ def _norm_unit(u: str | None) -> str | None:
     return u
 
 
+def _name_percent(ordered: list[str], nl: str) -> bool:
+    return any(_UNIT_TOKENS.get(t) == "%" for t in ordered) or bool(re.search(r"(^|_)(share|rate_pct|percentage)(_|$)", nl))
+
+
+def _is_proportion(sample: list[str]) -> bool:
+    """Every value between 0 and 1 and some of them fractional."""
+    xs = []
+    for v in sample:
+        try:
+            xs.append(float(v.replace(",", "")))
+        except ValueError:
+            return False
+    return bool(xs) and all(0 <= x <= 1 for x in xs) and any(0 < x < 1 for x in xs)
+
+
 def _unit_hint(name: str, vals: list[str]) -> str | None:
     """Infer a unit from the values first (``$``, ``%``, ``€``, ``£``), then the name."""
     nl = name.lower()
@@ -446,7 +478,12 @@ def _unit_hint(name: str, vals: list[str]) -> str | None:
         for sym, u in (("$", "USD"), ("€", "EUR"), ("£", "GBP")):
             if _frac([v.lstrip("-(").startswith(sym) for v in sample]) >= 0.5:
                 return u
-    for t in toks:
+    ordered = [t.lower() for t in _name_tokens(name)]
+    if sample and _name_percent(ordered, nl) and _is_proportion(sample):
+        return None   # "win_pct" stored as 0.829: a proportion, not 0.829%
+    if len(ordered) > 1 and ordered[-1] in _UNIT_TAIL:
+        return _UNIT_TAIL[ordered[-1]]
+    for t in ordered:
         if t in _UNIT_TOKENS:
             return _UNIT_TOKENS[t]
     if re.search(r"(^|_)(share|rate_pct|percentage)(_|$)", nl):
