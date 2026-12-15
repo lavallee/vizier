@@ -413,8 +413,12 @@ def implementation_guide(
         "title, axis units, source and honesty notes (truncated axis, too many series, "
         "small sample, rate without denominator, suppressed values) attached, applying "
         "mechanical fixes itself. Never refuses. No model, no network. Pass `out_dir` "
-        "to write files; `include_svg` to get the SVG text back. Returns the "
-        "vizier/show-spec/v1 result (chosen form, field roles, colors, words, notes)."
+        "to write files; `include_svg` to get the SVG text back. With a `claim`, it is "
+        "parsed (`claim_parse`), checked against the rows (`verification`: supported / "
+        "not-supported / cant-tell / question, with the numbers), and drawn with the claimed "
+        "marks emphasized (`emphasis`) and, for growth / gap / ranking / share claims, a "
+        "transformed view ranked first. Returns the vizier/show-spec/v1 result (chosen form, "
+        "field roles, colors, words, notes)."
     ),
 )
 def show(

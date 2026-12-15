@@ -181,8 +181,10 @@ def honesty_notes(profile: Profile, fields: Fields, option: Option, *, applied: 
 
 def figure_notes(notes: list[dict[str, Any]], caveats: list[dict[str, str]]) -> list[str]:
     """The short lines printed on the figure: caveats, then what was applied."""
-    out = [caveat_line(c) for c in caveats if c.get("effect")]
+    out = [n["figure"] for n in notes if n["check"] == "claim-support" and n.get("figure")]
+    out += [caveat_line(c) for c in caveats if c.get("effect")]
     for n in notes:
-        if n.get("applied") and n.get("detail") and n["check"] not in ("truncated-axis", "small-sample"):
+        if n.get("applied") and n.get("detail") and n["check"] not in ("truncated-axis", "small-sample",
+                                                                       "claim-support", "claim-view"):
             out.append(n["detail"])
     return out

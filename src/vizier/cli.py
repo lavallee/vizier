@@ -520,22 +520,33 @@ def _neutral_spec(r: dict) -> dict:
     """The chosen form, its field roles, colors, words and notes — for other tools."""
     chosen = next(o for o in r["options"] if o["rank"] == r["chosen"])
     keep = ("rank", "form", "variant", "title", "roles", "reason", "shows", "hides", "mistakes",
-            "words", "colors", "palette_advice", "notes", "datawrapper", "text", "files", "checks")
+            "words", "colors", "palette_advice", "notes", "datawrapper", "text", "files", "checks",
+            "transform", "emphasis")
     return {
         "schema": r["schema"],
         "vizier_version": r["vizier_version"],
         "source": r["source"],
         "claim": r["claim"],
+        "claim_parse": r.get("claim_parse"),
+        "verification": r.get("verification"),
+        "emphasis": r.get("emphasis"),
         "fields": r["fields"],
         "chosen": {k: chosen[k] for k in keep if k in chosen},
-        "alternatives": [{k: o[k] for k in ("rank", "form", "variant", "title", "reason", "roles", "drawable", "needs")
+        "alternatives": [{k: o[k] for k in ("rank", "form", "variant", "title", "reason", "roles", "drawable", "needs",
+                                            "transform")
                           if k in o} for o in r["options"] if o["rank"] != r["chosen"]],
         "caveats": r.get("caveats", []),
     }
 
 
 def _format_show(r: dict, fmt: str) -> str:
-    lines = [f"{r['source']['name']}: {r['source']['rows']} rows" + (f" — for: {r['claim']}" if r.get("claim") else ""), ""]
+    lines = [f"{r['source']['name']}: {r['source']['rows']} rows" + (f" — for: {r['claim']}" if r.get("claim") else "")]
+    ver = r.get("verification")
+    if ver:
+        tag = {"supported": "SUPPORTED", "not-supported": "NOT SUPPORTED", "cant-tell": "CAN'T TELL",
+               "question": "ANSWER"}.get(ver["status"], ver["status"])
+        lines.append(f"claim check [{tag}]: " + " ".join([ver["summary"]] + (ver.get("detail") or [])[:1]))
+    lines.append("")
     for o in r["options"]:
         mark = "*" if o.get("rendered") else " "
         lines.append(f"{mark}{o['rank']:>2}. {o['title']}" + (f" ({o['variant']})" if o.get("variant") else "")

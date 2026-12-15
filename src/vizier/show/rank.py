@@ -105,6 +105,8 @@ class Option:
     needs: str | None = None
     variant: str | None = None
     rank: int = 0
+    #: a claim view drawn from a derived table (percent change, difference, latest, share)
+    transform: dict[str, Any] | None = None
 
     @property
     def is_chart(self) -> bool:
@@ -194,7 +196,8 @@ class Fields:
         }
 
 
-def choose_fields(profile: Profile, claim: str | None = None, overrides: dict[str, Any] | None = None) -> Fields:
+def choose_fields(profile: Profile, claim: str | None = None, overrides: dict[str, Any] | None = None,
+                  prefer_dims: list[str] | None = None) -> Fields:
     """Pick the time axis, measures, dimensions and label column — claim words first."""
     ov = {k: v for k, v in (overrides or {}).items() if v}
 
@@ -213,7 +216,9 @@ def choose_fields(profile: Profile, claim: str | None = None, overrides: dict[st
     # Low-cardinality geography names (county, state) work as dimensions too.
     dim_pool = profile.dimensions + [g for g in profile.geographies
                                      if g.kind == "category" and g.n_distinct < max(2, profile.n_rows)]
-    dims = sorted(dim_pool, key=lambda c: (-claim_score(c, claim), c.n_distinct))
+    # A column whose values the claim names ("downtown" → district) leads.
+    pref = prefer_dims or []
+    dims = sorted(dim_pool, key=lambda c: (c.name not in pref, -claim_score(c, claim), c.n_distinct))
     labels = profile.by_role("label") + [g for g in profile.geographies if g.kind == "identifier"] + profile.by_role("identifier")
     label = None
     for c in labels:
@@ -295,9 +300,10 @@ def _opt(form: str, score: float, reason: str, roles: dict[str, Any], **kw) -> O
 
 
 def rank_forms(profile: Profile, claim: str | None = None, *,
-               overrides: dict[str, Any] | None = None, geometry_available: bool | None = None) -> tuple[list[Option], Fields]:
+               overrides: dict[str, Any] | None = None, geometry_available: bool | None = None,
+               prefer_dims: list[str] | None = None) -> tuple[list[Option], Fields]:
     """Rank the ways to show this table. Returns (options best-first, chosen fields)."""
-    f = choose_fields(profile, claim, overrides)
+    f = choose_fields(profile, claim, overrides, prefer_dims)
     fams = set(_infer_families(claim)) if claim else set()
     n = profile.n_rows
     usable = [m for m in f.measures if m.n_present > 0]

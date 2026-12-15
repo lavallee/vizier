@@ -17,11 +17,13 @@ from pathlib import Path
 from typing import Any
 
 from .. import __version__
+from . import claim as CL
 from . import compose as Cm
 from . import datawrapper as DW
 from . import notes as N
 from . import render as R
 from . import svg as S
+from . import verify as V
 from .profile import Profile, profile_table
 from .rank import Option, rank_forms
 from .table import Table, load_table
@@ -32,10 +34,7 @@ __all__ = ["show", "load_table", "profile_table", "rank_forms", "SPEC_SCHEMA"]
 
 
 def _is_question(claim: str | None) -> bool:
-    if not claim:
-        return False
-    c = claim.strip().lower()
-    return c.endswith("?") or c.split(" ", 1)[0] in ("how", "what", "where", "which", "who", "when", "why", "does", "do", "is", "are", "did")
+    return CL.is_question(claim)
 
 
 def _sentence_case(s: str) -> str:
@@ -53,6 +52,14 @@ def _lab(profile: Profile, c: Any) -> str:
 def _auto_title(profile: Profile, o: Option) -> str:
     r = o.roles
     f = o.form
+    if o.transform:
+        t = o.transform
+        if t["kind"] in ("percent-change", "points-change") and r.get("series"):
+            return f"{t['label']}, by {_lab(profile, r['series']).lower()}"
+        if t["kind"] == "latest":
+            return f"{_lab(profile, r['y'])} by {_lab(profile, r['x']).lower()}, {t['at']}"
+        if t.get("label"):
+            return t["label"]
     if f == "scatterplot":
         return f"{_lab(profile, r['y'])} against {_lab(profile, r['x']).lower()}"
     if f in ("histogram", "strip-plot"):
@@ -93,6 +100,15 @@ def _subtitle(table: Table, profile: Profile, o: Option, claim: str | None, expl
     if claim and _is_question(claim):
         parts.append(_sentence_case(claim))
     r = o.roles
+    t = o.transform or {}
+    if t.get("kind") == "percent-change":
+        parts.append(f"Percent change since {t['base']}; every line starts at zero, so slopes compare growth, not size.")
+    elif t.get("kind") == "points-change":
+        parts.append(f"Change in percentage points since {t['base']}: every line starts at zero.")
+    elif t.get("kind") == "difference":
+        parts.append(f"{t['minuend']} minus {t['subtrahend']}, each period.")
+    elif t.get("kind") == "latest":
+        parts.append(f"{t['at']}, sorted.")
     if o.form == "scatterplot":
         n = _n_plotted(table, [r.get("x"), r.get("y")])
         parts.append(f"Each dot is one row ({n:,} of {profile.n_rows:,} have both values)." if n < profile.n_rows
@@ -169,6 +185,73 @@ def _dual_axis(profile: Profile, overrides: dict[str, Any]) -> tuple[str, str] |
     return None
 
 
+_STATUS_FIX = {
+    V.SUPPORTED: "Checked against the rows; the numbers are in the note. The claim keeps the headline.",
+    V.NOT_SUPPORTED: "The headline no longer states the claim, and the subtitle says what the rows show instead. "
+                     "Rewrite the claim, or check whether the data is the right data.",
+    V.CANT_TELL: "Say what the claim compares, or add the column it needs; the note says what is missing.",
+    V.QUESTION: "The question is answered from the rows in the note.",
+}
+
+
+def _claim_note(claim: str | None, v: V.Verdict | None) -> dict[str, Any] | None:
+    """The verdict as an honesty note: supported, not supported, or can't tell — with the numbers."""
+    if v is None:
+        return None
+    return {
+        "check": "claim-support", "status": v.status,
+        "severity": "info" if v.status in (V.SUPPORTED, V.QUESTION) else "warn",
+        "misread": "A figure titled with a claim reads as proof of it, whether or not the rows bear it out.",
+        "fix": _STATUS_FIX[v.status], "applied": True,
+        "detail": v.line,
+        # what goes on the figure: the subtitle already carries a refutation, so only the detail is repeated
+        "figure": (" ".join(v.detail[:1]) if v.status == V.NOT_SUPPORTED else v.line),
+    }
+
+
+def _transform_note(o: Option) -> dict[str, Any]:
+    t = o.transform or {}
+    what = {"percent-change": f"percent change since {t.get('base')} (each series indexed to its own start)",
+            "points-change": f"change in percentage points since {t.get('base')}",
+            "difference": f"the difference, {t.get('minuend')} minus {t.get('subtrahend')}",
+            "latest": f"the {t.get('at')} values only, sorted",
+            "share": "each value as a percent of the total"}.get(t.get("kind"), t.get("kind"))
+    return {"check": "claim-view", "severity": "info", "applied": True,
+            "misread": "A transformed view answers the claim's question but hides the raw levels.",
+            "fix": "The untransformed view is offered beside it in the ranking.",
+            "detail": f"Drawn as {what}, because of what the claim says."}
+
+
+def _emphasize(ctx: R.Ctx, o: Option, emph: dict[str, Any] | None, table: Table) -> dict[str, Any] | None:
+    """Put the claim's emphasis on this view if it draws the claimed column. Returns what was applied."""
+    if not emph:
+        return None
+    col = emph["column"]
+    roles = o.roles
+    drawn = [roles.get(k) for k in ("series", "x", "facet", "label", "y")]
+    if col not in drawn:
+        return None
+    if o.form == "scatterplot":
+        keys = set(emph["keys"])
+        ctx.highlight = {i for i, v in enumerate(table.column(col)) if v in keys}
+        return {"column": col, "keys": emph["keys"], "how": "ringed and labelled"} if ctx.highlight else None
+    if o.form in ("bar-chart", "stacked-bar") and roles.get("series") == col and o.variant in ("grouped",):
+        return None  # color already codes the series in a legend
+    if o.form == "dot-plot" and isinstance(roles.get("y"), list):
+        roles_ok = roles.get("x") == col
+        if not roles_ok:
+            return None
+    ctx.emphasis = dict(emph["colors"])
+    callouts = dict(emph.get("callouts") or {})
+    if o.transform and o.transform.get("kind") in ("percent-change", "points-change") and emph.get("callouts_change"):
+        callouts.update(emph["callouts_change"])
+    if o.transform and o.transform.get("kind") == "share":
+        callouts = {k: v for k, v in callouts.items() if "of the total" not in v}
+    ctx.callouts = callouts
+    return {"column": col, "keys": emph["keys"], "colors": emph["colors"], "muted": emph["muted"],
+            "callouts": {k: v for k, v in callouts.items() if k in emph["keys"] or k == "__gap__"}}
+
+
 def _pick(options: list[Option], top: int) -> list[Option]:
     drawable = [o for o in options if o.drawable]
     pick = drawable[:top]
@@ -207,8 +290,11 @@ def show(
     if geometry is not None:
         gj = geometry if isinstance(geometry, dict) else json.loads(Path(geometry).read_text())
     overrides = {k: v for k, v in (overrides or {}).items() if v}
+    parsed = CL.parse(claim, table, profile) if claim else None
     options, fields = rank_forms(profile, claim, overrides=overrides,
-                                 geometry_available=(profile.geometry is not None or gj is not None))
+                                 geometry_available=(profile.geometry is not None or gj is not None),
+                                 prefer_dims=[parsed.entity_column] if parsed and parsed.entity_column
+                                 and not overrides.get("series") and not overrides.get("x") else None)
     if gj is not None:
         for o in options:
             if o.form == "choropleth":
@@ -235,6 +321,24 @@ def show(
             for i, o in enumerate(options, 1):
                 o.rank = i
 
+    # The claim: read it, check it against the rows, and add the view that shows it on its own terms.
+    verdict = V.verify(parsed, table, profile, fields)
+    derived: dict[int, tuple[Table, Profile]] = {}
+    for o, dt in V.claim_views(parsed, verdict, table, profile, fields, options):
+        options.append(o)
+        if dt is not table:
+            derived[id(o)] = (dt, profile_table(dt))
+    if parsed is not None and parsed.kind:
+        options.sort(key=lambda o: (not o.drawable, -o.score))
+        for i, o in enumerate(options, 1):
+            o.rank = i
+    emph = V.emphasis(parsed, verdict)
+    if emph:
+        pal = R.G.suggest_palette(len(emph["keys"]))["palette"]
+        emph["colors"] = {k: pal[i] for i, k in enumerate(emph["keys"])}
+        emph["muted"] = S.MUTE
+    claim_note = _claim_note(claim, verdict)
+
     picked = _pick(options, top)
     out = Path(out_dir) if out_dir else None
     if out:
@@ -256,32 +360,55 @@ def show(
         if o not in picked:
             continue
         i = o.rank - 1
+        otable, oprofile = derived.get(id(o), (table, profile))
+        refuted = verdict is not None and verdict.status == V.NOT_SUPPORTED
         words = S.Words(
-            title=title or (_sentence_case(claim) if claim and not _is_question(claim) else _sentence_case(_auto_title(profile, o))),
-            subtitle=_subtitle(table, profile, o, claim, subtitle),
+            # A claim the rows don't bear out is not printed as the headline.
+            title=title or (_sentence_case(claim) if claim and not _is_question(claim) and not refuted
+                            else _sentence_case(_auto_title(oprofile, o))),
+            subtitle=_subtitle(otable, oprofile, o, claim, subtitle),
             source=_source_line(table, source_line),
             annotations=dict(annotations or {}),
         )
+        if refuted:
+            words.flag = "Claim not supported by these rows"
+            if not subtitle:
+                rest = verdict.summary.split(": ", 1)[-1]
+                words.subtitle = (f"“{claim.strip()}”: {rest} " + words.subtitle).strip()
         if o.form in ("bar-chart", "dot-plot", "strip-plot") and isinstance(o.roles.get("y"), str) and o.variant not in ("time",):
             ycol = o.roles["y"] if o.form != "strip-plot" else o.roles["x"]
-            p = profile.get(ycol)
+            p = oprofile.get(ycol)
             if p:
                 words.x_label = f"{p.label}{S.unit_suffix(p.unit)}"
         e["words"] = None
         if o.form == "sentence":
             sentences[i] = Cm.sentence(table, profile, o)
             e["text"] = sentences[i]
-            e["notes"] = []
+            e["notes"] = [claim_note] if claim_note else []
         elif o.form == "table":
             tables[i] = Cm.table_html(table, profile, sort_by=primary)
             e["notes"] = N.honesty_notes(profile, fields, o, applied=[])
-            e["notes"] = [n for n in e["notes"] if n["check"] in ("suppressed-values", "rate-without-denominator")]
+            e["notes"] = ([claim_note] if claim_note else []) + \
+                [n for n in e["notes"] if n["check"] in ("suppressed-values", "rate-without-denominator")]
         else:
-            ctx = R.Ctx(table=table, profile=profile, option=o, words=words, width=width, zero=zero,
+            ctx = R.Ctx(table=otable, profile=oprofile, option=o, words=words, width=width, zero=zero,
                         geojson=gj, geo_key=geo_key, top=bar_top)
+            ctx.signed = bool(o.transform and o.transform.get("signed"))
+            if o.transform and o.transform.get("kind") == "difference":
+                ctx.zero = True   # a gap is read against zero
+                if emph and emph.get("callouts", {}).get("__gap__"):
+                    ctx.callouts = {"__gap__": emph["callouts"]["__gap__"]}
+                    e["emphasis"] = {"callouts": dict(ctx.callouts)}
+            used = _emphasize(ctx, o, emph, otable)
+            if used:
+                e["emphasis"] = used
             body, h = R.RENDERERS[o.form](ctx)
-            notes = N.honesty_notes(profile, fields, o, applied=ctx.applied,
+            notes = N.honesty_notes(oprofile, fields, o, applied=ctx.applied,
                                     dual_axis=dual if o.form == "line-chart" else None)
+            if o.transform:
+                notes.insert(0, _transform_note(o))
+            if claim_note:
+                notes.insert(0, claim_note)
             if any(n["check"] == "small-sample" for n in notes):
                 k = next(n for n in notes if n["check"] == "small-sample")["detail"]
                 words.subtitle = (words.subtitle + " " if words.subtitle else "") + k.replace(" is stated on the figure.", "") + "."
@@ -295,7 +422,7 @@ def show(
             e["checks"] = _checks(svg, ctx.ramp or None)
         if o.form in ("sentence", "table") and cav:
             e.setdefault("notes", [])
-        e["words"] = {"title": words.title, "subtitle": words.subtitle, "x_label": words.x_label,
+        e["words"] = {"title": words.title, "subtitle": words.subtitle, "flag": words.flag, "x_label": words.x_label,
                       "y_label": words.y_label, "source": words.source, "notes": words.notes,
                       "annotations": words.annotations}
         words_by_rank[o.rank] = words
@@ -319,6 +446,9 @@ def show(
         "source": {"path": table.source, "name": table.name, "rows": len(table),
                    "datapackage": bool(table.package)},
         "claim": claim,
+        "claim_parse": parsed.to_dict() if parsed else None,
+        "verification": verdict.to_dict() if verdict else None,
+        "emphasis": emph,
         "fields": fields.names(),
         "profile": profile.to_dict(),
         "chosen": next((e["rank"] for e in entries if e["rendered"]), 1),
@@ -327,7 +457,8 @@ def show(
     }
 
     if datawrapper:
-        result["datawrapper"] = _datawrapper(table, profile, options, picked, words_by_rank, publish, dw_client, bar_top)
+        result["datawrapper"] = _datawrapper(table, profile, options, picked, words_by_rank, publish, dw_client, bar_top,
+                                             derived)
 
     if out:
         result["files"] = {"html": "index.html", "spec": "spec.json"}
@@ -339,7 +470,7 @@ def show(
     return result
 
 
-def _datawrapper(table, profile, options, picked, words_by_rank, publish, client, bar_top) -> dict[str, Any]:
+def _datawrapper(table, profile, options, picked, words_by_rank, publish, client, bar_top, derived=None) -> dict[str, Any]:
     chosen = None
     skipped = []
     for o in picked + [x for x in options if x not in picked and x.drawable]:
@@ -351,6 +482,7 @@ def _datawrapper(table, profile, options, picked, words_by_rank, publish, client
     if chosen is None:
         return {"sent": False, "why": "None of the ranked forms has a Datawrapper equivalent.", "skipped": skipped}
     words = words_by_rank.get(chosen.rank) or S.Words(title=chosen.title, source=_source_line(table, None))
+    table, profile = (derived or {}).get(id(chosen), (table, profile))
     plan = DW.build_requests(table, profile, chosen, words, publish=publish, top=bar_top)
     out = {"form": chosen.form, "variant": chosen.variant, "type": plan.get("type"), "why": plan.get("why"),
            "skipped": skipped, "requests": plan["requests"]}

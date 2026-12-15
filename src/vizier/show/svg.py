@@ -26,7 +26,14 @@ MUTED = "#8a8984"
 GRID = "#e6e5e0"
 AXIS = "#b9b8b2"
 OTHER = "#a3a29c"
+#: context marks when a claim singles some out: lines, bars, small-multiple panels
+MUTE = "#bdbcb6"
+MUTE_BAR = "#d3d2cc"
+MUTE_PANEL = "#b0afa9"
 MISSING_FILL = "url(#vz-hatch)"
+#: the flag over a claim the rows don't support: ink, not a hue — a hue would read as a data
+#: color to vizier's own critic, and colored text fails its structure check
+FLAG = INK
 
 
 def esc(s) -> str:
@@ -108,9 +115,13 @@ def nice_domain(lo: float, hi: float, count: int = 5, *, zero: bool = False) -> 
 
 
 def _digits_for(step: float) -> int:
-    if step >= 1 or step <= 0:
+    """Decimals a tick step needs to print exactly: 2.5 → 1, 0.25 → 2, 50 → 0."""
+    if step <= 0 or not math.isfinite(step):
         return 0
-    return min(6, max(0, -math.floor(math.log10(step) + 1e-9)))
+    for d in range(7):
+        if abs(step * 10 ** d - round(step * 10 ** d)) < 1e-6 * max(1.0, step * 10 ** d):
+            return d
+    return 6
 
 
 def fmt(v: float | None, unit: str | None = None, *, digits: int | None = None, compact: bool = False) -> str:
@@ -277,6 +288,7 @@ class Words:
 
     title: str = ""
     subtitle: str = ""
+    flag: str = ""          # a short warning line above the title (a claim the rows don't support)
     x_label: str = ""
     y_label: str = ""
     source: str = ""
@@ -315,6 +327,12 @@ def frame(body: str, body_height: float, words: Words, *, width: float, aria: st
     ts, ss = (15, 12) if compact else (20, 14)
     parts: list[str] = []
     y = pad
+    if words.flag:
+        y += 13
+        parts.append(f'<rect x="{pad}" y="{y - 10:.1f}" width="4" height="12" fill="{FLAG}"/>')
+        parts.append(text(pad + 10, y, words.flag.upper(), size=11, fill=FLAG, weight="700",
+                          extra='class="vz-flag" letter-spacing="0.06em"'))
+        y += 6
     title_lines = wrap(words.title, ts, inner) if words.title else []
     for ln in title_lines:
         y += ts + 4
