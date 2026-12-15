@@ -23,6 +23,7 @@ All notable changes to vizier are recorded here. The format follows
   labels, muted grid, validated colors, source and notes as a caption). The
   test suite validates the output against the vendored Vega-Lite v5 schema
   and checks it reviews clean. MCP `show` takes `include_vega_lite`.
+
 ### Fixed — `vizier show` profiling (found by `evals/show-bench`)
 - Inline missing and suppressed tokens (`*`, `<5`, `(D)`, `Not Available`, `—` …) no
   longer turn a numeric column into a label: missing tokens become gaps, suppression
