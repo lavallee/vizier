@@ -2,14 +2,15 @@
   "schema": "vizier/show-bench/v1",
   "bench_version": "1",
   "label": "baseline-2026-12-14",
-  "started": "2026-12-14T21:50:28-05:00",
+  "started": "2026-12-14T21:53:45-05:00",
   "vizier": {
-    "command": "/home/marc/Projects/vizier/.claude/worktrees/show-bench/.venv/bin/vizier",
+    "command": "~/Projects/vizier/.claude/worktrees/show-bench/.venv/bin/vizier",
     "version": "vizier, version 0.4.1",
-    "package": "/home/marc/Projects/vizier/.claude/worktrees/show-bench/src/vizier/__init__.py",
-    "git_commit": "5c0204b",
+    "package": "~/Projects/vizier/.claude/worktrees/show-bench/src/vizier/__init__.py",
+    "git_commit": "78bd212",
     "git_dirty": false,
-    "git_branch": "evals/show-bench"
+    "git_branch": "evals/show-bench",
+    "src_commit": "e68deb3"
   },
   "judge": {
     "requested": false,
@@ -154,11 +155,11 @@
       }
     },
     "timing": {
-      "show_median_s": 0.377,
-      "show_p90_s": 0.48,
-      "show_max_s": 0.517,
-      "show_total_s": 13.73,
-      "explore_median_s": 0.356
+      "show_median_s": 0.395,
+      "show_p90_s": 0.442,
+      "show_max_s": 0.983,
+      "show_total_s": 14.2,
+      "explore_median_s": 0.393
     }
   },
   "cases": [
@@ -167,7 +168,7 @@
       "claim_type": "trend",
       "claim": "London's hospital admissions peaked before the North West's",
       "seconds": {
-        "show": 0.349
+        "show": 0.334
       },
       "scores": {
         "no_crash": 1.0,
@@ -217,7 +218,7 @@
       "claim_type": "ranking",
       "claim": "Approval is highest among Asian American respondents",
       "seconds": {
-        "show": 0.299
+        "show": 0.294
       },
       "scores": {
         "no_crash": 1.0,
@@ -269,7 +270,7 @@
       "claim_type": "relationship",
       "claim": "Asthma ER visits are higher in tracts with more diesel pollution",
       "seconds": {
-        "show": 0.344
+        "show": 0.407
       },
       "scores": {
         "no_crash": 1.0,
@@ -319,7 +320,7 @@
       "claim_type": "composition",
       "claim": "Police and Fire together make up more than 40% of the general fund",
       "seconds": {
-        "show": 0.381
+        "show": 0.405
       },
       "scores": {
         "no_crash": 1.0,
@@ -369,7 +370,7 @@
       "claim_type": "trend",
       "claim": "Atmospheric CO2 has risen every year since 1960",
       "seconds": {
-        "show": 0.351
+        "show": 0.441
       },
       "scores": {
         "no_crash": 1.0,
@@ -419,7 +420,7 @@
       "claim_type": "outlier",
       "claim": "Loving County spends far more per resident than any other county",
       "seconds": {
-        "show": 0.377
+        "show": 0.337
       },
       "scores": {
         "no_crash": 1.0,
@@ -471,7 +472,7 @@
       "claim_type": "growth-rate",
       "claim": "Energy prices rose more than any other category since January 2020",
       "seconds": {
-        "show": 0.363
+        "show": 0.374
       },
       "scores": {
         "no_crash": 1.0,
@@ -521,7 +522,7 @@
       "claim_type": "trend",
       "claim": "Defense spending grew every year from FY2020 to FY2024",
       "seconds": {
-        "show": 0.333
+        "show": 0.392
       },
       "scores": {
         "no_crash": 1.0,
@@ -571,8 +572,8 @@
       "claim_type": "explore",
       "claim": null,
       "seconds": {
-        "show": 0.507,
-        "explore": 0.356
+        "show": 0.402,
+        "explore": 0.393
       },
       "scores": {
         "no_crash": 1.0,
@@ -622,7 +623,7 @@
       "claim_type": "composition",
       "claim": "Harris won a majority of the vote in Milwaukee County",
       "seconds": {
-        "show": 0.37
+        "show": 0.318
       },
       "scores": {
         "no_crash": 1.0,
@@ -672,7 +673,7 @@
       "claim_type": "composition",
       "claim": "Wind and solar's share of US electricity generation grew since 2005 while coal's share collapsed",
       "seconds": {
-        "show": 0.457
+        "show": 0.4
       },
       "scores": {
         "no_crash": 1.0,
@@ -722,7 +723,7 @@
       "claim_type": "ranking",
       "claim": "Riverside General Hospital has the longest median ER wait",
       "seconds": {
-        "show": 0.443
+        "show": 0.364
       },
       "scores": {
         "no_crash": 1.0,
@@ -774,7 +775,7 @@
       "claim_type": "ranking",
       "claim": "Luxembourg has the highest GDP per capita of these 20 countries",
       "seconds": {
-        "show": 0.48
+        "show": 0.349
       },
       "scores": {
         "no_crash": 1.0,
@@ -824,7 +825,7 @@
       "claim_type": "ranking",
       "claim": "Austin home prices fell the most over the past year",
       "seconds": {
-        "show": 0.393
+        "show": 0.35
       },
       "scores": {
         "no_crash": 1.0,
@@ -874,7 +875,7 @@
       "claim_type": "geographic",
       "claim": "Santa Clara County has the highest median home value in California",
       "seconds": {
-        "show": 0.351
+        "show": 0.338
       },
       "scores": {
         "no_crash": 1.0,
@@ -926,7 +927,7 @@
       "claim_type": "single-number",
       "claim": "Homicides fell 18% from 2022 to 2023",
       "seconds": {
-        "show": 0.362
+        "show": 0.358
       },
       "scores": {
         "no_crash": 1.0,
@@ -974,8 +975,8 @@
       "claim_type": "explore",
       "claim": null,
       "seconds": {
-        "show": 0.359,
-        "explore": 0.317
+        "show": 0.327,
+        "explore": 0.342
       },
       "scores": {
         "no_crash": 1.0,
@@ -1027,7 +1028,7 @@
       "claim_type": "distribution",
       "claim": "Household income is right-skewed: the mean is well above the median",
       "seconds": {
-        "show": 0.311
+        "show": 0.349
       },
       "scores": {
         "no_crash": 1.0,
@@ -1075,7 +1076,7 @@
       "claim_type": "growth-rate",
       "claim": "Texas added jobs faster than any other large state since January 2019",
       "seconds": {
-        "show": 0.318
+        "show": 0.357
       },
       "scores": {
         "no_crash": 1.0,
@@ -1125,7 +1126,7 @@
       "claim_type": "relationship",
       "claim": "States with higher minimum wages have lower teen employment",
       "seconds": {
-        "show": 0.332
+        "show": 0.371
       },
       "scores": {
         "no_crash": 1.0,
@@ -1175,7 +1176,7 @@
       "claim_type": "ranking",
       "claim": "The Thunder had the best regular-season record in the league",
       "seconds": {
-        "show": 0.42
+        "show": 0.395
       },
       "scores": {
         "no_crash": 1.0,
@@ -1227,7 +1228,7 @@
       "claim_type": "geographic",
       "claim": "Adult obesity is highest in the South",
       "seconds": {
-        "show": 0.385
+        "show": 0.362
       },
       "scores": {
         "no_crash": 1.0,
@@ -1277,7 +1278,7 @@
       "claim_type": "ranking",
       "claim": "Home health and personal care aides is the fastest-growing occupation through 2033",
       "seconds": {
-        "show": 0.367
+        "show": 0.413
       },
       "scores": {
         "no_crash": 1.0,
@@ -1329,7 +1330,7 @@
       "claim_type": "trend",
       "claim": "Overdose deaths in Franklin County rose through 2022 and fell in 2023",
       "seconds": {
-        "show": 0.314
+        "show": 0.389
       },
       "scores": {
         "no_crash": 1.0,
@@ -1377,7 +1378,7 @@
       "claim_type": "gap",
       "claim": "The gap between men's and women's median weekly earnings is widest in legal occupations",
       "seconds": {
-        "show": 0.443
+        "show": 0.442
       },
       "scores": {
         "no_crash": 1.0,
@@ -1427,7 +1428,7 @@
       "claim_type": "gap",
       "claim": "Rivera has led Chen in every poll since September",
       "seconds": {
-        "show": 0.493
+        "show": 0.413
       },
       "scores": {
         "no_crash": 1.0,
@@ -1479,7 +1480,7 @@
       "claim_type": "growth-rate",
       "claim": "Austin rents grew faster than Boise rents over the decade",
       "seconds": {
-        "show": 0.517
+        "show": 0.468
       },
       "scores": {
         "no_crash": 1.0,
@@ -1529,8 +1530,8 @@
       "claim_type": "explore",
       "claim": null,
       "seconds": {
-        "show": 0.472,
-        "explore": 0.369
+        "show": 0.406,
+        "explore": 0.445
       },
       "scores": {
         "no_crash": 1.0,
@@ -1582,7 +1583,7 @@
       "claim_type": "distribution",
       "claim": "Math scores at Lincoln High vary far more than at any other school",
       "seconds": {
-        "show": 0.303
+        "show": 0.423
       },
       "scores": {
         "no_crash": 1.0,
@@ -1632,7 +1633,7 @@
       "claim_type": "composition",
       "claim": "Most adults under 30 agree that climate change is a serious threat",
       "seconds": {
-        "show": 0.338
+        "show": 0.469
       },
       "scores": {
         "no_crash": 1.0,
@@ -1682,7 +1683,7 @@
       "claim_type": "trend",
       "claim": "2023 was the warmest year on record",
       "seconds": {
-        "show": 0.41
+        "show": 0.421
       },
       "scores": {
         "no_crash": 1.0,
@@ -1732,7 +1733,7 @@
       "claim_type": "gap",
       "claim": "Dane County turnout was higher than Waukesha County turnout in every presidential election since 2008",
       "seconds": {
-        "show": 0.495
+        "show": 0.497
       },
       "scores": {
         "no_crash": 1.0,
@@ -1782,7 +1783,7 @@
       "claim_type": "single-number",
       "claim": "The unemployment rate is above 5%",
       "seconds": {
-        "show": 0.446
+        "show": 0.427
       },
       "scores": {
         "no_crash": 1.0,
@@ -1830,7 +1831,7 @@
       "claim_type": "single-number",
       "claim": "7.9% of Americans had no health insurance in 2023",
       "seconds": {
-        "show": 0.421
+        "show": 0.426
       },
       "scores": {
         "no_crash": 1.0,
@@ -1878,7 +1879,7 @@
       "claim_type": "trend",
       "claim": "Flu vaccination coverage rises with age in every state",
       "seconds": {
-        "show": 0.422
+        "show": 0.983
       },
       "scores": {
         "no_crash": 1.0,

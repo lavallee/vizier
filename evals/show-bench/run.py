@@ -78,8 +78,14 @@ def find_vizier(explicit: str | None) -> list[str]:
     raise SystemExit("no `vizier` found: pass --vizier, or run inside an environment that has it")
 
 
+def _redact(s: str) -> str:
+    """Results are committed: keep home-directory paths out of them."""
+    home = str(Path.home())
+    return s.replace(home, "~") if home and home != "/" else s
+
+
 def vizier_provenance(cmd: list[str]) -> dict[str, Any]:
-    out: dict[str, Any] = {"command": " ".join(cmd)}
+    out: dict[str, Any] = {"command": _redact(" ".join(cmd))}
     try:
         out["version"] = subprocess.run(cmd + ["--version"], capture_output=True, text=True, timeout=60).stdout.strip()
     except Exception as e:  # noqa: BLE001
@@ -90,7 +96,7 @@ def vizier_provenance(cmd: list[str]) -> dict[str, Any]:
         try:
             loc = subprocess.run([str(py), "-c", "import vizier; print(vizier.__file__)"],
                                  capture_output=True, text=True, timeout=60).stdout.strip()
-            out["package"] = loc
+            out["package"] = _redact(loc)
             src = Path(loc).parent
             rev = subprocess.run(["git", "-C", str(src), "rev-parse", "--short", "HEAD"],
                                  capture_output=True, text=True, timeout=30)
@@ -102,6 +108,9 @@ def vizier_provenance(cmd: list[str]) -> dict[str, Any]:
                 br = subprocess.run(["git", "-C", str(src), "rev-parse", "--abbrev-ref", "HEAD"],
                                     capture_output=True, text=True, timeout=30).stdout.strip()
                 out["git_branch"] = br
+                srcrev = subprocess.run(["git", "-C", str(src), "log", "-1", "--format=%h", "--", "."],
+                                        capture_output=True, text=True, timeout=30).stdout.strip()
+                out["src_commit"] = srcrev  # last commit that touched vizier's own source
         except Exception:  # noqa: BLE001
             pass
     return out
@@ -715,7 +724,8 @@ def render_md(report: dict, compare: dict | None) -> str:
     L = [f"# show-bench scorecard — {report['label']}", "",
          f"- run: {report['started']} · bench v{report['bench_version']} · {len(report['cases'])} cases",
          f"- vizier: `{v.get('version')}` · `{v.get('command')}`"
-         + (f" · git {v.get('git_branch')}@{v['git_commit']}{' (dirty)' if v.get('git_dirty') else ''}" if v.get("git_commit") else ""),
+         + (f" · git {v.get('git_branch')}@{v['git_commit']}{' (dirty)' if v.get('git_dirty') else ''}"
+            f"{', source last changed in ' + v['src_commit'] if v.get('src_commit') else ''}" if v.get("git_commit") else ""),
          f"- judge: {report['judge'].get('status')}", "",
          f"**Headline: {_fmt(s['headline'])}** (mean of {', '.join(s['headline_dims'])})"
          + (f" · was {_fmt(compare['summary']['headline'])} in {compare['label']}" if compare else ""), "",
