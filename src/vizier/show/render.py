@@ -554,6 +554,10 @@ def render_line(ctx: Ctx, *, area: bool = False) -> tuple[str, float]:
     if area:
         # stacked: cumulative per x across series
         xs_sorted = sorted(set(allx))
+        # a period where any layer is withheld or missing has no known stack: the whole
+        # stack breaks there (marked as a gap), rather than drawing that layer as zero
+        holes = {x for k in keys for x in xs_sorted
+                 if next((v for xx, v, _ in data[k] if xx == x), None) is None}
         cum = {x: 0.0 for x in xs_sorted}
         stacks = {}
         for k in keys:
@@ -561,7 +565,7 @@ def render_line(ctx: Ctx, *, area: bool = False) -> tuple[str, float]:
             stacks[k] = [(x, cum[x], cum[x] + (m.get(x) or 0.0), m.get(x)) for x in xs_sorted]
             for x in xs_sorted:
                 cum[x] += m.get(x) or 0.0
-        ally = list(cum.values()) + [0.0]
+        ally = [cum[x] for x in xs_sorted if x not in holes] + [0.0]
     lo, hi = min(ally), max(ally)
     zero = ctx.zero or area or (lo >= 0 and lo <= 0.25 * hi) or lo < 0 < hi
     d0, d1, ticks = S.nice_domain(lo, hi, 5, zero=zero)
@@ -615,11 +619,25 @@ def render_line(ctx: Ctx, *, area: bool = False) -> tuple[str, float]:
         c = colors[k]
         if area:
             st = stacks[k]
-            top_pts = " L".join(f"{xs(x):.1f},{ys(t1):.1f}" for x, _, t1, _ in st)
-            bot_pts = " L".join(f"{xs(x):.1f},{ys(t0):.1f}" for x, t0, _, _ in reversed(st))
-            out.append(S.path(f"M{top_pts} L{bot_pts} Z", fill=c, stroke=S.SURFACE, width=1,
-                              extra='class="vz-mark" fill-opacity="0.9"', tip=k))
-            mid = st[-1]
+            runs, cur = [], []
+            for p in st:
+                if p[0] in holes:
+                    if cur:
+                        runs.append(cur)
+                    cur = []
+                else:
+                    cur.append(p)
+            if cur:
+                runs.append(cur)
+            for run in runs:
+                top_pts = " L".join(f"{xs(x):.1f},{ys(t1):.1f}" for x, _, t1, _ in run)
+                bot_pts = " L".join(f"{xs(x):.1f},{ys(t0):.1f}" for x, t0, _, _ in reversed(run))
+                out.append(S.path(f"M{top_pts} L{bot_pts} Z", fill=c, stroke=S.SURFACE, width=1,
+                                  extra='class="vz-mark" fill-opacity="0.9"', tip=k))
+            for x, v, stt in pts:
+                if v is None:
+                    gap_marks.append((x, stt, k))
+            mid = next((p for p in reversed(st) if p[0] not in holes), st[-1])
             endlabels.append([ys((mid[1] + mid[2]) / 2), k, c, mid[3]])
             continue
         muted = c in (S.OTHER, S.MUTE)
@@ -1122,8 +1140,12 @@ def render_small_multiples(ctx: Ctx) -> tuple[str, float]:
         il, ir, it, ib = gx + 36, gx + pw - 10, gy + 20, gy + ph - 18
         ys = S.Linear(d0, d1, ib, it)
         pc = ctx.emph(k, acc, mute=S.MUTE_PANEL)
+        # each panel is one group, titled by its series: the title is the series label
+        # (an analyzer reads it that way; color here marks the claimed panel, not identity)
+        out.append(f'<g class="vz-panel" data-panel="{S.esc(str(k))}">')
         out.append(S.text(il, gy + 12, S.truncate(k, 12, pw - 46), size=12,
-                          fill=S.INK if (not ctx.emphasis or ctx.is_emph(k)) else S.INK2, weight="600"))
+                          fill=S.INK if (not ctx.emphasis or ctx.is_emph(k)) else S.INK2, weight="600",
+                          extra='class="vz-panel-title"'))
         for t in ticks:
             out.append(S.line(il, ys(t), ir, ys(t), stroke=S.GRID))
             if c_ == 0:
@@ -1158,6 +1180,7 @@ def render_small_multiples(ctx: Ctx) -> tuple[str, float]:
             if len(xcats) <= 6:
                 for xc in xcats:
                     out.append(S.text(band(xc) + band.bandwidth / 2, ib + 11, S.truncate(xc, 9, band.step), size=9, fill=S.MUTED, anchor="middle"))
+        out.append("</g>")
     H = 24 + nrow * (ph + 18) + 4
     return "\n".join(out), H
 

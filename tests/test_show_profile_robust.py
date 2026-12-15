@@ -47,8 +47,9 @@ def test_inline_tokens_keep_the_column_numeric_and_split_missing_from_suppressed
     assert deaths.n_suppressed == 6
     assert p.get("rate").role == "measure" and p.get("rate").kind == "number"
     notes = " ".join(p.notes)
-    assert "deaths: 6 value(s) recorded as suppressed" in notes
-    assert "deaths: 6 of 24 value(s) missing" in notes
+    # notes name the column by its reader-facing label ("Deaths"), not the raw header
+    assert "Deaths: 6 value(s) recorded as suppressed" in notes
+    assert "Deaths: 6 of 24 value(s) missing" in notes
     assert "'*' (1)" in notes and "'<10' (1)" in notes and "'(D)' (1)" in notes
 
 
@@ -88,8 +89,45 @@ def test_suppressed_cells_draw_as_gaps_and_the_note_fires(tmp_path):
     svg = (tmp_path / "out" / top["files"]["svg"]).read_text()
     # Pike's line is broken where the suppressed months are, not drawn down to zero.
     # Franklin is one unbroken path of six points; Pike is two pieces of two.
-    marks = re.findall(r'<path d="(M[^"]+)"[^>]*class="vz-mark"', svg)
+    # (the claimed series is drawn as `class="vz-mark vz-emph"`, so match any vz-mark path)
+    marks = re.findall(r'<path d="(M[^"]+)"[^>]*class="vz-mark[ "]', svg)
     assert sorted(m.count(" L") + 1 for m in marks) == [2, 2, 6]
+
+
+def _pike_gaps(tmp_path):
+    f = tmp_path / "od.csv"
+    rows = ["month,county,deaths"]
+    for i, m in enumerate(["January", "February", "March", "April", "May", "June"]):
+        rows.append(f"{m} 2020,Franklin,{30 + i}")
+        rows.append(f"{m} 2020,Pike,{'*' if i in (2, 3) else 8 + i}")
+    f.write_text("\n".join(rows) + "\n")
+    return f
+
+
+@pytest.mark.parametrize("claim,variant", [
+    ("Deaths grew faster in Franklin than in Pike", "change"),     # percent change since the start
+    ("The gap between Franklin and Pike widened", "difference"),   # Franklin minus Pike
+    ("Franklin's share of deaths fell", "share"),                  # share of the total each month
+])
+def test_claim_views_keep_suppressed_cells_as_gaps(tmp_path, claim, variant):
+    """A derived view (change, gap, share) must not join a line across withheld months."""
+    r = show(_pike_gaps(tmp_path), claim=claim, out_dir=tmp_path / "out", top=3)
+    view = next(o for o in r["options"] if o["rendered"] and o.get("variant") == variant)
+    svg = (tmp_path / "out" / view["files"]["svg"]).read_text()
+    marks = re.findall(r'<path d="(M[^"]+)"[^>]*class="vz-mark[ "]', svg)
+    assert marks and all(m.count(" L") + 1 <= 2 or variant == "change" for m in marks)
+    if variant == "change":   # Franklin whole, Pike two pieces
+        assert sorted(m.count(" L") + 1 for m in marks) == [2, 2, 6]
+    assert 'class="vz-missing"' in svg
+    assert any(n["check"] == "suppressed-values" for n in view["notes"])
+
+
+def test_stacked_area_breaks_at_a_withheld_layer(tmp_path):
+    r = show(_pike_gaps(tmp_path), claim="Franklin's share of deaths fell", out_dir=tmp_path / "out", top=3)
+    sa = next(o for o in r["options"] if o["rendered"] and o["form"] == "stacked-area")
+    svg = (tmp_path / "out" / sa["files"]["svg"]).read_text()
+    areas = re.findall(r'<path d="(M[^"]+)"[^>]*class="vz-mark"', svg)
+    assert len(areas) == 4 and 'class="vz-missing"' in svg
 
 
 # ---------------------------------------------------------------- 3. dates

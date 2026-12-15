@@ -119,6 +119,27 @@ def test_show_output_has_no_high_severity_findings(tmp_path, label, overrides, k
             assert not [f for f in o["checks"]["findings"] if f["severity"] == "high"]
 
 
+def _panels_svg(titles: bool, form: str = ' data-form="small-multiples"') -> str:
+    parts = []
+    for i, (name, color) in enumerate((("Downtown", "#2a78d6"), ("Midtown", "#b0afa9"), ("Westside", "#b0afa9"))):
+        x0 = 40 + i * 200
+        if titles:
+            parts.append(f'<text x="{x0}" y="40" font-size="12" font-weight="600" fill="#1a1a19">{name}</text>')
+        parts.append(f'<path d="M{x0},{140 - 20 * i} L{x0 + 60},{120 - 20 * i} L{x0 + 120},{100 - 20 * i}" '
+                     f'fill="none" stroke="{color}" stroke-width="2"/>')
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 220" width="680" height="220"{form}>'
+            '<text x="16" y="20" font-size="18">Rents by district</text>' + "".join(parts) +
+            '<text x="16" y="210" font-size="11">Source: city</text></svg>')
+
+
+def test_panel_titles_label_the_series_in_small_multiples():
+    """In small multiples each panel is titled by its series; color there marks emphasis, not identity."""
+    assert "unlabeled-series" not in _fired(_panels_svg(titles=True))
+    assert "unlabeled-series" in _fired(_panels_svg(titles=False))
+    # an undeclared figure still needs a legend or direct labels
+    assert "unlabeled-series" in _fired(_panels_svg(titles=True, form=""))
+
+
 def test_tick_labels_print_exact_values():
     """A 2.5 step must print 7.5 and 12.5, not 8 and 12 (caught by rounded-tick-labels)."""
     from vizier.show import svg as S

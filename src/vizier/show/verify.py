@@ -118,6 +118,32 @@ def _series(table: Table, time: str, group: str | None, measure: str) -> dict[st
     return {g: sorted((t, sum(vs) / len(vs)) for t, vs in d.items()) for g, d in acc.items()}
 
 
+def _gaps(table: Table, time: str, group: str | None, measure: str) -> dict[str, dict[float, str | None]]:
+    """group -> {t: state} for the periods whose value is absent (suppressed, not
+    collected, missing) and that no other row fills. A derived view keeps these as
+    gaps: dropping them would draw a line straight across the hole."""
+    T = _times(table, time)
+    V = [parse_number(v) for v in table.column(measure)]
+    G = table.column(group) if group else ["__all__"] * len(T)
+    have = {(g, t) for t, v, g in zip(T, V, G) if t is not None and v is not None and g is not None}
+    out: dict[str, dict[float, str | None]] = {}
+    for i, (t, v, g) in enumerate(zip(T, V, G)):
+        if t is None or g is None or v is not None or (g, t) in have:
+            continue
+        st = table.state_of(measure, i)
+        cur = out.setdefault(g, {})
+        cur[t] = cur.get(t) or st
+    return out
+
+
+def _with_gaps(pts: list[tuple[float, float | None]], gaps: dict[float, str | None]) -> list[tuple[float, float | None]]:
+    """`pts` plus a (t, None) for each absent period inside their span, sorted by t."""
+    if not pts or not gaps:
+        return pts
+    lo, hi = pts[0][0], pts[-1][0]
+    return sorted(pts + [(t, None) for t in gaps if lo < t < hi])
+
+
 def _window(pts: list[tuple[float, float]], years: list[int]) -> list[tuple[float, float]]:
     if not years:
         return pts
@@ -1295,10 +1321,12 @@ def emphasis(c: Claim | None, v: Verdict | None) -> dict[str, Any] | None:
 
 
 def _derived(table: Table, name: str, cols: list[str], rows: list[dict[str, str | None]],
-             meta: dict[str, FieldMeta]) -> Table:
+             meta: dict[str, FieldMeta], states: dict[str, list[str | None]] | None = None) -> Table:
     keep = {k: table.meta[k] for k in cols if k in table.meta}
     keep.update(meta)
-    return Table(columns=cols, rows=rows, source=table.source, name=name, meta=keep, package=table.package)
+    st = {k: v for k, v in (states or {}).items() if any(x is not None for x in v)}
+    return Table(columns=cols, rows=rows, source=table.source, name=name, meta=keep, package=table.package,
+                 states=st)
 
 
 def _num_s(x: float) -> str:
@@ -1331,28 +1359,30 @@ def claim_views(c: Claim | None, v: Verdict | None, table: Table, profile: Profi
 
     if c.kind == "growth" and T is not None and v.column and len(v.values) >= 2 and v.window:
         series = _series(table, T.name, v.column, m.name)
+        gaps = _gaps(table, T.name, v.column, m.name)
         points = m.unit == "%"
         rows = []
+        cstates: list[str | None] = []
         base_t = v.window[0]
         for g, pts in series.items():
             w = _window(pts, c.years)
             if len(w) < 2:
                 continue
             a = w[0][1]
-            for t, x in w:
-                if points:
-                    val = x - a
-                elif a and a > 0:
-                    val = (x / a - 1) * 100
-                else:
-                    continue
+            if not points and not (a and a > 0):
+                continue
+            for t, x in _with_gaps(w, gaps.get(g, {})):
+                # a suppressed or missing period stays a gap in the change, never a joined-up line
+                val = None if x is None else (x - a if points else (x / a - 1) * 100)
                 rows.append({T.name: traw.get(t, _time_str(t, gran)), v.column: g,
-                             "__change__": _num_s(val)})
+                             "__change__": _num_s(val) if val is not None else None})
+                cstates.append(gaps[g][t] if x is None else None)
         since = _when(base_t, gran)
         label = f"Change in {lower_label(m.label)} since {since}"
         unit = "percentage points" if points else "%"
         dt = _derived(table, f"{table.name}-change", [T.name, v.column, "__change__"], rows,
-                      {"__change__": FieldMeta(name="__change__", title=label, unit=unit, type="number")})
+                      {"__change__": FieldMeta(name="__change__", title=label, unit=unit, type="number")},
+                      {"__change__": cstates})
         what = "percentage-point change" if points else "percent change"
         o = _opt("line-chart", best + 10,
                  f"The claim is about a rate of change (“{' '.join(_cue_words(c))}”), so every "
@@ -1394,15 +1424,28 @@ def claim_views(c: Claim | None, v: Verdict | None, table: Table, profile: Profi
 
     elif c.kind == "share" and v.metric == "share-over-time" and T is not None and v.column:
         series = _series(table, T.name, v.column, m.name)
+        gaps = _gaps(table, T.name, v.column, m.name)
+        # a period with a part withheld has no known total: every share there is a gap, not a guess
+        holed = {t: next((gs[t] for gs in gaps.values() if t in gs and gs[t]), None)
+                 for gs in gaps.values() for t in gs}
         tot: dict[float, float] = {}
         for pts in series.values():
             for t, x in pts:
                 tot[t] = tot.get(t, 0) + max(0.0, x)
-        rows = [{T.name: traw.get(t, _time_str(t, gran)), v.column: g, "__share__": f"{x / tot[t] * 100:.2f}"}
-                for g, pts in series.items() for t, x in pts if tot.get(t)]
+        rows, sstates = [], []
+        for g, pts in series.items():
+            for t, x in _with_gaps(pts, gaps.get(g, {})):
+                if t in holed or x is None:
+                    rows.append({T.name: traw.get(t, _time_str(t, gran)), v.column: g, "__share__": None})
+                    sstates.append(gaps.get(g, {}).get(t) or holed.get(t))
+                elif tot.get(t):
+                    rows.append({T.name: traw.get(t, _time_str(t, gran)), v.column: g,
+                                 "__share__": f"{x / tot[t] * 100:.2f}"})
+                    sstates.append(None)
         label = v.label or "Share of total"
         dt = _derived(table, f"{table.name}-share", [T.name, v.column, "__share__"], rows,
-                      {"__share__": FieldMeta(name="__share__", title=label, unit="%", type="number")})
+                      {"__share__": FieldMeta(name="__share__", title=label, unit="%", type="number")},
+                      {"__share__": sstates})
         o = _opt("line-chart", best + 10,
                  f"The claim is about shares changing, so each line is its percent of the total {lower_label(m.label)} "
                  "each period. Raw amounts would mix the shift in shares with growth in the total.",
@@ -1417,11 +1460,18 @@ def claim_views(c: Claim | None, v: Verdict | None, table: Table, profile: Profi
         ts = sorted(set(A) & set(B))
         hi, lo = (a, b) if (A and B and A[ts[-1]] >= B[ts[-1]]) else (b, a)
         H, L = (A, B) if hi == a else (B, A)
-        rows = [{T.name: traw.get(t, _time_str(t, gran)), "__gap__": _num_s(H[t] - L[t])}
-                for t in ts]
+        gaps = _gaps(table, T.name, v.column, m.name)
+        holes = {t: gaps.get(a, {}).get(t) or gaps.get(b, {}).get(t)
+                 for t in set(gaps.get(a, {})) | set(gaps.get(b, {})) if ts and ts[0] < t < ts[-1]}
+        rows, gstates = [], []
+        for t in sorted(set(ts) | set(holes)):
+            ok = t in H and t in L and t not in holes
+            rows.append({T.name: traw.get(t, _time_str(t, gran)), "__gap__": _num_s(H[t] - L[t]) if ok else None})
+            gstates.append(None if ok else holes.get(t))
         label = f"{hi} minus {lo}"
         dt = _derived(table, f"{table.name}-gap", [T.name, "__gap__"], rows,
-                      {"__gap__": FieldMeta(name="__gap__", title=f"Gap: {label}", unit=m.unit, type="number")})
+                      {"__gap__": FieldMeta(name="__gap__", title=f"Gap: {label}", unit=m.unit, type="number")},
+                      {"__gap__": gstates})
         o = _opt("line-chart", best + 10,
                  f"The claim is about a gap changing over time, so this draws the gap itself ({hi} minus {lo}) "
                  "on a zero baseline. Two lines drifting apart or together are hard to judge by eye.",

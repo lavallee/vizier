@@ -959,6 +959,28 @@ def check_titles(ch: Chart) -> list[dict] | str:
     return out
 
 
+_PANEL_CLASS = re.compile(r"(^|[\s_-])(panel|facet|header)", re.I)
+
+
+def _panel_titles(ch: Chart, texts: list) -> list:
+    """Texts that title a panel: in a figure declared as small multiples, or marked
+    with a panel / facet / header class (vizier's `vz-panel-title`, Vega's facet
+    headers). Empty when the figure isn't faceted."""
+    faceted = (ch.sc.form or "").strip().lower() == "small-multiples"
+    return [t for t in texts if t.rotation == 0 and (_PANEL_CLASS.search(t.classes or "") or faceted)
+            and len(t.s.strip()) >= 2]
+
+
+def _titled_panel(bb: tuple[float, float, float, float], titles: list) -> bool:
+    """A title sits above the mark, inside its panel (within a panel's height), and
+    starts within the mark's horizontal span."""
+    for t in titles:
+        tb = t.bbox()
+        if tb[3] <= bb[1] + 2 and bb[1] - tb[3] <= 200 and bb[0] - 50 <= tb[0] <= bb[2]:
+            return True
+    return False
+
+
 def check_series_labels(ch: Chart) -> list[dict] | str:
     sc = ch.sc
     texts = [t for t in sc.texts if Sc.parse_number(t.s) is None and len(t.s.strip()) >= 1]
@@ -996,8 +1018,12 @@ def check_series_labels(ch: Chart) -> list[dict] | str:
                 max(fills.count(f) for f in set(fills)) >= len(fills) - 1:
             return "one series with an emphasized bar"
     unlabeled, direct, legend = [], [], []
+    panel_titles = _panel_titles(ch, texts)
     for c, items in series.items():
         has_direct = c in colored_text
+        if not has_direct and panel_titles and kind in ("line", "bar", "area"):
+            # small multiples: each panel is titled by its series, so the title is the label
+            has_direct = all(_titled_panel(it.bbox, panel_titles) for it in items)
         if not has_direct and kind == "line":
             for s in items:
                 for (px, py) in (s.points[0], s.points[-1]):

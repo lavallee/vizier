@@ -141,7 +141,10 @@ def honesty_notes(profile: Profile, fields: Fields, option: Option, *, applied: 
             })
             break
 
-    supp = [c for c in used if c.n_suppressed]
+    # a derived column (a change, a share, a gap) inherits its source's withheld cells as gaps
+    derived = [profile.get(x) for v in option.roles.values() for x in (v if isinstance(v, list) else [v])
+               if isinstance(x, str) and x.startswith("__")]
+    supp = [c for c in used + [d for d in derived if d is not None] if c.n_suppressed]
     for c in supp:
         kinds = ", ".join(f"{k} ({v})" for k, v in c.states.items())
         notes.append({
