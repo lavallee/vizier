@@ -325,7 +325,8 @@ def show(
         parsed = CL.parse(claim, table, profile)
     options, fields = rank_forms(profile, claim, overrides=overrides,
                                  geometry_available=(profile.geometry is not None or gj is not None),
-                                 prefer_dims=[parsed.entity_column] if parsed and parsed.entity_column
+                                 prefer_dims=[parsed.entity_column or parsed.answer_dim]
+                                 if parsed and (parsed.entity_column or parsed.answer_dim)
                                  and not overrides.get("series") and not overrides.get("x") else None,
                                  prefer_measures=parsed.measures if parsed and not parsed.measure_inferred
                                  and not overrides.get("y") else None,
@@ -426,7 +427,8 @@ def show(
                 words.x_label = f"{p.label}{S.unit_suffix(p.unit)}"
         e["words"] = None
         if o.form == "sentence":
-            sentences[i] = Cm.sentence(table, profile, o)
+            sentences[i] = Cm.sentence(table, profile, o,
+                                       focus=(emph["column"], list(emph["keys"])) if emph else None)
             e["text"] = sentences[i]
             e["notes"] = ([claim_note] if claim_note else []) + ([small_base] if small_base else [])
         elif o.form == "table":

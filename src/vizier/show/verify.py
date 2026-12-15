@@ -24,7 +24,7 @@ Deterministic, no model, no network.
 from __future__ import annotations
 
 import re
-from dataclasses import asdict, dataclass, field
+from dataclasses import asdict, dataclass, field, replace
 from statistics import median
 from typing import Any
 
@@ -253,6 +253,8 @@ def verify(c: Claim | None, table: Table, profile: Profile, fields: Fields) -> V
 
 
 def _group_col(c: Claim, fields: Fields) -> str | None:
+    if c.answer_dim and c.kind != "trend":
+        return c.answer_dim
     if c.entity_column:
         return c.entity_column
     if fields.dims:
@@ -407,6 +409,8 @@ def _v_trend(c: Claim, table: Table, profile: Profile, fields: Fields) -> Verdic
     keys = [e.value for e in c.entities if e.value in series] if group else []
     if group and not keys:
         return Verdict(CANT_TELL, "trend", "Can't tell from these rows: the series the claim names has no values.")
+    if len(c.segments) >= 2:
+        return _v_compound(c, table, profile, fields, group, keys[0] if keys else None)
     if not group:
         # no entity: the overall series (averaged across categories, if there are any)
         dim = fields.dims[0].name if fields.dims else None
@@ -482,12 +486,280 @@ def _v_trend(c: Claim, table: Table, profile: Profile, fields: Fields) -> Verdic
     return v
 
 
+def _subset(table: Table, keep: list[int]) -> Table:
+    """The table cut to some rows, cell states kept in step."""
+    return replace(table, rows=[table.rows[i] for i in keep],
+                   states={k: [st[i] for i in keep] for k, st in table.states.items()})
+
+
+def _in_period(t: float, c: Claim) -> bool:
+    """Whether decimal-year `t` falls in the claim's period, whole years inclusive:
+    "in 2024" is all of 2024; "since 2020" is 2020 on; "between 2020 and 2022" is 2020 through 2022."""
+    y = int(t + 1e-9)
+    if c.years:
+        lo, hi = c.years[0], (c.years[-1] if len(c.years) >= 2 else None)
+        return y >= lo and (hi is None or y <= hi)
+    if c.at_year:
+        return y == c.at_year
+    return True
+
+
+def _filters(c: Claim, group: str) -> dict[str, set[str]]:
+    """A question's named values outside the dimension it asks about are filters:
+    "When was Downtown's rent highest?" ranks years within Downtown."""
+    out: dict[str, set[str]] = {}
+    if c.answer_dim:
+        for e in c.entities:
+            if e.column != group:
+                out.setdefault(e.column, set()).add(e.value)
+    return out
+
+
+def _agg(table: Table, group: str, measure: str, how: str) -> dict[str, float]:
+    """group -> the sum or the mean of its values."""
+    acc: dict[str, list[float]] = {}
+    for row in table.rows:
+        g, x = row.get(group), parse_number(row.get(measure))
+        if g is not None and x is not None:
+            acc.setdefault(g, []).append(x)
+    return {g: (sum(xs) if how == "sum" else sum(xs) / len(xs)) for g, xs in acc.items()}
+
+
+def _rank_values(c: Claim, table: Table, profile: Profile, fields: Fields, group: str, measure: str
+                ) -> tuple[dict[str, float], float | None, str, str]:
+    """group -> the one value a ranking compares, for the period the claim names.
+
+    Returns (values, at, when, how): `at` is the single period used (None for a span),
+    `when` the period in words (" in 2024", " over 2020–2022"), and `how` what was done
+    to several rows per group ("" when each group had one value)."""
+    m = profile.get(measure)
+    keep = list(range(len(table)))
+    flt = _filters(c, group)
+    if flt:
+        keep = [i for i in keep if all(table.rows[i].get(col) in vs for col, vs in flt.items())]
+    tcol = _tcol(fields, group)
+    gran = fields.time.display_granularity if fields.time else None
+    if tcol and c.years:
+        T = _times(table, tcol)
+        keep = [i for i in keep if T[i] is not None and _in_period(T[i], c)]
+        ts = sorted({T[i] for i in keep})
+        if not ts:
+            return {}, None, "", ""
+        sub = _subset(table, keep)
+        if len(ts) == 1:
+            vals, at = _snapshot(sub, profile, group, measure, tcol, [])
+            return vals, at, f" in {_when(at, gran)}", ""
+        how = "sum" if _additive(m) else "mean"
+        vals = _agg(sub, group, measure, how)
+        span = f"{_when(ts[0], gran)}–{_when(ts[-1], gran)}"
+        return vals, None, f" over {span}", ("in total" if how == "sum" else "on average")
+    sub = _subset(table, keep) if len(keep) < len(table) else table
+    years = _at(c)
+    if tcol and c.at_year:
+        T = _times(sub, tcol)
+        hit = sorted({t for t in T if t is not None and _in_period(t, c)})
+        if len(hit) > 1:     # monthly rows, "in 2024": the whole year, not its first month
+            sub = _subset(sub, [i for i, t in enumerate(T) if t is not None and _in_period(t, c)])
+            how = "sum" if _additive(m) else "mean"
+            vals = _agg(sub, group, measure, how)
+            return vals, None, f" in {c.at_year}", ("in total" if how == "sum" else "on average")
+    vals, at = _snapshot(sub, profile, group, measure, tcol, years)
+    how = ""
+    if not tcol:
+        G = sub.column(group)
+        per: dict[str, int] = {}
+        for g, x in zip(G, sub.column(measure)):
+            if g is not None and parse_number(x) is not None:
+                per[g] = per.get(g, 0) + 1
+        if per and max(per.values()) > 1:
+            how = "median"
+    when = f" in {_when(at, gran)}" if at is not None and fields.time else ""
+    return vals, at, when, how
+
+
+def _across(table: Table, profile: Profile, fields: Fields, group: str, c: Claim) -> str:
+    """ "the median across 4 districts": what one value per group stands for, when it summarizes rows."""
+    flt = _filters(c, group)
+    others = [d for d in fields.dims if d.name != group and d.name not in flt]
+    if others:
+        d = others[0]
+        k = len({v for v in table.column(d.name) if v is not None})
+        return f"{k} {_plural(d.label)}"
+    return "rows"
+
+
+_SUB_ANNUAL = ("month", "quarter", "week", "day")
+
+
+def _compound_points(table: Table, profile: Profile, fields: Fields, group: str | None, key: str | None,
+                     measure: str, by_year: bool) -> tuple[list[tuple[float, float, bool]], str]:
+    """[(t, value, complete)] for the claimed series (or the average across series), and how
+    the values were made. With `by_year`, sub-annual rows become one value per year: a total for a
+    count, an average otherwise. A year missing some of its periods (suppressed, not collected)
+    is incomplete; its total is then only a lower bound."""
+    T = fields.time
+    m = profile.get(measure)
+    times = _times(table, T.name)
+    V = [parse_number(x) for x in table.column(measure)]
+    G = table.column(group) if group else [None] * len(V)
+    dim = fields.dims[0].name if (not group and fields.dims) else None
+    D = table.column(dim) if dim else [None] * len(V)
+    # periods present anywhere in the table, per year: what a complete year looks like
+    all_periods: dict[int, set[float]] = {}
+    for t in times:
+        if t is not None:
+            all_periods.setdefault(int(t + 1e-9), set()).add(t)
+    full = max((len(v) for v in all_periods.values()), default=0)
+    if group:
+        cells = [(t, x) for t, x, g in zip(times, V, G) if t is not None and g == key]
+    elif dim:
+        # no named series: the average across the series, each period
+        per: dict[float, list[float]] = {}
+        for t, x, d in zip(times, V, D):
+            if t is not None and x is not None and d is not None:
+                per.setdefault(t, []).append(x)
+        cells = [(t, sum(xs) / len(xs)) for t, xs in per.items()]
+    else:
+        cells = [(t, x) for t, x in zip(times, V) if t is not None]
+    if not by_year:
+        return sorted((t, x, True) for t, x in cells if x is not None), "the values"
+    additive = _additive(m) and not dim
+    acc: dict[int, list[float]] = {}
+    seen: dict[int, set[float]] = {}
+    for t, x in cells:
+        y = int(t + 1e-9)
+        if x is not None:
+            acc.setdefault(y, []).append(x)
+            seen.setdefault(y, set()).add(t)
+    out = []
+    for y, xs in sorted(acc.items()):
+        complete = len(seen[y]) >= len(all_periods.get(y, ())) and len(all_periods.get(y, ())) >= full
+        out.append((float(y), sum(xs) if additive else sum(xs) / len(xs), complete))
+    return out, ("annual totals" if additive else "annual averages")
+
+
+def _v_compound(c: Claim, table: Table, profile: Profile, fields: Fields, group: str | None,
+                key: str | None) -> Verdict:
+    """ "Rose through 2022 and fell in 2023": each part checked over its own period, each reported."""
+    T = fields.time
+    m = profile.get(c.measures[0])
+    gran = T.display_granularity
+    named_years = any(sg.get(k) for sg in c.segments for k in ("start", "end", "in"))
+    by_year = named_years and (T.granularity in _SUB_ANNUAL)
+    pts, how = _compound_points(table, profile, fields, group, key, m.name, by_year)
+    if len(pts) < 2:
+        gaps = _gaps(table, T.name, group, m.name).get(key or "__all__", {})
+        why = (f" {key or 'The series'} has {len(gaps)} periods suppressed or not collected, and a gap is not a value."
+               if gaps else "")
+        return Verdict(CANT_TELL, "trend", "Can't tell from these rows: fewer than two periods have values." + why)
+    ts = [p[0] for p in pts]
+    val = {p[0]: p[1] for p in pts}
+    complete = {p[0]: p[2] for p in pts}
+    # sum of a year with a hole is a floor; a period with no value at all has no bound
+    lower_bound = how == "annual totals"
+
+    def year_of(t: float) -> int:
+        return int(t + 1e-9)
+
+    def last_in(y: int) -> float | None:
+        hit = [t for t in ts if year_of(t) == y] if not by_year else [t for t in ts if t == float(y)]
+        return hit[-1] if hit else None
+
+    def first_in(y: int) -> float | None:
+        hit = [t for t in ts if year_of(t) == y] if not by_year else [t for t in ts if t == float(y)]
+        return hit[0] if hit else None
+
+    def before(y: int) -> float | None:
+        hit = [t for t in ts if year_of(t) < y]
+        return hit[-1] if hit else None
+
+    # each part's (start, end) on the points
+    bounds: list[list[float | None]] = []
+    for sg in c.segments:
+        if sg.get("in"):
+            y = sg["in"]
+            a = before(y) if (by_year or T.granularity not in _SUB_ANNUAL) else (before(y) or first_in(y))
+            bounds.append([a, last_in(y)])
+        else:
+            bounds.append([first_in(sg["start"]) if sg.get("start") else None,
+                           last_in(sg["end"]) if sg.get("end") else None])
+    if not named_years and len(c.segments) == 2:
+        # "rose and then fell": the turn is the extreme between them
+        up_first = c.segments[0]["direction"] == "up"
+        turn = (max if up_first else min)(pts, key=lambda p: p[1])[0]
+        bounds = [[ts[0], turn], [turn, ts[-1]]]
+    for i, b in enumerate(bounds):
+        if b[0] is None:
+            b[0] = bounds[i - 1][1] if i > 0 and bounds[i - 1][1] is not None else ts[0]
+        if b[1] is None:
+            nxt = bounds[i + 1][0] if i + 1 < len(bounds) else None
+            b[1] = nxt if nxt is not None else ts[-1]
+    subject = (_possessive(key) + " " if key else "") + lower_label(m.label)
+    subject = subject[:1].upper() + subject[1:]
+    unit = "pts" if m.unit == "%" else m.unit
+    parts, statuses, details = [], [], []
+    for sg, (t0, t1) in zip(c.segments, bounds):
+        label = f"“{sg['text']}”"
+        if t0 is None or t1 is None or t0 >= t1:
+            statuses.append(CANT_TELL)
+            details.append(f"{label}: the rows have no period before it to compare with.")
+            parts.append(None)
+            continue
+        a, b = val[t0], val[t1]
+        lo_a, hi_a = a, (a if complete[t0] or not lower_bound else float("inf"))
+        lo_b, hi_b = b, (b if complete[t1] or not lower_bound else float("inf"))
+        if sg["direction"] == "up":
+            st = SUPPORTED if lo_b > hi_a else (NOT_SUPPORTED if hi_b <= lo_a else CANT_TELL)
+        else:
+            st = SUPPORTED if hi_b < lo_a else (NOT_SUPPORTED if lo_b >= hi_a else CANT_TELL)
+        rel = abs(b - a) / (abs(a) or 1) * 100
+        if st != CANT_TELL and rel < 0.5:
+            st = NOT_SUPPORTED       # flat is neither a rise nor a fall
+        statuses.append(st)
+        d = b - a
+        pct = f", {pct_str(d / a * 100)}" if a and unit != "pts" else ""
+        went = "rose" if d > 0 else ("fell" if d < 0 else "held")
+        w0, w1 = _when(t0, "year" if by_year else gran), _when(t1, "year" if by_year else gran)
+        parts.append((t0, t1, a, b, went, f"{signed(d, unit)}{pct}"))
+        verdict_word = {SUPPORTED: "holds", NOT_SUPPORTED: "does not hold", CANT_TELL: "can't tell"}[st]
+        holes = [t for t in (t0, t1) if not complete[t]]
+        why = (f"; {', '.join(_when(t, 'year') for t in holes)} is missing suppressed or uncollected periods, so its "
+               "total is only a floor") if holes and lower_bound else ""
+        details.append(f"{label} {verdict_word}: {S.fmt(a, m.unit)} in {w0} to {S.fmt(b, m.unit)} in {w1} "
+                       f"({signed(d, unit)}{pct}){why}.")
+    status = NOT_SUPPORTED if NOT_SUPPORTED in statuses else (CANT_TELL if CANT_TELL in statuses else SUPPORTED)
+    head = {SUPPORTED: "Supported by these rows", NOT_SUPPORTED: "Not supported by these rows",
+            CANT_TELL: "Can't tell from these rows"}[status]
+    g = "year" if by_year else gran
+    chain = []
+    for k, pp in enumerate(parts):
+        if pp is None:
+            continue
+        t0, t1, a, b, went, ch = pp
+        start = f" from {S.fmt(a, m.unit)} in {_when(t0, g)}" if k == 0 or parts[k - 1] is None or parts[k - 1][1] != t0 else ""
+        chain.append(f"{went}{start} to {S.fmt(b, m.unit)} in {_when(t1, g)} ({ch})")
+    of = f" ({how})" if by_year else ""
+    body = f"{subject}{of} " + ", then ".join(chain) + "." if chain else "no part could be checked."
+    ok_parts = [x for x in parts if x]
+    v = Verdict(status, "trend", f"{head}: {body}", detail=details, column=group, measure=m.name,
+                claimed=[key] if key else [], actual=[key] if key else [],
+                values={key or "__all__": (ok_parts[-1][3] - ok_parts[-1][2]) if ok_parts else 0.0},
+                window=[bounds[0][0], bounds[-1][1]],
+                metric="percentage points" if unit == "pts" else "absolute")
+    if key and ok_parts:
+        v.callouts[key] = ", then ".join(f"{x[5].split(',')[0]} to {_when(x[1], g)}" for x in ok_parts)
+    if not key and fields.dims:
+        v.detail.append(f"Averaged across {len(set(v for v in table.column(fields.dims[0].name) if v))} "
+                        f"{_plural(fields.dims[0].label)}.")
+    return v
+
+
 def _v_ranking(c: Claim, table: Table, profile: Profile, fields: Fields) -> Verdict:
     m = profile.get(c.measures[0])
     group = _group_col(c, fields)
     if not group:
         return Verdict(CANT_TELL, "ranking", "Can't tell from these rows: there is no category column to rank.")
-    vals, at = _snapshot(table, profile, group, m.name, _tcol(fields, group), _at(c))
+    vals, at, when, how = _rank_values(c, table, profile, fields, group, m.name)
     if len(vals) < 2:
         return Verdict(CANT_TELL, "ranking", "Can't tell from these rows: fewer than two values to rank.")
     most = c.extreme != "least"
@@ -495,8 +767,15 @@ def _v_ranking(c: Claim, table: Table, profile: Profile, fields: Fields) -> Verd
     n = len(ordered)
     word = "highest" if most else "lowest"
     own = next((w for w in re.findall(r"[a-z]+", c.text.lower()) if w.endswith("est") and len(w) > 4
-                and w not in ("latest", "interest", "forest", "midwest", "southwest", "northwest")), None)
-    when = f" in {_when(at, fields.time.display_granularity)}" if at is not None and fields.time else ""
+                and w not in ("latest", "interest", "forest", "midwest", "southwest", "northwest")
+                or w in ("most", "least")), None)
+    if how == "median":
+        when += f" (the median across {_across(table, profile, fields, group, c)})"
+    elif how:
+        when += f" ({how})"
+    flt = _filters(c, group)
+    if flt:
+        when += " for " + " and ".join(", ".join(sorted(vs)) for vs in flt.values())
     noun = _plural(profile.get(group).label)
     if fields.time is not None and group == fields.time.name:
         noun = _plural(profile.get(group).label if profile.get(group).granularity != "year" else "year")
@@ -510,6 +789,15 @@ def _v_ranking(c: Claim, table: Table, profile: Profile, fields: Fields) -> Verd
                       f"{_ordinal(rank_of(g))} {word} of {n}") for g in vals}
     claimed = [e.value for e in c.entities if e.value in vals]
     v.claimed = claimed
+    if not claimed and c.question:
+        # "Which district had the highest rent in 2024?": the answer, over the dimension asked about
+        a = ordered[0]
+        nxt = next((g for g in ordered if g != a), None)
+        v.summary = (f"Supported by these rows: {a} has the {own or word} {lower_label(m.label)}{when}, "
+                     f"{S.fmt(vals[a], m.unit)} ({_ordinal(1)} of {n} {noun}; next: {nxt}, {S.fmt(vals[nxt], m.unit)}).")
+        if rank_of(nxt) == 1:
+            v.detail.append(f"It is tied with {nxt}.")
+        return v
     if not claimed:
         v.status = CANT_TELL
         v.summary = (f"Can't tell from these rows which {lower_label(profile.get(group).label)} the claim means; "
@@ -1462,10 +1750,14 @@ def claim_views(c: Claim | None, v: Verdict | None, table: Table, profile: Profi
 
     elif T is not None and v.column and v.values and v.column != T.name and v.column != "__measures__" and (
             c.kind in ("ranking", "outlier") or (c.kind == "gap" and not c.direction and not c.every and v.window)):
-        vals, at = _snapshot(table, profile, v.column, m.name, T.name, _at(c))
+        if c.kind == "ranking":
+            vals, at, when, _how = _rank_values(c, table, profile, fields, v.column, m.name)
+            when = when.replace(" in ", "", 1).replace(" over ", "", 1).strip()
+        else:
+            vals, at = _snapshot(table, profile, v.column, m.name, T.name, _at(c))
+            when = _when(at, gran)
         rows = [{v.column: g, m.name: _num_s(x)} for g, x in vals.items()]
         dt = _derived(table, f"{table.name}-latest", [v.column, m.name], rows, {})
-        when = _when(at, gran)
         why = {"ranking": "The claim ranks them, so sorted bars of the "
                           f"{when} values put the claimed one in its place.",
                "outlier": f"The claim singles one out, so sorted bars of the {when} values show how far it sits from the rest.",
