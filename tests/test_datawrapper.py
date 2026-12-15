@@ -89,7 +89,7 @@ def test_fake_server_create_upload_draft(tmp_path):
     assert [(c.method, c.url.path) for c in fake.calls] == [("POST", "/v3/charts"), ("PUT", "/v3/charts/aB3dE/data")]
     assert fake.calls[0].headers["authorization"] == "Bearer test-token"
     assert fake.calls[1].headers["content-type"] == "text/csv"
-    assert fake.calls[1].content.decode().splitlines() == ["name,v", "B,9", "C,5", "A,3"]
+    assert fake.calls[1].content.decode().splitlines() == ["Name,V", "B,9", "C,5", "A,3"]  # headers are humanized labels
     assert "@" not in fake.calls[0].headers["user-agent"]
 
 

@@ -399,13 +399,14 @@ def profile_column(table: Table, name: str) -> ColumnProfile:
             if s:
                 states[s] = states.get(s, 0) + 1
     distinct = list(dict.fromkeys(present))
+    declared_unit = _norm_unit(table.unit(name))
     base = dict(
         name=name,
-        label=table.label(name),
+        label=meta.title if meta and meta.title else humanize(name),
         n=n,
         n_missing=n - len(present),
         n_distinct=len(distinct),
-        unit=table.unit(name),
+        unit=declared_unit,
         description=meta.description if meta else None,
         states=states,
         examples=distinct[:4],
@@ -458,6 +459,8 @@ def profile_column(table: Table, name: str) -> ColumnProfile:
         mid = len(srt) // 2
         median = srt[mid] if len(srt) % 2 else (srt[mid - 1] + srt[mid]) / 2
         unit = base.pop("unit") or _unit_hint(name, present)
+        if not (meta and meta.title):
+            base["label"] = humanize(name, unit)
         if looks_time_name and is_int and vals and 1500 <= min(vals) and max(vals) <= 2200:
             return ColumnProfile(kind="date", role="time", granularity="year", unit=unit,
                                  min=min(vals), max=max(vals), **base)
@@ -504,12 +507,142 @@ def _top(vals: list[str], k: int = 8) -> list[tuple[str, int]]:
     return sorted(counts.items(), key=lambda kv: (-kv[1], kv[0]))[:k]
 
 
-def _unit_hint(name: str, vals: list[str]) -> str | None:
-    nl = name.lower()
-    if any("%" in v for v in vals[:50]) or re.search(r"(^|_)(pct|percent|share|rate_pct)(_|$)", nl):
-        return "%"
-    if any(v.strip().startswith("$") for v in vals[:50]) or re.search(r"(usd|dollars|income|salary|wage|revenue|cost|price|spend)", nl):
+# ---------------------------------------------------------------- labels and units
+
+#: Abbreviations spelled out in a humanized label.
+_ABBREV = {
+    "pct": "percent", "perc": "percent", "avg": "average", "med": "median", "num": "number",
+    "no": "number", "cnt": "count", "yr": "year", "yrs": "years", "mo": "month", "pop": "population",
+    "hh": "household", "hhs": "households", "emp": "employment", "temp": "temperature",
+    "amt": "amount", "qty": "quantity", "tot": "total", "est": "estimate", "pc": "per capita",
+    "per100k": "per 100,000", "pp": "percentage points", "vax": "vaccination", "vacc": "vaccination",
+}
+#: Tokens kept upper-case.
+_ACRONYMS = {"id", "gdp", "us", "usa", "uk", "eu", "un", "co2", "pm25", "pm10", "nox", "aqi", "cpi",
+             "fips", "zip", "zcta", "iso", "covid", "hiv", "k12", "sat", "act", "nyc", "la", "dc", "ev", "ai",
+             "ed", "er", "icu", "hpi", "nhs", "gop", "ppm", "fy", "cy", "gpa", "bmi"}
+_SPECIAL = {"pm25": "PM2.5", "pm10": "PM10", "co2": "CO₂", "k12": "K–12"}
+#: Name tokens that state a unit; dropped from the label when the unit is shown beside it.
+_UNIT_TOKENS = {"usd": "USD", "dollars": "USD", "dollar": "USD", "eur": "EUR", "euros": "EUR", "euro": "EUR",
+                "gbp": "GBP", "pct": "%", "percent": "%", "perc": "%",
+                "ppm": "ppm", "ppb": "ppb", "twh": "TWh", "gwh": "GWh", "mwh": "MWh", "kwh": "kWh", "mw": "MW",
+                "km": "km", "kg": "kg", "lbs": "lb", "tonnes": "tonnes", "mph": "mph", "celsius": "°C",
+                "fahrenheit": "°F", "minutes": "minutes", "mins": "minutes", "hours": "hours", "hrs": "hours",
+                "thousands": "thousands", "millions": "millions", "billions": "billions"}
+#: unit tokens that only count as the last word of a name ("temp_anomaly_c", "high_f")
+_UNIT_TAIL = {"c": "°C", "f": "°F", "degc": "°C", "degf": "°F", "k": "thousands", "m": "millions", "bn": "billions"}
+_MONEY = {"rent", "rents", "price", "prices", "cost", "costs", "income", "incomes", "salary", "salaries",
+          "wage", "wages", "revenue", "revenues", "spend", "spending", "earnings", "pay", "payroll",
+          "fare", "fares", "tuition", "budget", "expenditure", "expenditures", "profit", "profits",
+          "value", "dollars", "usd", "mortgage", "fee", "fees", "debt", "fine", "fines"}
+#: Money words that need a second cue (they are often not money: "value", "fine").
+_MONEY_WEAK = {"value", "fine", "fines", "pay"}
+
+
+def _name_tokens(name: str) -> list[str]:
+    s = re.sub(r"([a-z])([A-Z])", r"\1 \2", name.strip())
+    return [t for t in re.split(r"[\s_.\-/]+", s) if t]
+
+
+def lower_label(label: str) -> str:
+    """A label for use mid-sentence: lower-case, except acronyms and symbols ("CO₂", "GDP", "PM2.5")."""
+    def one(w: str) -> str:
+        if sum(ch.isupper() for ch in w) >= 2 or any(ch.isdigit() or ord(ch) > 0x2000 for ch in w):
+            return w
+        return w.lower()
+    return " ".join(one(w) for w in label.split(" "))
+
+
+def humanize(name: str, unit: str | None = None) -> str:
+    """A column name as a reader-facing label: ``median_rent`` → ``Median rent``.
+
+    Splits snake/kebab/camel case, spells out common abbreviations, keeps
+    acronyms upper-case, and drops a token that only states the unit when the
+    unit is shown separately (``income_usd`` → ``Income``). A name that already
+    reads as words (has a space and capitals) is left alone."""
+    if not name:
+        return name
+    if " " in name.strip() and name != name.lower():
+        return name.strip()
+    toks = _name_tokens(name)
+    words: list[str] = []
+    for i, t in enumerate(toks):
+        tl = t.lower()
+        if unit and len(toks) > 1 and (tl in _UNIT_TOKENS and _UNIT_TOKENS[tl] == _norm_unit(unit)
+                                       or i == len(toks) - 1 and _UNIT_TAIL.get(tl) == unit):
+            continue
+        if tl in _SPECIAL:
+            words.append(_SPECIAL[tl])
+        elif tl in _ACRONYMS:
+            words.append(tl.upper())
+        elif tl in _ABBREV and not (tl == "no" and i > 0):
+            words.append(_ABBREV[tl])
+        elif t.isupper() and len(t) > 1:
+            words.append(t)
+        else:
+            words.append(tl)
+    if not words:
+        words = [t.lower() for t in toks]
+    out = " ".join(words)
+    return out[:1].upper() + out[1:]
+
+
+def _norm_unit(u: str | None) -> str | None:
+    if not u:
+        return None
+    ul = u.strip().lower()
+    if ul in ("usd", "$", "dollars", "us dollars", "dollar"):
         return "USD"
+    if ul in ("%", "percent", "pct", "percentage"):
+        return "%"
+    if ul in ("eur", "€", "euro", "euros"):
+        return "EUR"
+    if ul in ("gbp", "£", "pounds", "pound sterling"):
+        return "GBP"
+    return u
+
+
+def _name_percent(ordered: list[str], nl: str) -> bool:
+    return any(_UNIT_TOKENS.get(t) == "%" for t in ordered) or bool(re.search(r"(^|_)(share|rate_pct|percentage)(_|$)", nl))
+
+
+def _is_proportion(sample: list[str]) -> bool:
+    """Every value between 0 and 1 and some of them fractional."""
+    xs = []
+    for v in sample:
+        try:
+            xs.append(float(v.replace(",", "")))
+        except ValueError:
+            return False
+    return bool(xs) and all(0 <= x <= 1 for x in xs) and any(0 < x < 1 for x in xs)
+
+
+def _unit_hint(name: str, vals: list[str]) -> str | None:
+    """Infer a unit from the values first (``$``, ``%``, ``€``, ``£``), then the name."""
+    nl = name.lower()
+    toks = {t.lower() for t in _name_tokens(name)}
+    sample = [v.strip() for v in vals[:50] if v and v.strip()]
+    if sample:
+        if _frac([v.endswith("%") for v in sample]) >= 0.5:
+            return "%"
+        for sym, u in (("$", "USD"), ("€", "EUR"), ("£", "GBP")):
+            if _frac([v.lstrip("-(").startswith(sym) for v in sample]) >= 0.5:
+                return u
+    ordered = [t.lower() for t in _name_tokens(name)]
+    if sample and _name_percent(ordered, nl) and _is_proportion(sample):
+        return None   # "win_pct" stored as 0.829: a proportion, not 0.829%
+    if len(ordered) > 1 and ordered[-1] in _UNIT_TAIL:
+        return _UNIT_TAIL[ordered[-1]]
+    for t in ordered:
+        if t in _UNIT_TOKENS:
+            return _UNIT_TOKENS[t]
+    if re.search(r"(^|_)(share|rate_pct|percentage)(_|$)", nl):
+        return "%"
+    money = toks & _MONEY
+    if money - _MONEY_WEAK or (money and toks & {"median", "mean", "average", "total", "annual", "monthly", "home", "house"}):
+        # Per-capita counts and indexes named like money are not money.
+        if not toks & {"index", "count", "number", "units", "rank", "ratio", "growth", "change"}:
+            return "USD"
     return None
 
 

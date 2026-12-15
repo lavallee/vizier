@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import re
+
 from html import escape
 from statistics import median
 from typing import Any
@@ -79,6 +81,23 @@ def _sentence(table: Table, profile: Profile, option: Option) -> str:
                 if tm not in (t0, t1):
                     s += f", peaking at {S.fmt(vm, unit)} in {S.fmt_time(tm, gran)}"
             return s + "."
+    if n == 1 and len(vals) == 2:
+        # one column per year (homicides_2022, homicides_2023): say it as a change, not two facts
+        ym = [re.search(r"(?:^|[_\s-])(?:fy)?((?:19|20)\d\d)(?:$|[_\s-])", c, re.I) for c in vals]
+        if all(ym):
+            y0, y1 = (int(x.group(1)) for x in ym)
+            stem = re.sub(r"\s*(FY)?\s*(19|20)\d\d\s*", " ", _label(profile, vals[0]), flags=re.I).strip()
+            a, b = (_v(table, c, 0) for c in vals)
+            if stem and a is not None and b is not None and y0 != y1:
+                (y0, a), (y1, b) = sorted([(y0, a), (y1, b)])
+                unit = _unit(profile, vals[0])
+                verb = "rose" if b > a else ("fell" if b < a else "held")
+                tail = ""
+                if verb != "held":
+                    tail = f", {'down' if b < a else 'up'} {S.fmt(abs(b - a), unit)}"
+                    if a and unit != "%":
+                        tail += f" ({abs(b / a - 1) * 100:.0f}%)"
+                return f"{stem} {verb} from {S.fmt(a, unit)} in {y0} to {S.fmt(b, unit)} in {y1}{tail}."
     if n == 1 and vals:
         parts = [f"{_label(profile, c)} is {S.fmt(_v(table, c, 0), _unit(profile, c))}" for c in vals]
         if len(parts) == 2:
@@ -141,6 +160,7 @@ figure{margin:12px 0 8px}figure svg{max-width:100%;height:auto;display:block}
 .why{margin:4px 0 8px}.tradeoffs{display:grid;grid-template-columns:7em 1fr;gap:2px 12px;font-size:14px;color:var(--ink2);margin:6px 0}
 .tradeoffs dt{color:var(--muted)}.tradeoffs dd{margin:0}
 .sentence{font-size:20px;line-height:1.4;padding:16px 20px;background:var(--tint);border-radius:6px;margin:10px 0}
+.verdict{font-size:15px;padding:10px 14px;border-left:4px solid #2a78d6;background:#f3f6fb}.verdict.not-supported{border-color:#c2410c;background:#fbf3ee}.verdict.cant-tell{border-color:#8a8984;background:#f4f4f1}
 .notes{font-size:14px;padding-left:18px}.notes li{margin:4px 0}.tag{font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin-right:4px}
 .applied{color:#1d6b3f}.files{font-size:13px;color:var(--muted)}.files a{color:var(--ink2)}
 .tbl{overflow-x:auto;max-height:480px;overflow-y:auto;border:1px solid var(--rule);border-radius:4px}
@@ -183,6 +203,12 @@ def page(result: dict[str, Any], *, svgs: dict[int, str], sentences: dict[int, s
            f"<h1>How to show {escape(result['source']['name'])}</h1>",
            f"<p class=lede>{result['source']['rows']} rows · {len(profile.columns)} columns"
            + (f" · for: <em>{escape(claim)}</em>" if claim else "") + "</p>"]
+    ver = result.get("verification")
+    if ver:
+        label = {"supported": "Supported", "not-supported": "Not supported", "cant-tell": "Can't tell",
+                 "question": "Answer"}.get(ver["status"], ver["status"])
+        out.append(f"<p class='verdict {escape(ver['status'])}'><strong>Claim check — {escape(label)}.</strong> "
+                   f"{escape(' '.join([ver['summary']] + list(ver.get('detail') or [])))}</p>")
     rendered = [o for o in opts if o.get("rendered")]
     for k, o in enumerate(rendered):
         i = o["rank"] - 1
