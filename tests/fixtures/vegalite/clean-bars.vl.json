@@ -1,0 +1,45 @@
+{
+ "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
+ "title": {
+  "text": "Rent takes the biggest bite of the budget",
+  "subtitle": "Monthly household spending"
+ },
+ "data": {
+  "values": [
+   {
+    "category": "Fuel",
+    "spend": 120
+   },
+   {
+    "category": "Food",
+    "spend": 340
+   },
+   {
+    "category": "Rent",
+    "spend": 980
+   },
+   {
+    "category": "Health",
+    "spend": 210
+   },
+   {
+    "category": "Travel",
+    "spend": 90
+   }
+  ]
+ },
+ "mark": "bar",
+ "encoding": {
+  "y": {
+   "field": "category",
+   "type": "nominal",
+   "sort": "-x",
+   "title": null
+  },
+  "x": {
+   "field": "spend",
+   "type": "quantitative",
+   "title": "Monthly spending ($)"
+  }
+ }
+}

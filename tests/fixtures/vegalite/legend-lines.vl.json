@@ -1,0 +1,101 @@
+{
+ "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
+ "title": "Rents rose fastest downtown",
+ "data": {
+  "values": [
+   {
+    "year": "2019",
+    "district": "Downtown",
+    "rent": 1850
+   },
+   {
+    "year": "2019",
+    "district": "Midtown",
+    "rent": 1620
+   },
+   {
+    "year": "2019",
+    "district": "Westside",
+    "rent": 1410
+   },
+   {
+    "year": "2020",
+    "district": "Downtown",
+    "rent": 1940
+   },
+   {
+    "year": "2020",
+    "district": "Midtown",
+    "rent": 1660
+   },
+   {
+    "year": "2020",
+    "district": "Westside",
+    "rent": 1440
+   },
+   {
+    "year": "2021",
+    "district": "Downtown",
+    "rent": 2030
+   },
+   {
+    "year": "2021",
+    "district": "Midtown",
+    "rent": 1700
+   },
+   {
+    "year": "2021",
+    "district": "Westside",
+    "rent": 1470
+   },
+   {
+    "year": "2022",
+    "district": "Downtown",
+    "rent": 2120
+   },
+   {
+    "year": "2022",
+    "district": "Midtown",
+    "rent": 1740
+   },
+   {
+    "year": "2022",
+    "district": "Westside",
+    "rent": 1500
+   },
+   {
+    "year": "2023",
+    "district": "Downtown",
+    "rent": 2210
+   },
+   {
+    "year": "2023",
+    "district": "Midtown",
+    "rent": 1780
+   },
+   {
+    "year": "2023",
+    "district": "Westside",
+    "rent": 1530
+   }
+  ]
+ },
+ "mark": "line",
+ "encoding": {
+  "x": {
+   "field": "year",
+   "type": "temporal",
+   "timeUnit": "utcyear",
+   "title": null
+  },
+  "y": {
+   "field": "rent",
+   "type": "quantitative",
+   "title": "Median rent ($)"
+  },
+  "color": {
+   "field": "district",
+   "type": "nominal"
+  }
+ }
+}

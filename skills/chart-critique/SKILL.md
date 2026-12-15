@@ -30,6 +30,19 @@ channel: what's on x, what's on y, what color is doing, what size is doing.
 Write that down before judging anything. Half of chart critique is noticing
 that a channel is carrying nothing, or carrying two things at once.
 
+If the chart is a Vega-Lite or Altair spec (yours or another agent's), review
+the spec itself — more reliable than judging pixels:
+
+```bash
+vizier review-spec chart.vl.json [--data rows.csv] [--claim "<headline>"] [--json]
+```
+
+(MCP: `review_chart_spec`.) Findings come ordered by severity, each with the
+evidence, why it misleads a reader, and an RFC 6902 JSON Patch that fixes it;
+`fixed_spec` has every patch applied. If you made the chart, run this before
+you show it and apply the patches. If you're reviewing someone else's, lead
+the writeup with the high-severity findings and hand them the patches.
+
 ## 2. Name the form and pull its file
 
 ```bash

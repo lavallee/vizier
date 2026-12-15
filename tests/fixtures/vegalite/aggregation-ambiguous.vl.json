@@ -1,0 +1,112 @@
+{
+ "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
+ "title": "Test scores by district",
+ "data": {
+  "values": [
+   {
+    "district": "Cedar",
+    "school": "S0",
+    "avg_score": 76
+   },
+   {
+    "district": "Birch",
+    "school": "S1",
+    "avg_score": 70
+   },
+   {
+    "district": "Cedar",
+    "school": "S2",
+    "avg_score": 61
+   },
+   {
+    "district": "Alder",
+    "school": "S3",
+    "avg_score": 93
+   },
+   {
+    "district": "Birch",
+    "school": "S4",
+    "avg_score": 69
+   },
+   {
+    "district": "Cedar",
+    "school": "S5",
+    "avg_score": 94
+   },
+   {
+    "district": "Alder",
+    "school": "S6",
+    "avg_score": 93
+   },
+   {
+    "district": "Birch",
+    "school": "S7",
+    "avg_score": 65
+   },
+   {
+    "district": "Cedar",
+    "school": "S8",
+    "avg_score": 76
+   },
+   {
+    "district": "Cedar",
+    "school": "S9",
+    "avg_score": 83
+   },
+   {
+    "district": "Alder",
+    "school": "S10",
+    "avg_score": 82
+   },
+   {
+    "district": "Alder",
+    "school": "S11",
+    "avg_score": 94
+   },
+   {
+    "district": "Cedar",
+    "school": "S12",
+    "avg_score": 92
+   },
+   {
+    "district": "Birch",
+    "school": "S13",
+    "avg_score": 74
+   },
+   {
+    "district": "Cedar",
+    "school": "S14",
+    "avg_score": 72
+   },
+   {
+    "district": "Alder",
+    "school": "S15",
+    "avg_score": 85
+   },
+   {
+    "district": "Cedar",
+    "school": "S16",
+    "avg_score": 74
+   },
+   {
+    "district": "Alder",
+    "school": "S17",
+    "avg_score": 93
+   }
+  ]
+ },
+ "mark": "bar",
+ "encoding": {
+  "y": {
+   "field": "district",
+   "type": "nominal",
+   "sort": "-x",
+   "title": null
+  },
+  "x": {
+   "field": "avg_score",
+   "type": "quantitative",
+   "title": "Score"
+  }
+ }
+}

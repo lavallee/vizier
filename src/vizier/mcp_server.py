@@ -45,7 +45,8 @@ mcp = _Server(
         "one-hue ordinal ramp, `ink_on` for a legible label color, and "
         "`implementation_guide` for form + journalism checks; to check an "
         "existing chart, `validate_palette`, `analyze_artifact` (SVG/HTML), or "
-        "`check_contrast`. What these suggest is what they would pass — call them "
+        "`check_contrast`; for a Vega-Lite/Altair chart you built, `review_chart_spec` before "
+        "showing it, then apply its JSON patches. What these suggest is what they would pass — call them "
         "instead of rolling your own color math. "
         "CORPUS (for judgment/prior art): `search` for keyword/BM25 lookup, "
         "`find_similar` for semantically close prior art, `lookup` for a known "
@@ -430,6 +431,7 @@ def show(
     caveats: Annotated[list[dict[str, str]] | None, Field(description="Dataset caveats: [{effect, misuse, instead}]")] = None,
     zero: Annotated[bool, Field(description="Start every value axis at zero")] = False,
     include_svg: Annotated[bool, Field(description="Return each drawn SVG's text in the result")] = False,
+    include_vega_lite: Annotated[bool, Field(description="Attach a Vega-Lite v5 spec (`vega_lite`) to each drawn chart option")] = False,
 ) -> dict[str, Any]:
     from .show import show as _show
     from .show.table import table_from_records
@@ -450,6 +452,13 @@ def show(
                     o["svg"] = (Path(out_dir) / f).read_text(encoding="utf-8")
         else:
             r["note"] = "include_svg needs out_dir (SVGs are returned from the written files)."
+    if include_vega_lite:
+        from .show import vegalite as VL
+        bundle = VL.from_show(r, path if path else source, zero=zero)
+        by_rank = {b["rank"]: b["vega_lite"] for b in bundle["specs"]}
+        for o in r["options"]:
+            if o["rank"] in by_rank:
+                o["vega_lite"] = by_rank[o["rank"]]
     if not include_svg:
         r.pop("profile", None)  # keep the default reply small; the spec carries the fields chosen
     return r
@@ -483,6 +492,39 @@ def explore(
         return _explore(path, out_dir=out_dir, max_views=max_views, focus=focus, by=by, where=where or [], view=view)
     except (ValueError, OSError) as e:
         return {"error": str(e)}
+
+
+@mcp.tool(
+    description=(
+        "REVIEW a Vega-Lite chart spec you (or another agent) made — run this BEFORE showing a chart "
+        "built in Vega-Lite or Altair (`chart.to_dict()`), then apply the patches. Deterministic, "
+        "spec-level checks, no model, no network: wrong form for the data (line over categories, pie "
+        "with >5 slices or no whole, stacked segments that can't be compared), bars/areas off a zero "
+        "baseline, dual axes, missing title / axis titles / units, unsorted bars, too many colored "
+        "series, categorical or rainbow color on ordered data, legend where direct labels would do, "
+        "ambiguous aggregation over repeated keys, dates typed nominal, unlabelled log scales. Each "
+        "finding has id, severity, evidence, why it matters to a reader, a prose fix and an RFC 6902 "
+        "JSON Patch against your spec. `fixed_spec` is the spec with every patch applied (re-reviewed "
+        "after each); `alternatives` are the forms vizier's ranker would draw when the form is wrong. "
+        "Data: the spec's inline values or a local url, or pass `data_path` / `rows`. Returns "
+        "vizier/spec-review/v1."
+    ),
+)
+def review_chart_spec(
+    spec: Annotated[dict[str, Any] | str, Field(description="The Vega-Lite spec (object or JSON text), or a path to a .json file")],
+    data_path: Annotated[str | None, Field(description="CSV/JSON file of the rows the chart draws")] = None,
+    rows: Annotated[list[dict[str, Any]] | None, Field(description="Inline records the chart draws, instead of data_path")] = None,
+    claim: Annotated[str | None, Field(description="The claim or question the chart should serve")] = None,
+    include_fixed_spec: Annotated[bool, Field(description="Return fixed_spec (the spec with every patch applied)")] = True,
+) -> dict[str, Any]:
+    from .analyze.spec_review import review_spec
+    try:
+        r = review_spec(spec, data=data_path, rows=rows, claim=claim)
+    except (ValueError, OSError) as e:
+        return {"error": str(e)}
+    if not include_fixed_spec:
+        r.pop("fixed_spec", None)
+    return r
 
 
 def main() -> None:

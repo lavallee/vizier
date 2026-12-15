@@ -1,0 +1,106 @@
+{
+ "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
+ "title": "Ice cream and drownings",
+ "data": {
+  "values": [
+   {
+    "month": "2024-01",
+    "ice_cream_sales": 120,
+    "drownings": 4
+   },
+   {
+    "month": "2024-02",
+    "ice_cream_sales": 140,
+    "drownings": 5
+   },
+   {
+    "month": "2024-03",
+    "ice_cream_sales": 160,
+    "drownings": 6
+   },
+   {
+    "month": "2024-04",
+    "ice_cream_sales": 180,
+    "drownings": 7
+   },
+   {
+    "month": "2024-05",
+    "ice_cream_sales": 200,
+    "drownings": 8
+   },
+   {
+    "month": "2024-06",
+    "ice_cream_sales": 220,
+    "drownings": 9
+   },
+   {
+    "month": "2024-07",
+    "ice_cream_sales": 240,
+    "drownings": 10
+   },
+   {
+    "month": "2024-08",
+    "ice_cream_sales": 260,
+    "drownings": 11
+   },
+   {
+    "month": "2024-09",
+    "ice_cream_sales": 280,
+    "drownings": 12
+   },
+   {
+    "month": "2024-10",
+    "ice_cream_sales": 300,
+    "drownings": 13
+   },
+   {
+    "month": "2024-11",
+    "ice_cream_sales": 320,
+    "drownings": 14
+   },
+   {
+    "month": "2024-12",
+    "ice_cream_sales": 340,
+    "drownings": 15
+   }
+  ]
+ },
+ "encoding": {
+  "x": {
+   "field": "month",
+   "type": "temporal",
+   "timeUnit": "utcyearmonth",
+   "title": null
+  }
+ },
+ "layer": [
+  {
+   "mark": "line",
+   "encoding": {
+    "y": {
+     "field": "ice_cream_sales",
+     "type": "quantitative",
+     "title": "Sales ($)"
+    }
+   }
+  },
+  {
+   "mark": {
+    "type": "line",
+    "color": "#c33"
+   },
+   "encoding": {
+    "y": {
+     "field": "drownings",
+     "type": "quantitative",
+     "title": "Drownings"
+    }
+   }
+  }
+ ],
+ "resolve": {
+  "scale": {
+   "y": "independent"
+  }
+ }
+}

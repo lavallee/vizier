@@ -1,0 +1,49 @@
+{
+ "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
+ "config": {
+  "view": {
+   "continuousWidth": 300,
+   "continuousHeight": 300
+  }
+ },
+ "data": {
+  "name": "data-6a1b2c"
+ },
+ "mark": {
+  "type": "bar"
+ },
+ "encoding": {
+  "x": {
+   "field": "category",
+   "type": "nominal"
+  },
+  "y": {
+   "field": "value",
+   "type": "quantitative"
+  }
+ },
+ "datasets": {
+  "data-6a1b2c": [
+   {
+    "category": "Fuel",
+    "value": 120
+   },
+   {
+    "category": "Food",
+    "value": 340
+   },
+   {
+    "category": "Rent",
+    "value": 980
+   },
+   {
+    "category": "Health",
+    "value": 210
+   },
+   {
+    "category": "Travel",
+    "value": 90
+   }
+  ]
+ }
+}

@@ -1,6 +1,6 @@
 # vizier (`datavizier`)
 
-> Generate and critique journalistic data visualizations — ranked chart forms drawn from your rows as offline SVG/HTML, honesty notes, validated colorblind-safe palettes, and a corpus-backed critic. Works offline with no LLM or API key; exposes a CLI and a 19-tool stdio MCP server.
+> Generate and critique journalistic data visualizations — ranked chart forms drawn from your rows as offline SVG/HTML, honesty notes, validated colorblind-safe palettes, and a corpus-backed critic. Works offline with no LLM or API key; exposes a CLI and a 20-tool stdio MCP server.
 
 - Website: https://lavallee.github.io/vizier/
 - Interactive Chart-Forms Reader (43 patterns): https://lavallee.github.io/vizier/reader/
@@ -35,16 +35,18 @@ vizier suggest-palette N [--mode light|dark] [--theme default|muted] [--pairs ad
 vizier suggest-ramp STEPS [--hue blue|navy|green|teal|orange|gray]
 vizier validate "#hex1,#hex2,..." [--pairs adjacent|all] [--ordinal]
 vizier ink "#hex"
-vizier mcp                                  # stdio MCP server (19 tools)
+vizier review-spec CHART.vl.json [--data ROWS.csv] [--claim "..."] [--json] [--write-fixed OUT.json]
+vizier mcp                                  # stdio MCP server (20 tools)
 ```
 
-## MCP Server (19 Tools)
+## MCP Server (20 Tools)
 
 Register: `claude mcp add vizier -- vizier mcp` (or install plugin `vizier@lyra-forge`).
 
 - **Explore & show:** `explore`, `show`
 - **Form & guidance:** `recommend_form`, `implementation_guide`, `list_patterns`, `get_pattern`
 - **Color & artifact checks:** `analyze_artifact`, `validate_palette`, `suggest_palette`, `suggest_ramp`, `ink_on`, `check_contrast`
+- **Agent-made charts:** `review_chart_spec` — spec-level review of a Vega-Lite/Altair spec, each finding with an RFC 6902 JSON Patch; run it before showing a chart you built, then apply the patches
 - **Corpus retrieval:** `search`, `find_similar`, `lookup`, `list_sources`, `list_principles`, `list_rubrics`, `stats`
 
 ## Common Pitfalls & Environment Variables
@@ -58,7 +60,7 @@ Register: `claude mcp add vizier -- vizier mcp` (or install plugin `vizier@lyra-
 ## Key Documentation
 
 - [README.md](https://github.com/lavallee/vizier/blob/main/README.md): Overview, quickstart, Datawrapper mapping
-- [docs/mcp-setup.md](https://github.com/lavallee/vizier/blob/main/docs/mcp-setup.md): MCP client setup, 19-tool reference, troubleshooting
+- [docs/mcp-setup.md](https://github.com/lavallee/vizier/blob/main/docs/mcp-setup.md): MCP client setup, 20-tool reference, troubleshooting
 - [docs/computed-color-checks.md](https://github.com/lavallee/vizier/blob/main/docs/computed-color-checks.md): Machado-2009 CVD, WCAG contrast, OKLCH math
 - [PRINCIPLES.md](https://github.com/lavallee/vizier/blob/main/PRINCIPLES.md): Design and editorial principles
 - [examples/run.sh](https://github.com/lavallee/vizier/blob/main/examples/run.sh): End-to-end runnable example against `examples/rent-trends.csv`

@@ -179,3 +179,23 @@ you can't answer, a reader can't either.
 
 To go further — a full critique of a rendered chart against the corpus of
 critical writing — use the `chart-critique` skill.
+
+## 9. Built it in Vega-Lite or Altair? Review the spec before you show it
+
+When you write the chart yourself as Vega-Lite (or Altair — use
+`chart.to_dict()`), run the spec through vizier **before showing it**, and
+apply the patches it returns:
+
+```bash
+vizier review-spec chart.vl.json --data rows.csv --claim "<the claim>"   # add --json, --write-fixed fixed.vl.json
+```
+
+or the MCP tool `review_chart_spec` (spec as an object, `rows` or
+`data_path`, `claim`). Each finding comes with an RFC 6902 JSON Patch against
+your spec, and `fixed_spec` has them all applied. Apply them — don't argue
+with a high-severity finding (bars off zero, a dual axis, a line over
+categories, a pie with no whole); if a finding names a form problem, look at
+the `alternatives` it returns. Patches marked with a `patch_note` (a placeholder
+title, a guessed sum-vs-mean) need your wording or your call. Re-run until it
+reports no high findings. To start from vizier's own defaults instead, `vizier
+show data.csv --format vega-lite` emits a Vega-Lite v5 spec per drawn chart.

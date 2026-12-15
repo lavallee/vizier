@@ -1,0 +1,39 @@
+{
+ "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
+ "data": {
+  "values": [
+   {
+    "district": "Downtown",
+    "rent": 2100
+   },
+   {
+    "district": "Midtown",
+    "rent": 1800
+   },
+   {
+    "district": "Westside",
+    "rent": 1500
+   },
+   {
+    "district": "Northside",
+    "rent": 1350
+   },
+   {
+    "district": "Eastside",
+    "rent": 1700
+   }
+  ]
+ },
+ "mark": "line",
+ "encoding": {
+  "x": {
+   "field": "district",
+   "type": "nominal"
+  },
+  "y": {
+   "field": "rent",
+   "type": "quantitative",
+   "title": "Median rent ($)"
+  }
+ }
+}

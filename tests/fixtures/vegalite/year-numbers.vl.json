@@ -1,0 +1,53 @@
+{
+ "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
+ "title": "Ridership recovered after 2021",
+ "data": {
+  "values": [
+   {
+    "year": 2017,
+    "riders": 410
+   },
+   {
+    "year": 2018,
+    "riders": 420
+   },
+   {
+    "year": 2019,
+    "riders": 415
+   },
+   {
+    "year": 2020,
+    "riders": 190
+   },
+   {
+    "year": 2021,
+    "riders": 240
+   },
+   {
+    "year": 2022,
+    "riders": 330
+   },
+   {
+    "year": 2023,
+    "riders": 370
+   },
+   {
+    "year": 2024,
+    "riders": 395
+   }
+  ]
+ },
+ "mark": "line",
+ "encoding": {
+  "x": {
+   "field": "year",
+   "type": "ordinal",
+   "title": null
+  },
+  "y": {
+   "field": "riders",
+   "type": "quantitative",
+   "title": "Riders (millions)"
+  }
+ }
+}
