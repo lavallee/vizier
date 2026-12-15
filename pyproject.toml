@@ -7,7 +7,7 @@ build-backend = "hatchling.build"
 # (the bare `vizier` project name was already taken on PyPI): install
 # `datavizier`, then `import vizier` / run `vizier`.
 name = "datavizier"
-version = "0.4.1"
+version = "0.5.0"
 description = "Show how to visualize data, and critique the result — ranked chart forms drawn from your rows, honesty notes, validated color, and a corpus-backed critic"
 readme = "README.md"
 requires-python = ">=3.12"
