@@ -25,9 +25,10 @@ from __future__ import annotations
 
 import os
 from pathlib import Path
-from typing import Iterator
+from typing import TYPE_CHECKING, Iterator
 
-from .schema import Item
+if TYPE_CHECKING:  # pydantic loads only when items are read, not to resolve a path
+    from .schema import Item
 
 #: The corpus in a source checkout — the full one, third-party included.
 REPO_CORPUS_ROOT = Path(__file__).resolve().parents[2] / "corpus"
@@ -91,6 +92,8 @@ def db_path() -> Path:
 
 
 def iter_items(source: str | None = None, root: Path | None = None) -> Iterator[Item]:
+    from .schema import Item
+
     r = root or corpus_root()
     pattern = f"{source}/*.md" if source else "*/*.md"
     for path in sorted(r.glob(pattern)):

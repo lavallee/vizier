@@ -23,7 +23,7 @@ just drew, and anyone else's chart, against its pattern library and honesty chec
 It's built to be **called by a person, an agent or a generator**, works with no model and
 no network, and hands off to Datawrapper or to any renderer through a neutral spec.
 
-[Docs & overview](https://lavallee.github.io/vizier/) · [Critique playground](https://lavallee.github.io/vizier/playground.html) · [Interactive 43-form reader](https://lavallee.github.io/vizier/reader/) · [`llms.txt`](llms.txt) · [`examples/run.sh`](examples/run.sh)
+[Docs & overview](https://lavallee.github.io/vizier/) · [Browser playground](https://lavallee.github.io/vizier/playground.html) · [Interactive 43-form reader](https://lavallee.github.io/vizier/reader/) · [`llms.txt`](llms.txt) · [`examples/run.sh`](examples/run.sh)
 
 ![vizier: a table and a claim in; the ranked options, the best form drawn from the real rows, its honesty notes, and an explore contact sheet out](examples/vizier-hero.svg)
 

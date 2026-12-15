@@ -8,10 +8,12 @@ the MCP/CLI can be used inside renderers and coding agents.
 
 from __future__ import annotations
 
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
-from ..db import query as Q
 from . import forms as F
+
+if TYPE_CHECKING:  # loaded in _prior_art, so importing vizier.analyze needs no sqlite3
+    from ..db import query as Q
 
 
 def _contains(text: str, terms: tuple[str, ...]) -> bool:
@@ -142,6 +144,8 @@ def _domain_checks(text: str) -> list[dict[str, str]]:
 def _prior_art(job: str, context: str | None, *, k: int, semantic: bool) -> tuple[list[dict[str, Any]], str | None]:
     if k <= 0:
         return [], None
+    from ..db import query as Q
+
     text = " ".join(part for part in (job, context or "") if part)
     retrieval_query = " ".join(
         part for part in (

@@ -330,15 +330,14 @@ try { if (localStorage.getItem("adm-theme") === "dark") document.documentElement
         matrices for Protanopia, Deuteranopia, and Tritanopia, projects into CIE L*a*b* (D65), and
         computes pairwise CIE76 Euclidean &Delta;E. In CLI validation (<code>src/vizier/analyze/color.py</code>),
         protan/deutan pairs pass at <strong>&Delta;E &ge; 12.0</strong>, warn in the floor band
-        <strong>8.0 &le; &Delta;E &lt; 12.0</strong>, and fail below <strong>8.0</strong>; the
-        interactive browser dropzone flags any all-pairs CVD separation below <strong>&Delta;E 15.0</strong>
-        for high-safety multi-series legibility.
+        <strong>8.0 &le; &Delta;E &lt; 12.0</strong>, and fail below <strong>8.0</strong>. The
+        browser playground runs this same Python, so it applies the same thresholds.
       </div>
 
       <p>
         All color math in <code>src/vizier/analyze/color.py</code> uses pure Python standard-library
-        floating-point operations with no NumPy dependency, kept byte-identical to the browser
-        implementation in <a href="playground.html">playground.html</a>. The transformation pipeline
+        floating-point operations with no NumPy dependency; the <a href="playground.html">browser playground</a>
+        runs this module itself under Pyodide rather than a port. The transformation pipeline
         for any two hex colors <code>h1</code>, <code>h2</code> is:
       </p>
 <pre class="meth-code">1. sRGB [0,1] → Linear RGB (IEC 61966-2-1):
@@ -397,12 +396,6 @@ try { if (localStorage.getItem("adm-theme") === "dark") document.documentElement
               <td><code>CVD_TARGET</code> / <code>CVD_FLOOR</code></td>
               <td>Pass &ge; 12.0 · Warn 8.0–11.9 · Fail &lt; 8.0</td>
               <td>Evaluated over protanopia &amp; deuteranopia (adjacent pairs by default; <code>--pairs all</code> for scatter/maps/lines).</td>
-            </tr>
-            <tr>
-              <td><strong>CVD strict flag (Dropzone)</strong></td>
-              <td><code>playground.html</code></td>
-              <td>Flag any pair with &Delta;E &lt; 15.0</td>
-              <td>Surfaces borderline protan/deutan/tritan pairs across all extracted chromatic series colors in dropped SVGs.</td>
             </tr>
             <tr>
               <td><strong>OKLCH Lightness band</strong></td>
@@ -513,9 +506,10 @@ try { if (localStorage.getItem("adm-theme") === "dark") document.documentElement
       </div>
 
       <div class="adm-source">
-        <strong>Try the math live:</strong> Drop any Matplotlib, Observable Plot, Vega-Lite, or
-        Datawrapper SVG into the <a href="playground.html#svg-dropzone">Client-Side SVG Dropzone &rarr;</a>
-        to run Machado-2009 CVD separation and structural checks locally in your browser.
+        <strong>Try it on a chart:</strong> Drop any Matplotlib, Observable Plot, Vega-Lite, or
+        Datawrapper SVG into the <a href="playground.html">browser playground &rarr;</a> (Critique a chart).
+        It runs <code>vizier analyze</code> itself in your browser: honesty and clarity findings first,
+        then the color section.
       </div>
     </div>
   </section>

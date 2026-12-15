@@ -1,0 +1,62 @@
+{
+  "note": "Illustrative tables for the playground: small, made up or rounded, and not a source for any real finding. Several come from vizier's own fixtures (tests/fixtures/claims, evals/show-bench/cases).",
+  "tables": [
+    {
+      "id": "rents",
+      "file": "rent-trends.csv",
+      "label": "Rents by district",
+      "job": "growth",
+      "claim": "Rents rose fastest downtown",
+      "also": ["Midtown rents rose faster than Westside rents"]
+    },
+    {
+      "id": "home-prices",
+      "file": "home-prices.csv",
+      "label": "Home prices by metro",
+      "job": "a growth claim that's wrong",
+      "claim": "Home prices rose fastest in Boston",
+      "also": ["Home prices rose fastest in Boise"]
+    },
+    {
+      "id": "er-waits",
+      "file": "er-waits.csv",
+      "label": "ER waits by hospital",
+      "job": "ranking",
+      "claim": "Riverside General Hospital has the longest median ER wait",
+      "also": ["Children's Hospital of the Valley has the shortest median ER wait"]
+    },
+    {
+      "id": "pay-gap",
+      "file": "pay-gap.csv",
+      "label": "Pay by occupation and sex",
+      "job": "gap",
+      "claim": "The gap between men's and women's median weekly earnings is widest in legal occupations",
+      "also": []
+    },
+    {
+      "id": "climate-survey",
+      "file": "climate-survey.csv",
+      "label": "Survey answers by age",
+      "job": "share",
+      "claim": "Most adults under 30 agree that climate change is a serious threat",
+      "also": ["Most adults over 65 agree that climate change is a serious threat"]
+    },
+    {
+      "id": "overdose",
+      "file": "overdose-deaths.csv",
+      "label": "Overdose deaths, small counts suppressed",
+      "job": "suppressed cells",
+      "claim": "Franklin County overdose deaths fell after 2021",
+      "also": ["Overdose deaths in Franklin County peaked in 2021", "Overdose deaths rose fastest in Licking County"]
+    }
+  ],
+  "charts": [
+    {"id": "truncated-bar", "file": "critique/truncated-bar.svg", "label": "Bars off zero", "kind": "svg"},
+    {"id": "dual-axes", "file": "critique/dual-axes.svg", "label": "Two y-axes", "kind": "svg"},
+    {"id": "spaghetti", "file": "critique/spaghetti.svg", "label": "Twelve tangled lines", "kind": "svg"},
+    {"id": "clean-bar", "file": "critique/clean-bar.svg", "label": "A clean bar chart", "kind": "svg"},
+    {"id": "vl-bar-zero", "file": "critique/bar-zero-false.vl.json", "label": "Vega-Lite: bars off zero", "kind": "vega-lite"},
+    {"id": "vl-dual-axis", "file": "critique/dual-axis.vl.json", "label": "Vega-Lite: dual axis", "kind": "vega-lite"},
+    {"id": "vl-legend", "file": "critique/legend-lines.vl.json", "label": "Vega-Lite: legend for lines", "kind": "vega-lite"}
+  ]
+}
