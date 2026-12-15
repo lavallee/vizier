@@ -21,9 +21,10 @@ import csv
 import io
 import os
 from dataclasses import dataclass
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
-import httpx
+if TYPE_CHECKING:  # imported when a client is built, so `vizier.show` loads without it
+    import httpx
 
 from .profile import Profile, parse_number, parse_time
 from .rank import Option
@@ -233,6 +234,8 @@ class DatawrapperClient:
 
     def _client(self) -> httpx.Client:
         if self.http is None:
+            import httpx
+
             self.http = httpx.Client(timeout=30)
         return self.http
 
