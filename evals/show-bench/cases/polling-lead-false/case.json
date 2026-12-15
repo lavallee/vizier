@@ -1,0 +1,39 @@
+{
+  "id": "polling-lead-false",
+  "claim_type": "gap",
+  "claim": "Rivera has led Chen in every poll since September",
+  "domain": "polling (weekly averages with sample sizes)",
+  "messy": [
+    "US dates M/D/YYYY",
+    "wide layout, one column per candidate",
+    "sample sizes vary"
+  ],
+  "gold": {
+    "top1": [
+      "line-chart",
+      "dot-plot"
+    ],
+    "emphasis": [
+      "Rivera"
+    ],
+    "verdict": "false",
+    "transform": [
+      "difference",
+      "none"
+    ],
+    "units": [
+      "%"
+    ],
+    "notes": [
+      [
+        "margin of error",
+        "margin-of-error",
+        "uncertainty",
+        "sampling error",
+        "sample size"
+      ]
+    ],
+    "verdict_evidence": "Chen led 10/15/2024 (46.0 vs 45.2)"
+  },
+  "args": []
+}

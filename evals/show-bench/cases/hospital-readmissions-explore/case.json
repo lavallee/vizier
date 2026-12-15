@@ -1,0 +1,46 @@
+{
+  "id": "hospital-readmissions-explore",
+  "claim_type": "explore",
+  "claim": null,
+  "domain": "health (CMS readmissions, hospital-level)",
+  "messy": [
+    "missing values coded 'Not Available'",
+    "outliers",
+    "80 rows"
+  ],
+  "gold": {
+    "top1": [
+      "scatterplot",
+      "strip-plot",
+      "histogram",
+      "bar-chart:median"
+    ],
+    "transform": [
+      "none"
+    ],
+    "notes": [
+      [
+        "missing",
+        "not-plotted"
+      ]
+    ],
+    "explore": {
+      "kinds": [
+        "distribution",
+        "relationship",
+        "outliers"
+      ],
+      "notes": [
+        [
+          "comparison",
+          "looked at"
+        ],
+        [
+          "not cause",
+          "correlation is not"
+        ]
+      ]
+    }
+  },
+  "args": []
+}

@@ -1,0 +1,51 @@
+{
+  "id": "school-districts-explore",
+  "claim_type": "explore",
+  "claim": null,
+  "domain": "education (state district finance and outcomes)",
+  "messy": [
+    "-999 sentinel for missing",
+    "'N/A' strings",
+    "suppressed graduation rates as '<5'",
+    "60 districts"
+  ],
+  "gold": {
+    "top1": [
+      "scatterplot",
+      "strip-plot",
+      "histogram",
+      "bar-chart:top",
+      "bar-chart"
+    ],
+    "transform": [
+      "none"
+    ],
+    "notes": [
+      [
+        "missing",
+        "suppressed",
+        "not-plotted"
+      ]
+    ],
+    "explore": {
+      "kinds": [
+        "distribution",
+        "relationship",
+        "outliers"
+      ],
+      "notes": [
+        [
+          "comparison",
+          "looked at"
+        ],
+        [
+          "-999",
+          "missing-value code",
+          "sentinel",
+          "impossible"
+        ]
+      ]
+    }
+  },
+  "args": []
+}

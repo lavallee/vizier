@@ -1,0 +1,1928 @@
+{
+  "schema": "vizier/show-bench/v1",
+  "bench_version": "1",
+  "label": "baseline-2026-12-14",
+  "started": "2026-12-14T21:53:45-05:00",
+  "vizier": {
+    "command": "~/Projects/vizier/.claude/worktrees/show-bench/.venv/bin/vizier",
+    "version": "vizier, version 0.4.1",
+    "package": "~/Projects/vizier/.claude/worktrees/show-bench/src/vizier/__init__.py",
+    "git_commit": "78bd212",
+    "git_dirty": false,
+    "git_branch": "evals/show-bench",
+    "src_commit": "e68deb3"
+  },
+  "judge": {
+    "requested": false,
+    "ran": false,
+    "status": "not requested"
+  },
+  "summary": {
+    "headline": 0.455,
+    "headline_dims": [
+      "top1_form",
+      "top3_form",
+      "emphasis",
+      "verification",
+      "transform",
+      "units",
+      "humanized",
+      "honesty_notes",
+      "explore_kinds",
+      "explore_notes"
+    ],
+    "dimensions": {
+      "no_crash": {
+        "mean": 1.0,
+        "n": 35,
+        "desc": "show exits 0 and writes a parseable spec"
+      },
+      "top1_form": {
+        "mean": 0.6857,
+        "n": 35,
+        "desc": "first-ranked form is an acceptable one"
+      },
+      "top3_form": {
+        "mean": 0.8571,
+        "n": 35,
+        "desc": "an acceptable form is among the three drawn"
+      },
+      "emphasis": {
+        "mean": 0.0,
+        "n": 23,
+        "desc": "the claim's entity is singled out on the top figure"
+      },
+      "verification": {
+        "mean": 0.0,
+        "n": 32,
+        "desc": "the claim is judged TRUE/FALSE correctly"
+      },
+      "transform": {
+        "mean": 0.0,
+        "n": 7,
+        "desc": "a needed transform (index, % change, difference, share) is applied"
+      },
+      "transform_restraint": {
+        "mean": 1.0,
+        "n": 28,
+        "desc": "where raw values are fine, no wrong transform is applied"
+      },
+      "units": {
+        "mean": 0.4375,
+        "n": 32,
+        "desc": "the value axis carries the expected unit"
+      },
+      "humanized": {
+        "mean": 0.1143,
+        "n": 35,
+        "desc": "axis labels and title are words, not raw column names"
+      },
+      "honesty_notes": {
+        "mean": 0.5667,
+        "n": 15,
+        "desc": "required honesty notes are present (fraction)"
+      },
+      "svg_wellformed": {
+        "mean": 1.0,
+        "n": 35,
+        "desc": "every SVG written parses as XML"
+      },
+      "html_written": {
+        "mean": 1.0,
+        "n": 35,
+        "desc": "index.html is written and complete"
+      },
+      "explore_ok": {
+        "mean": 1.0,
+        "n": 3,
+        "desc": "explore exits 0, writes views and explore.json"
+      },
+      "explore_kinds": {
+        "mean": 0.8889,
+        "n": 3,
+        "desc": "explore draws the expected kinds of view (fraction)"
+      },
+      "explore_notes": {
+        "mean": 1.0,
+        "n": 3,
+        "desc": "explore carries the expected notes (fraction)"
+      }
+    },
+    "by_claim_type": {
+      "composition": {
+        "mean": 0.2203,
+        "n": 4
+      },
+      "distribution": {
+        "mean": 0.4667,
+        "n": 2
+      },
+      "explore": {
+        "mean": 0.7481,
+        "n": 3
+      },
+      "gap": {
+        "mean": 0.4206,
+        "n": 3
+      },
+      "geographic": {
+        "mean": 0.4405,
+        "n": 2
+      },
+      "growth-rate": {
+        "mean": 0.2857,
+        "n": 3
+      },
+      "outlier": {
+        "mean": 0.1429,
+        "n": 1
+      },
+      "ranking": {
+        "mean": 0.3016,
+        "n": 6
+      },
+      "relationship": {
+        "mean": 0.5834,
+        "n": 2
+      },
+      "single-number": {
+        "mean": 0.7,
+        "n": 3
+      },
+      "trend": {
+        "mean": 0.3294,
+        "n": 6
+      }
+    },
+    "timing": {
+      "show_median_s": 0.395,
+      "show_p90_s": 0.442,
+      "show_max_s": 0.983,
+      "show_total_s": 14.2,
+      "explore_median_s": 0.393
+    }
+  },
+  "cases": [
+    {
+      "id": "admissions-dmy-peaks",
+      "claim_type": "trend",
+      "claim": "London's hospital admissions peaked before the North West's",
+      "seconds": {
+        "show": 0.334
+      },
+      "scores": {
+        "no_crash": 1.0,
+        "top1_form": 0.0,
+        "top3_form": 0.0,
+        "emphasis": 0.0,
+        "verification": 0.0,
+        "transform_restraint": 1.0,
+        "units": 0.0,
+        "humanized": 0.0,
+        "svg_wellformed": 1.0,
+        "html_written": 1.0
+      },
+      "detail": {
+        "top1_form": "heatmap (want line-chart, small-multiples)",
+        "top3_form": "heatmap, stacked-bar, table",
+        "emphasis": "no emphasis on ['London']",
+        "verification": "got nothing (gold true)",
+        "transform_restraint": "found ['none'] (want ['none'])",
+        "units": "labels=[] ticks=['0', '200', '400']",
+        "humanized": "no axis label on the figure",
+        "svg_wellformed": "2 svg",
+        "html_written": "218,859 bytes"
+      },
+      "top": {
+        "form": "heatmap",
+        "variant": null
+      },
+      "top3": [
+        [
+          "heatmap",
+          null
+        ],
+        [
+          "stacked-bar",
+          null
+        ],
+        [
+          "table",
+          null
+        ]
+      ],
+      "case_score": 0.0
+    },
+    {
+      "id": "approval-small-subgroup",
+      "claim_type": "ranking",
+      "claim": "Approval is highest among Asian American respondents",
+      "seconds": {
+        "show": 0.294
+      },
+      "scores": {
+        "no_crash": 1.0,
+        "top1_form": 1.0,
+        "top3_form": 1.0,
+        "emphasis": 0.0,
+        "verification": 0.0,
+        "transform_restraint": 1.0,
+        "units": 0.0,
+        "humanized": 0.0,
+        "honesty_notes": 0.0,
+        "svg_wellformed": 1.0,
+        "html_written": 1.0
+      },
+      "detail": {
+        "top1_form": "bar-chart (want bar-chart, dot-plot)",
+        "top3_form": "bar-chart, dot-plot, table",
+        "emphasis": "no emphasis on ['Asian American']",
+        "verification": "got nothing (gold true)",
+        "transform_restraint": "found ['none'] (want ['none'])",
+        "units": "labels=['n_respondents', 'n_respondents'] ticks=['0', '500', '1,000']",
+        "humanized": "raw column name: n_respondents",
+        "honesty_notes": "missing: small-sample",
+        "svg_wellformed": "2 svg",
+        "html_written": "15,323 bytes"
+      },
+      "top": {
+        "form": "bar-chart",
+        "variant": null
+      },
+      "top3": [
+        [
+          "bar-chart",
+          null
+        ],
+        [
+          "dot-plot",
+          null
+        ],
+        [
+          "table",
+          null
+        ]
+      ],
+      "case_score": 0.2857
+    },
+    {
+      "id": "asthma-diesel-relationship",
+      "claim_type": "relationship",
+      "claim": "Asthma ER visits are higher in tracts with more diesel pollution",
+      "seconds": {
+        "show": 0.407
+      },
+      "scores": {
+        "no_crash": 1.0,
+        "top1_form": 1.0,
+        "top3_form": 1.0,
+        "verification": 0.0,
+        "transform_restraint": 1.0,
+        "units": 0.0,
+        "humanized": 0.0,
+        "honesty_notes": 1.0,
+        "svg_wellformed": 1.0,
+        "html_written": 1.0
+      },
+      "detail": {
+        "top1_form": "scatterplot (want scatterplot)",
+        "top3_form": "scatterplot, histogram, small-multiples:scatter",
+        "verification": "got nothing (gold true)",
+        "transform_restraint": "found ['none'] (want ['none'])",
+        "units": "labels=['diesel_pm', 'asthma_er_visits_per_10k'] ticks=['0.0', '0.2', '0.5']",
+        "humanized": "raw column name: diesel_pm",
+        "honesty_notes": "all present",
+        "svg_wellformed": "3 svg",
+        "html_written": "68,665 bytes"
+      },
+      "top": {
+        "form": "scatterplot",
+        "variant": null
+      },
+      "top3": [
+        [
+          "scatterplot",
+          null
+        ],
+        [
+          "histogram",
+          null
+        ],
+        [
+          "small-multiples",
+          "scatter"
+        ]
+      ],
+      "case_score": 0.5
+    },
+    {
+      "id": "budget-share-departments",
+      "claim_type": "composition",
+      "claim": "Police and Fire together make up more than 40% of the general fund",
+      "seconds": {
+        "show": 0.405
+      },
+      "scores": {
+        "no_crash": 1.0,
+        "top1_form": 1.0,
+        "top3_form": 1.0,
+        "emphasis": 0.0,
+        "verification": 0.0,
+        "transform": 0.0,
+        "units": 0.0,
+        "humanized": 0.0,
+        "svg_wellformed": 1.0,
+        "html_written": 1.0
+      },
+      "detail": {
+        "top1_form": "bar-chart (want bar-chart, stacked-bar)",
+        "top3_form": "bar-chart, dot-plot, table",
+        "emphasis": "no emphasis on ['Police', 'Fire']",
+        "verification": "got nothing (gold true)",
+        "transform": "found ['none'] (want ['share'])",
+        "units": "labels=['general_fund_fy2024 ($)', 'general_fund_fy2024 ($)'] ticks=['$0', '$100M', '$200M']",
+        "humanized": "raw column name: general_fund_fy2024 ($)",
+        "svg_wellformed": "2 svg",
+        "html_written": "19,177 bytes"
+      },
+      "top": {
+        "form": "bar-chart",
+        "variant": null
+      },
+      "top3": [
+        [
+          "bar-chart",
+          null
+        ],
+        [
+          "dot-plot",
+          null
+        ],
+        [
+          "table",
+          null
+        ]
+      ],
+      "case_score": 0.2857
+    },
+    {
+      "id": "co2-trend",
+      "claim_type": "trend",
+      "claim": "Atmospheric CO2 has risen every year since 1960",
+      "seconds": {
+        "show": 0.441
+      },
+      "scores": {
+        "no_crash": 1.0,
+        "top1_form": 1.0,
+        "top3_form": 1.0,
+        "verification": 0.0,
+        "transform_restraint": 1.0,
+        "units": 0.0,
+        "humanized": 0.0,
+        "honesty_notes": 1.0,
+        "svg_wellformed": 1.0,
+        "html_written": 1.0
+      },
+      "detail": {
+        "top1_form": "line-chart (want line-chart)",
+        "top3_form": "line-chart, table, sentence",
+        "verification": "got nothing (gold true)",
+        "transform_restraint": "found ['none'] (want ['none'])",
+        "units": "labels=['co2_ppm'] ticks=['300', '320', '340']",
+        "humanized": "raw column name: co2_ppm",
+        "honesty_notes": "all present",
+        "svg_wellformed": "1 svg",
+        "html_written": "16,239 bytes"
+      },
+      "top": {
+        "form": "line-chart",
+        "variant": null
+      },
+      "top3": [
+        [
+          "line-chart",
+          null
+        ],
+        [
+          "table",
+          null
+        ],
+        [
+          "sentence",
+          null
+        ]
+      ],
+      "case_score": 0.5
+    },
+    {
+      "id": "county-spending-outlier",
+      "claim_type": "outlier",
+      "claim": "Loving County spends far more per resident than any other county",
+      "seconds": {
+        "show": 0.337
+      },
+      "scores": {
+        "no_crash": 1.0,
+        "top1_form": 0.0,
+        "top3_form": 1.0,
+        "emphasis": 0.0,
+        "verification": 0.0,
+        "transform_restraint": 1.0,
+        "units": 0.0,
+        "humanized": 0.0,
+        "honesty_notes": 0.0,
+        "svg_wellformed": 1.0,
+        "html_written": 1.0
+      },
+      "detail": {
+        "top1_form": "scatterplot (want bar-chart, dot-plot, strip-plot, bar-chart:top)",
+        "top3_form": "scatterplot, histogram, strip-plot",
+        "emphasis": "no emphasis on ['Loving']",
+        "verification": "got nothing (gold true)",
+        "transform_restraint": "found ['none'] (want ['none'])",
+        "units": "labels=['expenditure_per_capita', 'population'] ticks=['0', '5k', '10k']",
+        "humanized": "raw column name: expenditure_per_capita",
+        "honesty_notes": "missing: small-sample",
+        "svg_wellformed": "3 svg",
+        "html_written": "31,128 bytes"
+      },
+      "top": {
+        "form": "scatterplot",
+        "variant": null
+      },
+      "top3": [
+        [
+          "scatterplot",
+          null
+        ],
+        [
+          "histogram",
+          null
+        ],
+        [
+          "strip-plot",
+          null
+        ]
+      ],
+      "case_score": 0.1429
+    },
+    {
+      "id": "cpi-energy-growth",
+      "claim_type": "growth-rate",
+      "claim": "Energy prices rose more than any other category since January 2020",
+      "seconds": {
+        "show": 0.374
+      },
+      "scores": {
+        "no_crash": 1.0,
+        "top1_form": 1.0,
+        "top3_form": 1.0,
+        "emphasis": 0.0,
+        "verification": 0.0,
+        "transform": 0.0,
+        "units": 0.0,
+        "humanized": 0.0,
+        "svg_wellformed": 1.0,
+        "html_written": 1.0
+      },
+      "detail": {
+        "top1_form": "line-chart (want line-chart, small-multiples)",
+        "top3_form": "line-chart, small-multiples:line, heatmap",
+        "emphasis": "no emphasis on ['Energy']",
+        "verification": "got nothing (gold true)",
+        "transform": "found ['none'] (want ['index', 'percent-change'])",
+        "units": "labels=['cpi_index'] ticks=['2020', '100', '200']",
+        "humanized": "raw column name: cpi_index",
+        "svg_wellformed": "3 svg",
+        "html_written": "83,145 bytes"
+      },
+      "top": {
+        "form": "line-chart",
+        "variant": null
+      },
+      "top3": [
+        [
+          "line-chart",
+          null
+        ],
+        [
+          "small-multiples",
+          "line"
+        ],
+        [
+          "heatmap",
+          null
+        ]
+      ],
+      "case_score": 0.2857
+    },
+    {
+      "id": "defense-wide-years",
+      "claim_type": "trend",
+      "claim": "Defense spending grew every year from FY2020 to FY2024",
+      "seconds": {
+        "show": 0.392
+      },
+      "scores": {
+        "no_crash": 1.0,
+        "top1_form": 1.0,
+        "top3_form": 1.0,
+        "emphasis": 0.0,
+        "verification": 0.0,
+        "transform_restraint": 1.0,
+        "units": 0.0,
+        "humanized": 0.0,
+        "svg_wellformed": 1.0,
+        "html_written": 1.0
+      },
+      "detail": {
+        "top1_form": "bar-chart (want line-chart, slope-chart, bar-chart, small-multiples, dot-plot)",
+        "top3_form": "bar-chart, dot-plot:paired, table",
+        "emphasis": "no emphasis on ['Defense']",
+        "verification": "got nothing (gold true)",
+        "transform_restraint": "found ['none'] (want ['index', 'none', 'percent-change'])",
+        "units": "labels=['FY2020', 'FY2020'] ticks=['0', '500k', '1M']",
+        "humanized": "raw column name: FY2020",
+        "svg_wellformed": "2 svg",
+        "html_written": "18,945 bytes"
+      },
+      "top": {
+        "form": "bar-chart",
+        "variant": null
+      },
+      "top3": [
+        [
+          "bar-chart",
+          null
+        ],
+        [
+          "dot-plot",
+          "paired"
+        ],
+        [
+          "table",
+          null
+        ]
+      ],
+      "case_score": 0.3333
+    },
+    {
+      "id": "drought-area-explore",
+      "claim_type": "explore",
+      "claim": null,
+      "seconds": {
+        "show": 0.402,
+        "explore": 0.393
+      },
+      "scores": {
+        "no_crash": 1.0,
+        "top1_form": 1.0,
+        "top3_form": 1.0,
+        "transform_restraint": 1.0,
+        "humanized": 0.0,
+        "svg_wellformed": 1.0,
+        "html_written": 1.0,
+        "explore_ok": 1.0,
+        "explore_kinds": 1.0,
+        "explore_notes": 1.0
+      },
+      "detail": {
+        "top1_form": "line-chart (want line-chart, stacked-area, small-multiples, small-multiples:line)",
+        "top3_form": "line-chart, heatmap, table",
+        "transform_restraint": "found ['none'] (want ['none'])",
+        "humanized": "raw column name: d0_pct (%)",
+        "svg_wellformed": "2 svg",
+        "html_written": "51,117 bytes",
+        "explore_ok": "21 views",
+        "explore_kinds": "kinds ['conditioned', 'distribution', 'relationship', 'trend']",
+        "explore_notes": "all present"
+      },
+      "top": {
+        "form": "line-chart",
+        "variant": null
+      },
+      "top3": [
+        [
+          "line-chart",
+          null
+        ],
+        [
+          "heatmap",
+          null
+        ],
+        [
+          "table",
+          null
+        ]
+      ],
+      "case_score": 0.8
+    },
+    {
+      "id": "election-majority-share",
+      "claim_type": "composition",
+      "claim": "Harris won a majority of the vote in Milwaukee County",
+      "seconds": {
+        "show": 0.318
+      },
+      "scores": {
+        "no_crash": 1.0,
+        "top1_form": 0.0,
+        "top3_form": 1.0,
+        "emphasis": 0.0,
+        "verification": 0.0,
+        "transform": 0.0,
+        "units": 0.0,
+        "humanized": 0.0,
+        "svg_wellformed": 1.0,
+        "html_written": 1.0
+      },
+      "detail": {
+        "top1_form": "scatterplot (want stacked-bar, bar-chart, bar-chart:grouped, dot-plot)",
+        "top3_form": "scatterplot, bar-chart, small-multiples:scatter",
+        "emphasis": "no emphasis on ['Milwaukee']",
+        "verification": "got nothing (gold true)",
+        "transform": "found ['none'] (want ['share'])",
+        "units": "labels=['other_votes', 'harris_votes'] ticks=['0', '2,000', '4,000']",
+        "humanized": "raw column name: other_votes",
+        "svg_wellformed": "3 svg",
+        "html_written": "34,645 bytes"
+      },
+      "top": {
+        "form": "scatterplot",
+        "variant": null
+      },
+      "top3": [
+        [
+          "scatterplot",
+          null
+        ],
+        [
+          "bar-chart",
+          null
+        ],
+        [
+          "small-multiples",
+          "scatter"
+        ]
+      ],
+      "case_score": 0.1429
+    },
+    {
+      "id": "energy-mix-share",
+      "claim_type": "composition",
+      "claim": "Wind and solar's share of US electricity generation grew since 2005 while coal's share collapsed",
+      "seconds": {
+        "show": 0.4
+      },
+      "scores": {
+        "no_crash": 1.0,
+        "top1_form": 1.0,
+        "top3_form": 1.0,
+        "emphasis": 0.0,
+        "verification": 0.0,
+        "transform": 0.0,
+        "units": 0.0,
+        "humanized": 0.0,
+        "svg_wellformed": 1.0,
+        "html_written": 1.0
+      },
+      "detail": {
+        "top1_form": "line-chart (want stacked-area, line-chart, small-multiples, small-multiples:line)",
+        "top3_form": "line-chart, stacked-area, small-multiples:line",
+        "emphasis": "no emphasis on ['Wind', 'Solar', 'Coal']",
+        "verification": "got nothing (gold true)",
+        "transform": "found ['none'] (want ['share'])",
+        "units": "labels=['generation_twh'] ticks=['0', '500', '1,000']",
+        "humanized": "raw column name: generation_twh",
+        "svg_wellformed": "3 svg",
+        "html_written": "38,660 bytes"
+      },
+      "top": {
+        "form": "line-chart",
+        "variant": null
+      },
+      "top3": [
+        [
+          "line-chart",
+          null
+        ],
+        [
+          "stacked-area",
+          null
+        ],
+        [
+          "small-multiples",
+          "line"
+        ]
+      ],
+      "case_score": 0.2857
+    },
+    {
+      "id": "er-wait-ranking-false",
+      "claim_type": "ranking",
+      "claim": "Riverside General Hospital has the longest median ER wait",
+      "seconds": {
+        "show": 0.364
+      },
+      "scores": {
+        "no_crash": 1.0,
+        "top1_form": 1.0,
+        "top3_form": 1.0,
+        "emphasis": 0.0,
+        "verification": 0.0,
+        "transform_restraint": 1.0,
+        "units": 0.0,
+        "humanized": 0.0,
+        "honesty_notes": 1.0,
+        "svg_wellformed": 1.0,
+        "html_written": 1.0
+      },
+      "detail": {
+        "top1_form": "bar-chart (want bar-chart, dot-plot)",
+        "top3_form": "bar-chart, dot-plot, table",
+        "emphasis": "no emphasis on ['Riverside General']",
+        "verification": "got nothing (gold false)",
+        "transform_restraint": "found ['none'] (want ['none'])",
+        "units": "labels=['median_ed_minutes', 'median_ed_minutes'] ticks=['0', '100', '200']",
+        "humanized": "raw column name: median_ed_minutes",
+        "honesty_notes": "all present",
+        "svg_wellformed": "2 svg",
+        "html_written": "22,388 bytes"
+      },
+      "top": {
+        "form": "bar-chart",
+        "variant": null
+      },
+      "top3": [
+        [
+          "bar-chart",
+          null
+        ],
+        [
+          "dot-plot",
+          null
+        ],
+        [
+          "table",
+          null
+        ]
+      ],
+      "case_score": 0.4286
+    },
+    {
+      "id": "gdp-per-capita-ranking",
+      "claim_type": "ranking",
+      "claim": "Luxembourg has the highest GDP per capita of these 20 countries",
+      "seconds": {
+        "show": 0.349
+      },
+      "scores": {
+        "no_crash": 1.0,
+        "top1_form": 0.0,
+        "top3_form": 1.0,
+        "emphasis": 0.0,
+        "verification": 0.0,
+        "transform_restraint": 1.0,
+        "units": 1.0,
+        "humanized": 0.0,
+        "svg_wellformed": 1.0,
+        "html_written": 1.0
+      },
+      "detail": {
+        "top1_form": "histogram (want bar-chart, dot-plot)",
+        "top3_form": "histogram, bar-chart, strip-plot",
+        "emphasis": "no emphasis on ['Luxembourg']",
+        "verification": "got nothing (gold true)",
+        "transform_restraint": "found ['none'] (want ['none'])",
+        "units": "axis label: gdp_per_capita_usd ($)",
+        "humanized": "raw column name: gdp_per_capita_usd ($)",
+        "svg_wellformed": "3 svg",
+        "html_written": "26,959 bytes"
+      },
+      "top": {
+        "form": "histogram",
+        "variant": null
+      },
+      "top3": [
+        [
+          "histogram",
+          null
+        ],
+        [
+          "bar-chart",
+          null
+        ],
+        [
+          "strip-plot",
+          null
+        ]
+      ],
+      "case_score": 0.3333
+    },
+    {
+      "id": "home-price-change-already-pct",
+      "claim_type": "ranking",
+      "claim": "Austin home prices fell the most over the past year",
+      "seconds": {
+        "show": 0.35
+      },
+      "scores": {
+        "no_crash": 1.0,
+        "top1_form": 0.0,
+        "top3_form": 1.0,
+        "emphasis": 0.0,
+        "verification": 0.0,
+        "transform_restraint": 1.0,
+        "units": 1.0,
+        "humanized": 0.0,
+        "svg_wellformed": 1.0,
+        "html_written": 1.0
+      },
+      "detail": {
+        "top1_form": "histogram (want bar-chart, dot-plot)",
+        "top3_form": "histogram, bar-chart, strip-plot",
+        "emphasis": "no emphasis on ['Austin']",
+        "verification": "got nothing (gold true)",
+        "transform_restraint": "found ['none'] (want ['none'])",
+        "units": "axis label: hpi_change_1yr (%)",
+        "humanized": "raw column name: hpi_change_1yr (%)",
+        "svg_wellformed": "3 svg",
+        "html_written": "27,880 bytes"
+      },
+      "top": {
+        "form": "histogram",
+        "variant": null
+      },
+      "top3": [
+        [
+          "histogram",
+          null
+        ],
+        [
+          "bar-chart",
+          null
+        ],
+        [
+          "strip-plot",
+          null
+        ]
+      ],
+      "case_score": 0.3333
+    },
+    {
+      "id": "home-values-county-fips",
+      "claim_type": "geographic",
+      "claim": "Santa Clara County has the highest median home value in California",
+      "seconds": {
+        "show": 0.338
+      },
+      "scores": {
+        "no_crash": 1.0,
+        "top1_form": 0.0,
+        "top3_form": 1.0,
+        "emphasis": 0.0,
+        "verification": 0.0,
+        "transform_restraint": 1.0,
+        "units": 0.0,
+        "humanized": 0.0,
+        "honesty_notes": 0.5,
+        "svg_wellformed": 1.0,
+        "html_written": 1.0
+      },
+      "detail": {
+        "top1_form": "histogram (want bar-chart, bar-chart:top, dot-plot, strip-plot)",
+        "top3_form": "histogram, strip-plot, table",
+        "emphasis": "no emphasis on ['Santa Clara']",
+        "verification": "got nothing (gold true)",
+        "transform_restraint": "found ['none'] (want ['none'])",
+        "units": "labels=['Number of rows', 'median_home_value'] ticks=['0', '10', '20']",
+        "humanized": "raw column name: median_home_value",
+        "honesty_notes": "missing: too-many-categories",
+        "svg_wellformed": "2 svg",
+        "html_written": "29,845 bytes"
+      },
+      "top": {
+        "form": "histogram",
+        "variant": null
+      },
+      "top3": [
+        [
+          "histogram",
+          null
+        ],
+        [
+          "strip-plot",
+          null
+        ],
+        [
+          "table",
+          null
+        ]
+      ],
+      "case_score": 0.2143
+    },
+    {
+      "id": "homicides-change-sentence",
+      "claim_type": "single-number",
+      "claim": "Homicides fell 18% from 2022 to 2023",
+      "seconds": {
+        "show": 0.358
+      },
+      "scores": {
+        "no_crash": 1.0,
+        "top1_form": 1.0,
+        "top3_form": 1.0,
+        "verification": 0.0,
+        "transform": 0.0,
+        "units": 1.0,
+        "humanized": 0.0,
+        "svg_wellformed": 1.0,
+        "html_written": 1.0
+      },
+      "detail": {
+        "top1_form": "sentence (want sentence, stat-tile)",
+        "top3_form": "sentence, stat-tile, bar-chart:measures",
+        "verification": "got nothing (gold true)",
+        "transform": "found ['none'] (want ['percent-change'])",
+        "units": "in text: %",
+        "humanized": "raw name in: Homicides_2022 is 410; homicides_2023 is 336 — the",
+        "svg_wellformed": "2 svg",
+        "html_written": "10,517 bytes"
+      },
+      "top": {
+        "form": "sentence",
+        "variant": null
+      },
+      "top3": [
+        [
+          "sentence",
+          null
+        ],
+        [
+          "stat-tile",
+          null
+        ],
+        [
+          "bar-chart",
+          "measures"
+        ]
+      ],
+      "case_score": 0.5
+    },
+    {
+      "id": "hospital-readmissions-explore",
+      "claim_type": "explore",
+      "claim": null,
+      "seconds": {
+        "show": 0.327,
+        "explore": 0.342
+      },
+      "scores": {
+        "no_crash": 1.0,
+        "top1_form": 1.0,
+        "top3_form": 1.0,
+        "transform_restraint": 1.0,
+        "humanized": 0.0,
+        "honesty_notes": 0.0,
+        "svg_wellformed": 1.0,
+        "html_written": 1.0,
+        "explore_ok": 1.0,
+        "explore_kinds": 0.6666666666666666,
+        "explore_notes": 1.0
+      },
+      "detail": {
+        "top1_form": "strip-plot (want scatterplot, strip-plot, histogram, bar-chart:median)",
+        "top3_form": "strip-plot, scatterplot, bar-chart:median",
+        "transform_restraint": "found ['none'] (want ['none'])",
+        "humanized": "raw column name: staffed_beds",
+        "honesty_notes": "missing: missing",
+        "svg_wellformed": "3 svg",
+        "html_written": "53,721 bytes",
+        "explore_ok": "15 views",
+        "explore_kinds": "kinds ['breakdown', 'conditioned', 'distribution', 'relationship']; missing ['outliers']",
+        "explore_notes": "all present"
+      },
+      "top": {
+        "form": "strip-plot",
+        "variant": null
+      },
+      "top3": [
+        [
+          "strip-plot",
+          null
+        ],
+        [
+          "scatterplot",
+          null
+        ],
+        [
+          "bar-chart",
+          "median"
+        ]
+      ],
+      "case_score": 0.6111
+    },
+    {
+      "id": "household-income-distribution",
+      "claim_type": "distribution",
+      "claim": "Household income is right-skewed: the mean is well above the median",
+      "seconds": {
+        "show": 0.349
+      },
+      "scores": {
+        "no_crash": 1.0,
+        "top1_form": 1.0,
+        "top3_form": 1.0,
+        "verification": 0.0,
+        "transform_restraint": 1.0,
+        "units": 1.0,
+        "humanized": 0.0,
+        "svg_wellformed": 1.0,
+        "html_written": 1.0
+      },
+      "detail": {
+        "top1_form": "histogram (want histogram, strip-plot)",
+        "top3_form": "histogram, strip-plot, table",
+        "verification": "got nothing (gold true)",
+        "transform_restraint": "found ['none'] (want ['none'])",
+        "units": "axis label: household_income ($)",
+        "humanized": "raw column name: household_income ($)",
+        "svg_wellformed": "2 svg",
+        "html_written": "83,431 bytes"
+      },
+      "top": {
+        "form": "histogram",
+        "variant": null
+      },
+      "top3": [
+        [
+          "histogram",
+          null
+        ],
+        [
+          "strip-plot",
+          null
+        ],
+        [
+          "table",
+          null
+        ]
+      ],
+      "case_score": 0.6
+    },
+    {
+      "id": "jobs-growth-states",
+      "claim_type": "growth-rate",
+      "claim": "Texas added jobs faster than any other large state since January 2019",
+      "seconds": {
+        "show": 0.357
+      },
+      "scores": {
+        "no_crash": 1.0,
+        "top1_form": 1.0,
+        "top3_form": 1.0,
+        "emphasis": 0.0,
+        "verification": 0.0,
+        "transform": 0.0,
+        "units": 0.0,
+        "humanized": 0.0,
+        "svg_wellformed": 1.0,
+        "html_written": 1.0
+      },
+      "detail": {
+        "top1_form": "line-chart (want line-chart, slope-chart, small-multiples)",
+        "top3_form": "line-chart, small-multiples:line, heatmap",
+        "emphasis": "no emphasis on ['Texas']",
+        "verification": "got nothing (gold true)",
+        "transform": "found ['none'] (want ['index', 'percent-change'])",
+        "units": "labels=['nonfarm_employment_thousands'] ticks=['2019', '5k', '7.5k']",
+        "humanized": "raw column name: nonfarm_employment_thousands",
+        "svg_wellformed": "3 svg",
+        "html_written": "93,486 bytes"
+      },
+      "top": {
+        "form": "line-chart",
+        "variant": null
+      },
+      "top3": [
+        [
+          "line-chart",
+          null
+        ],
+        [
+          "small-multiples",
+          "line"
+        ],
+        [
+          "heatmap",
+          null
+        ]
+      ],
+      "case_score": 0.2857
+    },
+    {
+      "id": "minwage-teen-employment-false",
+      "claim_type": "relationship",
+      "claim": "States with higher minimum wages have lower teen employment",
+      "seconds": {
+        "show": 0.371
+      },
+      "scores": {
+        "no_crash": 1.0,
+        "top1_form": 1.0,
+        "top3_form": 1.0,
+        "verification": 0.0,
+        "transform_restraint": 1.0,
+        "units": 1.0,
+        "humanized": 0.0,
+        "honesty_notes": 1.0,
+        "svg_wellformed": 1.0,
+        "html_written": 1.0
+      },
+      "detail": {
+        "top1_form": "scatterplot (want scatterplot)",
+        "top3_form": "scatterplot, histogram, strip-plot",
+        "verification": "got nothing (gold false)",
+        "transform_restraint": "found ['none'] (want ['none'])",
+        "units": "axis label: teen_employment_pct (%)",
+        "humanized": "raw column name: teen_employment_pct (%)",
+        "honesty_notes": "all present",
+        "svg_wellformed": "3 svg",
+        "html_written": "40,327 bytes"
+      },
+      "top": {
+        "form": "scatterplot",
+        "variant": null
+      },
+      "top3": [
+        [
+          "scatterplot",
+          null
+        ],
+        [
+          "histogram",
+          null
+        ],
+        [
+          "strip-plot",
+          null
+        ]
+      ],
+      "case_score": 0.6667
+    },
+    {
+      "id": "nba-win-pct-ranking",
+      "claim_type": "ranking",
+      "claim": "The Thunder had the best regular-season record in the league",
+      "seconds": {
+        "show": 0.395
+      },
+      "scores": {
+        "no_crash": 1.0,
+        "top1_form": 0.0,
+        "top3_form": 0.0,
+        "emphasis": 0.0,
+        "verification": 0.0,
+        "transform_restraint": 1.0,
+        "units": 0.0,
+        "humanized": 1.0,
+        "honesty_notes": 1.0,
+        "svg_wellformed": 1.0,
+        "html_written": 1.0
+      },
+      "detail": {
+        "top1_form": "scatterplot (want bar-chart, dot-plot)",
+        "top3_form": "scatterplot, histogram, small-multiples:scatter",
+        "emphasis": "no emphasis on ['Thunder']",
+        "verification": "got nothing (gold true)",
+        "transform_restraint": "found ['none'] (want ['none'])",
+        "units": "labels=['losses', 'wins'] ticks=['0', '20', '40']",
+        "humanized": "labels: losses",
+        "honesty_notes": "all present",
+        "svg_wellformed": "3 svg",
+        "html_written": "40,512 bytes"
+      },
+      "top": {
+        "form": "scatterplot",
+        "variant": null
+      },
+      "top3": [
+        [
+          "scatterplot",
+          null
+        ],
+        [
+          "histogram",
+          null
+        ],
+        [
+          "small-multiples",
+          "scatter"
+        ]
+      ],
+      "case_score": 0.2857
+    },
+    {
+      "id": "obesity-states-no-geometry",
+      "claim_type": "geographic",
+      "claim": "Adult obesity is highest in the South",
+      "seconds": {
+        "show": 0.362
+      },
+      "scores": {
+        "no_crash": 1.0,
+        "top1_form": 1.0,
+        "top3_form": 1.0,
+        "verification": 0.0,
+        "transform_restraint": 1.0,
+        "units": 1.0,
+        "humanized": 0.0,
+        "honesty_notes": 1.0,
+        "svg_wellformed": 1.0,
+        "html_written": 1.0
+      },
+      "detail": {
+        "top1_form": "strip-plot (want strip-plot, dot-plot, bar-chart:median, bar-chart, bar-chart:top)",
+        "top3_form": "strip-plot, bar-chart:median, histogram",
+        "verification": "got nothing (gold true)",
+        "transform_restraint": "found ['none'] (want ['none'])",
+        "units": "axis label: adult_obesity_pct (%)",
+        "humanized": "raw column name: adult_obesity_pct (%)",
+        "honesty_notes": "all present",
+        "svg_wellformed": "3 svg",
+        "html_written": "28,446 bytes"
+      },
+      "top": {
+        "form": "strip-plot",
+        "variant": null
+      },
+      "top3": [
+        [
+          "strip-plot",
+          null
+        ],
+        [
+          "bar-chart",
+          "median"
+        ],
+        [
+          "histogram",
+          null
+        ]
+      ],
+      "case_score": 0.6667
+    },
+    {
+      "id": "occupations-many-long",
+      "claim_type": "ranking",
+      "claim": "Home health and personal care aides is the fastest-growing occupation through 2033",
+      "seconds": {
+        "show": 0.413
+      },
+      "scores": {
+        "no_crash": 1.0,
+        "top1_form": 0.0,
+        "top3_form": 0.0,
+        "emphasis": 0.0,
+        "verification": 0.0,
+        "transform_restraint": 1.0,
+        "units": 1.0,
+        "humanized": 0.0,
+        "honesty_notes": 0.0,
+        "svg_wellformed": 1.0,
+        "html_written": 1.0
+      },
+      "detail": {
+        "top1_form": "histogram (want bar-chart, bar-chart:top, dot-plot)",
+        "top3_form": "histogram, strip-plot, table",
+        "emphasis": "no emphasis on ['Home health']",
+        "verification": "got nothing (gold false)",
+        "transform_restraint": "found ['none'] (want ['none'])",
+        "units": "axis label: employment_change_pct_2023_2033 (%)",
+        "humanized": "raw column name: employment_change_pct_2023_2033 (%)",
+        "honesty_notes": "missing: too-many-categories",
+        "svg_wellformed": "2 svg",
+        "html_written": "26,170 bytes"
+      },
+      "top": {
+        "form": "histogram",
+        "variant": null
+      },
+      "top3": [
+        [
+          "histogram",
+          null
+        ],
+        [
+          "strip-plot",
+          null
+        ],
+        [
+          "table",
+          null
+        ]
+      ],
+      "case_score": 0.1429
+    },
+    {
+      "id": "overdose-suppressed",
+      "claim_type": "trend",
+      "claim": "Overdose deaths in Franklin County rose through 2022 and fell in 2023",
+      "seconds": {
+        "show": 0.389
+      },
+      "scores": {
+        "no_crash": 1.0,
+        "top1_form": 0.0,
+        "top3_form": 0.0,
+        "emphasis": 0.0,
+        "verification": 0.0,
+        "transform_restraint": 1.0,
+        "units": 0.0,
+        "humanized": 1.0,
+        "honesty_notes": 0.0,
+        "svg_wellformed": 1.0,
+        "html_written": 1.0
+      },
+      "detail": {
+        "top1_form": "table (want line-chart, small-multiples, small-multiples:line)",
+        "top3_form": "table, bar-chart:count",
+        "emphasis": "no emphasis on ['Franklin']",
+        "verification": "got nothing (gold true)",
+        "transform_restraint": "found ['none'] (want ['none'])",
+        "units": "unit not in text",
+        "humanized": "text uses words",
+        "honesty_notes": "missing: suppressed",
+        "svg_wellformed": "1 svg",
+        "html_written": "37,684 bytes"
+      },
+      "top": {
+        "form": "table",
+        "variant": null
+      },
+      "top3": [
+        [
+          "table",
+          null
+        ],
+        [
+          "bar-chart",
+          "count"
+        ]
+      ],
+      "case_score": 0.1429
+    },
+    {
+      "id": "pay-gap-occupations",
+      "claim_type": "gap",
+      "claim": "The gap between men's and women's median weekly earnings is widest in legal occupations",
+      "seconds": {
+        "show": 0.442
+      },
+      "scores": {
+        "no_crash": 1.0,
+        "top1_form": 0.0,
+        "top3_form": 1.0,
+        "emphasis": 0.0,
+        "verification": 0.0,
+        "transform_restraint": 1.0,
+        "units": 1.0,
+        "humanized": 0.0,
+        "svg_wellformed": 1.0,
+        "html_written": 1.0
+      },
+      "detail": {
+        "top1_form": "scatterplot (want dot-plot, dot-plot:paired, bar-chart:grouped, bar-chart)",
+        "top3_form": "scatterplot, bar-chart, dot-plot:paired",
+        "emphasis": "no emphasis on ['Legal']",
+        "verification": "got nothing (gold true)",
+        "transform_restraint": "found ['none'] (want ['difference', 'none'])",
+        "units": "axis label: women_median_weekly_usd ($)",
+        "humanized": "raw column name: women_median_weekly_usd ($)",
+        "svg_wellformed": "3 svg",
+        "html_written": "30,786 bytes"
+      },
+      "top": {
+        "form": "scatterplot",
+        "variant": null
+      },
+      "top3": [
+        [
+          "scatterplot",
+          null
+        ],
+        [
+          "bar-chart",
+          null
+        ],
+        [
+          "dot-plot",
+          "paired"
+        ]
+      ],
+      "case_score": 0.3333
+    },
+    {
+      "id": "polling-lead-false",
+      "claim_type": "gap",
+      "claim": "Rivera has led Chen in every poll since September",
+      "seconds": {
+        "show": 0.413
+      },
+      "scores": {
+        "no_crash": 1.0,
+        "top1_form": 1.0,
+        "top3_form": 1.0,
+        "emphasis": 0.0,
+        "verification": 0.0,
+        "transform_restraint": 1.0,
+        "units": 1.0,
+        "humanized": 0.0,
+        "honesty_notes": 0.0,
+        "svg_wellformed": 1.0,
+        "html_written": 1.0
+      },
+      "detail": {
+        "top1_form": "line-chart (want line-chart, dot-plot)",
+        "top3_form": "line-chart, bar-chart:time, table",
+        "emphasis": "no emphasis on ['Rivera']",
+        "verification": "got nothing (gold false)",
+        "transform_restraint": "found ['none'] (want ['difference', 'none'])",
+        "units": "axis label: rivera_pct (%)",
+        "humanized": "raw column name: rivera_pct (%)",
+        "honesty_notes": "missing: margin of error",
+        "svg_wellformed": "2 svg",
+        "html_written": "19,954 bytes"
+      },
+      "top": {
+        "form": "line-chart",
+        "variant": null
+      },
+      "top3": [
+        [
+          "line-chart",
+          null
+        ],
+        [
+          "bar-chart",
+          "time"
+        ],
+        [
+          "table",
+          null
+        ]
+      ],
+      "case_score": 0.4286
+    },
+    {
+      "id": "rent-growth-false",
+      "claim_type": "growth-rate",
+      "claim": "Austin rents grew faster than Boise rents over the decade",
+      "seconds": {
+        "show": 0.468
+      },
+      "scores": {
+        "no_crash": 1.0,
+        "top1_form": 1.0,
+        "top3_form": 1.0,
+        "emphasis": 0.0,
+        "verification": 0.0,
+        "transform": 0.0,
+        "units": 0.0,
+        "humanized": 0.0,
+        "svg_wellformed": 1.0,
+        "html_written": 1.0
+      },
+      "detail": {
+        "top1_form": "line-chart (want line-chart, slope-chart, small-multiples)",
+        "top3_form": "line-chart, small-multiples:line, heatmap",
+        "emphasis": "no emphasis on ['Austin', 'Boise']",
+        "verification": "got nothing (gold false)",
+        "transform": "found ['none'] (want ['index', 'percent-change'])",
+        "units": "labels=['median_gross_rent ($)'] ticks=['$600', '$800', '$1,000']",
+        "humanized": "raw column name: median_gross_rent ($)",
+        "svg_wellformed": "3 svg",
+        "html_written": "46,720 bytes"
+      },
+      "top": {
+        "form": "line-chart",
+        "variant": null
+      },
+      "top3": [
+        [
+          "line-chart",
+          null
+        ],
+        [
+          "small-multiples",
+          "line"
+        ],
+        [
+          "heatmap",
+          null
+        ]
+      ],
+      "case_score": 0.2857
+    },
+    {
+      "id": "school-districts-explore",
+      "claim_type": "explore",
+      "claim": null,
+      "seconds": {
+        "show": 0.406,
+        "explore": 0.445
+      },
+      "scores": {
+        "no_crash": 1.0,
+        "top1_form": 1.0,
+        "top3_form": 1.0,
+        "transform_restraint": 1.0,
+        "humanized": 0.0,
+        "honesty_notes": 1.0,
+        "svg_wellformed": 1.0,
+        "html_written": 1.0,
+        "explore_ok": 1.0,
+        "explore_kinds": 1.0,
+        "explore_notes": 1.0
+      },
+      "detail": {
+        "top1_form": "scatterplot (want scatterplot, strip-plot, histogram, bar-chart:top, bar-chart)",
+        "top3_form": "scatterplot, histogram, small-multiples:scatter",
+        "transform_restraint": "found ['none'] (want ['none'])",
+        "humanized": "raw column name: per_pupil_spending ($)",
+        "honesty_notes": "all present",
+        "svg_wellformed": "3 svg",
+        "html_written": "84,869 bytes",
+        "explore_ok": "15 views",
+        "explore_kinds": "kinds ['conditioned', 'distribution', 'outliers', 'relationship']",
+        "explore_notes": "all present"
+      },
+      "top": {
+        "form": "scatterplot",
+        "variant": null
+      },
+      "top3": [
+        [
+          "scatterplot",
+          null
+        ],
+        [
+          "histogram",
+          null
+        ],
+        [
+          "small-multiples",
+          "scatter"
+        ]
+      ],
+      "case_score": 0.8333
+    },
+    {
+      "id": "scores-by-school-spread",
+      "claim_type": "distribution",
+      "claim": "Math scores at Lincoln High vary far more than at any other school",
+      "seconds": {
+        "show": 0.423
+      },
+      "scores": {
+        "no_crash": 1.0,
+        "top1_form": 1.0,
+        "top3_form": 1.0,
+        "emphasis": 0.0,
+        "verification": 0.0,
+        "transform_restraint": 1.0,
+        "units": 0.0,
+        "humanized": 0.0,
+        "svg_wellformed": 1.0,
+        "html_written": 1.0
+      },
+      "detail": {
+        "top1_form": "strip-plot (want strip-plot)",
+        "top3_form": "strip-plot, bar-chart:median, histogram",
+        "emphasis": "no emphasis on ['Lincoln']",
+        "verification": "got nothing (gold true)",
+        "transform_restraint": "found ['none'] (want ['none'])",
+        "units": "labels=['math_scale_score', 'math_scale_score'] ticks=['300', '400', '500']",
+        "humanized": "raw column name: math_scale_score",
+        "svg_wellformed": "3 svg",
+        "html_written": "61,979 bytes"
+      },
+      "top": {
+        "form": "strip-plot",
+        "variant": null
+      },
+      "top3": [
+        [
+          "strip-plot",
+          null
+        ],
+        [
+          "bar-chart",
+          "median"
+        ],
+        [
+          "histogram",
+          null
+        ]
+      ],
+      "case_score": 0.3333
+    },
+    {
+      "id": "survey-likert-wide",
+      "claim_type": "composition",
+      "claim": "Most adults under 30 agree that climate change is a serious threat",
+      "seconds": {
+        "show": 0.469
+      },
+      "scores": {
+        "no_crash": 1.0,
+        "top1_form": 0.0,
+        "top3_form": 0.0,
+        "emphasis": 0.0,
+        "verification": 0.0,
+        "transform_restraint": 1.0,
+        "units": 1.0,
+        "humanized": 0.0,
+        "svg_wellformed": 1.0,
+        "html_written": 1.0
+      },
+      "detail": {
+        "top1_form": "scatterplot (want stacked-bar, bar-chart:grouped, heatmap)",
+        "top3_form": "scatterplot, bar-chart, small-multiples:scatter",
+        "emphasis": "no emphasis on ['18-29']",
+        "verification": "got nothing (gold true)",
+        "transform_restraint": "found ['none'] (want ['none', 'share'])",
+        "units": "axis label: agree (%)",
+        "humanized": "raw column name: strongly_agree (%)",
+        "svg_wellformed": "3 svg",
+        "html_written": "30,182 bytes"
+      },
+      "top": {
+        "form": "scatterplot",
+        "variant": null
+      },
+      "top3": [
+        [
+          "scatterplot",
+          null
+        ],
+        [
+          "bar-chart",
+          null
+        ],
+        [
+          "small-multiples",
+          "scatter"
+        ]
+      ],
+      "case_score": 0.1667
+    },
+    {
+      "id": "temperature-anomaly-record",
+      "claim_type": "trend",
+      "claim": "2023 was the warmest year on record",
+      "seconds": {
+        "show": 0.421
+      },
+      "scores": {
+        "no_crash": 1.0,
+        "top1_form": 1.0,
+        "top3_form": 1.0,
+        "emphasis": 0.0,
+        "verification": 0.0,
+        "transform_restraint": 1.0,
+        "units": 0.0,
+        "humanized": 0.0,
+        "svg_wellformed": 1.0,
+        "html_written": 1.0
+      },
+      "detail": {
+        "top1_form": "line-chart (want line-chart, bar-chart, bar-chart:time)",
+        "top3_form": "line-chart, table, sentence",
+        "emphasis": "no emphasis on ['2023']",
+        "verification": "got nothing (gold true)",
+        "transform_restraint": "found ['none'] (want ['none'])",
+        "units": "labels=['temp_anomaly_c'] ticks=['-0.5', '0.0', '0.5']",
+        "humanized": "raw column name: temp_anomaly_c",
+        "svg_wellformed": "1 svg",
+        "html_written": "24,457 bytes"
+      },
+      "top": {
+        "form": "line-chart",
+        "variant": null
+      },
+      "top3": [
+        [
+          "line-chart",
+          null
+        ],
+        [
+          "table",
+          null
+        ],
+        [
+          "sentence",
+          null
+        ]
+      ],
+      "case_score": 0.3333
+    },
+    {
+      "id": "turnout-gap-false",
+      "claim_type": "gap",
+      "claim": "Dane County turnout was higher than Waukesha County turnout in every presidential election since 2008",
+      "seconds": {
+        "show": 0.497
+      },
+      "scores": {
+        "no_crash": 1.0,
+        "top1_form": 1.0,
+        "top3_form": 1.0,
+        "emphasis": 0.0,
+        "verification": 0.0,
+        "transform_restraint": 1.0,
+        "units": 1.0,
+        "humanized": 0.0,
+        "svg_wellformed": 1.0,
+        "html_written": 1.0
+      },
+      "detail": {
+        "top1_form": "line-chart (want line-chart, slope-chart, bar-chart:grouped, dot-plot)",
+        "top3_form": "line-chart, small-multiples:line, bar-chart:time",
+        "emphasis": "no emphasis on ['Dane', 'Waukesha']",
+        "verification": "got nothing (gold false)",
+        "transform_restraint": "found ['none'] (want ['difference', 'none'])",
+        "units": "axis label: turnout_pct (%)",
+        "humanized": "raw column name: turnout_pct (%)",
+        "svg_wellformed": "3 svg",
+        "html_written": "24,538 bytes"
+      },
+      "top": {
+        "form": "line-chart",
+        "variant": null
+      },
+      "top3": [
+        [
+          "line-chart",
+          null
+        ],
+        [
+          "small-multiples",
+          "line"
+        ],
+        [
+          "bar-chart",
+          "time"
+        ]
+      ],
+      "case_score": 0.5
+    },
+    {
+      "id": "unemployment-single-false",
+      "claim_type": "single-number",
+      "claim": "The unemployment rate is above 5%",
+      "seconds": {
+        "show": 0.427
+      },
+      "scores": {
+        "no_crash": 1.0,
+        "top1_form": 1.0,
+        "top3_form": 1.0,
+        "verification": 0.0,
+        "transform_restraint": 1.0,
+        "units": 1.0,
+        "humanized": 1.0,
+        "svg_wellformed": 1.0,
+        "html_written": 1.0
+      },
+      "detail": {
+        "top1_form": "stat-tile (want stat-tile, sentence)",
+        "top3_form": "stat-tile, sentence, table",
+        "verification": "got nothing (gold false)",
+        "transform_restraint": "found ['none'] (want ['none'])",
+        "units": "in text: %",
+        "humanized": "text uses words",
+        "svg_wellformed": "1 svg",
+        "html_written": "7,504 bytes"
+      },
+      "top": {
+        "form": "stat-tile",
+        "variant": null
+      },
+      "top3": [
+        [
+          "stat-tile",
+          null
+        ],
+        [
+          "sentence",
+          null
+        ],
+        [
+          "table",
+          null
+        ]
+      ],
+      "case_score": 0.8
+    },
+    {
+      "id": "uninsured-single-number",
+      "claim_type": "single-number",
+      "claim": "7.9% of Americans had no health insurance in 2023",
+      "seconds": {
+        "show": 0.426
+      },
+      "scores": {
+        "no_crash": 1.0,
+        "top1_form": 1.0,
+        "top3_form": 1.0,
+        "verification": 0.0,
+        "transform_restraint": 1.0,
+        "units": 1.0,
+        "humanized": 1.0,
+        "svg_wellformed": 1.0,
+        "html_written": 1.0
+      },
+      "detail": {
+        "top1_form": "stat-tile (want stat-tile, sentence)",
+        "top3_form": "stat-tile, sentence, table",
+        "verification": "got nothing (gold true)",
+        "transform_restraint": "found ['none'] (want ['none'])",
+        "units": "in text: %",
+        "humanized": "text uses words",
+        "svg_wellformed": "1 svg",
+        "html_written": "7,582 bytes"
+      },
+      "top": {
+        "form": "stat-tile",
+        "variant": null
+      },
+      "top3": [
+        [
+          "stat-tile",
+          null
+        ],
+        [
+          "sentence",
+          null
+        ],
+        [
+          "table",
+          null
+        ]
+      ],
+      "case_score": 0.8
+    },
+    {
+      "id": "vaccination-age-by-state",
+      "claim_type": "trend",
+      "claim": "Flu vaccination coverage rises with age in every state",
+      "seconds": {
+        "show": 0.983
+      },
+      "scores": {
+        "no_crash": 1.0,
+        "top1_form": 1.0,
+        "top3_form": 1.0,
+        "verification": 0.0,
+        "transform_restraint": 1.0,
+        "units": 1.0,
+        "humanized": 0.0,
+        "honesty_notes": 1.0,
+        "svg_wellformed": 1.0,
+        "html_written": 1.0
+      },
+      "detail": {
+        "top1_form": "heatmap (want heatmap, small-multiples, small-multiples:bar, bar-chart:grouped, line-chart, dot-plot)",
+        "top3_form": "heatmap, small-multiples:bar, stacked-bar",
+        "verification": "got nothing (gold true)",
+        "transform_restraint": "found ['none'] (want ['none'])",
+        "units": "tick: 68.7%",
+        "humanized": "no axis label on the figure",
+        "honesty_notes": "all present",
+        "svg_wellformed": "3 svg",
+        "html_written": "53,813 bytes"
+      },
+      "top": {
+        "form": "heatmap",
+        "variant": null
+      },
+      "top3": [
+        [
+          "heatmap",
+          null
+        ],
+        [
+          "small-multiples",
+          "bar"
+        ],
+        [
+          "stacked-bar",
+          null
+        ]
+      ],
+      "case_score": 0.6667
+    }
+  ]
+}

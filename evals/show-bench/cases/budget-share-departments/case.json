@@ -1,0 +1,29 @@
+{
+  "id": "budget-share-departments",
+  "claim_type": "composition",
+  "claim": "Police and Fire together make up more than 40% of the general fund",
+  "domain": "budget (city adopted budget book, FY2024)",
+  "messy": [
+    "currency strings '$123,456,789'"
+  ],
+  "gold": {
+    "top1": [
+      "bar-chart",
+      "stacked-bar"
+    ],
+    "emphasis": [
+      "Police",
+      "Fire"
+    ],
+    "verdict": "true",
+    "transform": [
+      "share"
+    ],
+    "units": [
+      "%"
+    ],
+    "notes": [],
+    "verdict_evidence": "Police+Fire = 42.4% of $1,511,500,000"
+  },
+  "args": []
+}

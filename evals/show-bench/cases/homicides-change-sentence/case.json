@@ -1,0 +1,26 @@
+{
+  "id": "homicides-change-sentence",
+  "claim_type": "single-number",
+  "claim": "Homicides fell 18% from 2022 to 2023",
+  "domain": "public safety (city police annual totals, one row)",
+  "messy": [
+    "one row, two year columns",
+    "change must be computed"
+  ],
+  "gold": {
+    "top1": [
+      "sentence",
+      "stat-tile"
+    ],
+    "verdict": "true",
+    "transform": [
+      "percent-change"
+    ],
+    "units": [
+      "%"
+    ],
+    "notes": [],
+    "verdict_evidence": "-18.0%"
+  },
+  "args": []
+}

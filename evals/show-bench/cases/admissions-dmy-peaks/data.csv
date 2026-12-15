@@ -1,0 +1,601 @@
+date,nhs_region,admissions
+01/09/2020,London,27
+02/09/2020,London,38
+03/09/2020,London,68
+04/09/2020,London,48
+05/09/2020,London,47
+06/09/2020,London,57
+07/09/2020,London,24
+08/09/2020,London,61
+09/09/2020,London,66
+10/09/2020,London,46
+11/09/2020,London,105
+12/09/2020,London,48
+13/09/2020,London,52
+14/09/2020,London,60
+15/09/2020,London,74
+16/09/2020,London,87
+17/09/2020,London,28
+18/09/2020,London,40
+19/09/2020,London,93
+20/09/2020,London,66
+21/09/2020,London,68
+22/09/2020,London,78
+23/09/2020,London,117
+24/09/2020,London,96
+25/09/2020,London,83
+26/09/2020,London,77
+27/09/2020,London,87
+28/09/2020,London,110
+29/09/2020,London,105
+30/09/2020,London,110
+01/10/2020,London,166
+02/10/2020,London,176
+03/10/2020,London,162
+04/10/2020,London,220
+05/10/2020,London,213
+06/10/2020,London,209
+07/10/2020,London,246
+08/10/2020,London,258
+09/10/2020,London,258
+10/10/2020,London,318
+11/10/2020,London,284
+12/10/2020,London,347
+13/10/2020,London,346
+14/10/2020,London,396
+15/10/2020,London,409
+16/10/2020,London,447
+17/10/2020,London,412
+18/10/2020,London,470
+19/10/2020,London,519
+20/10/2020,London,517
+21/10/2020,London,589
+22/10/2020,London,594
+23/10/2020,London,621
+24/10/2020,London,621
+25/10/2020,London,612
+26/10/2020,London,682
+27/10/2020,London,702
+28/10/2020,London,739
+29/10/2020,London,738
+30/10/2020,London,743
+31/10/2020,London,775
+01/11/2020,London,775
+02/11/2020,London,805
+03/11/2020,London,837
+04/11/2020,London,854
+05/11/2020,London,876
+06/11/2020,London,860
+07/11/2020,London,894
+08/11/2020,London,884
+09/11/2020,London,864
+10/11/2020,London,872
+11/11/2020,London,888
+12/11/2020,London,873
+13/11/2020,London,868
+14/11/2020,London,880
+15/11/2020,London,839
+16/11/2020,London,846
+17/11/2020,London,822
+18/11/2020,London,795
+19/11/2020,London,803
+20/11/2020,London,809
+21/11/2020,London,762
+22/11/2020,London,736
+23/11/2020,London,750
+24/11/2020,London,714
+25/11/2020,London,689
+26/11/2020,London,676
+27/11/2020,London,633
+28/11/2020,London,602
+29/11/2020,London,594
+30/11/2020,London,556
+01/12/2020,London,499
+02/12/2020,London,517
+03/12/2020,London,477
+04/12/2020,London,481
+05/12/2020,London,424
+06/12/2020,London,364
+07/12/2020,London,376
+08/12/2020,London,350
+09/12/2020,London,364
+10/12/2020,London,333
+11/12/2020,London,317
+12/12/2020,London,265
+13/12/2020,London,256
+14/12/2020,London,264
+15/12/2020,London,201
+16/12/2020,London,211
+17/12/2020,London,210
+18/12/2020,London,165
+19/12/2020,London,164
+20/12/2020,London,107
+21/12/2020,London,161
+22/12/2020,London,107
+23/12/2020,London,141
+24/12/2020,London,114
+25/12/2020,London,73
+26/12/2020,London,68
+27/12/2020,London,66
+28/12/2020,London,74
+29/12/2020,London,97
+30/12/2020,London,67
+31/12/2020,London,73
+01/01/2021,London,37
+02/01/2021,London,66
+03/01/2021,London,51
+04/01/2021,London,53
+05/01/2021,London,57
+06/01/2021,London,74
+07/01/2021,London,61
+08/01/2021,London,57
+09/01/2021,London,48
+10/01/2021,London,39
+11/01/2021,London,54
+12/01/2021,London,52
+13/01/2021,London,41
+14/01/2021,London,43
+15/01/2021,London,34
+16/01/2021,London,21
+17/01/2021,London,44
+18/01/2021,London,11
+19/01/2021,London,38
+20/01/2021,London,20
+21/01/2021,London,33
+22/01/2021,London,64
+23/01/2021,London,48
+24/01/2021,London,51
+25/01/2021,London,33
+26/01/2021,London,17
+27/01/2021,London,53
+28/01/2021,London,55
+29/01/2021,London,30
+30/01/2021,London,33
+31/01/2021,London,34
+01/02/2021,London,32
+02/02/2021,London,50
+03/02/2021,London,56
+04/02/2021,London,33
+05/02/2021,London,68
+06/02/2021,London,27
+07/02/2021,London,48
+08/02/2021,London,54
+09/02/2021,London,9
+10/02/2021,London,41
+11/02/2021,London,31
+12/02/2021,London,39
+13/02/2021,London,48
+14/02/2021,London,39
+15/02/2021,London,20
+16/02/2021,London,75
+17/02/2021,London,63
+18/02/2021,London,45
+19/02/2021,London,43
+20/02/2021,London,56
+21/02/2021,London,28
+22/02/2021,London,55
+23/02/2021,London,21
+24/02/2021,London,53
+25/02/2021,London,56
+26/02/2021,London,40
+27/02/2021,London,37
+28/02/2021,London,43
+01/03/2021,London,24
+02/03/2021,London,24
+03/03/2021,London,39
+04/03/2021,London,45
+05/03/2021,London,20
+06/03/2021,London,34
+07/03/2021,London,42
+08/03/2021,London,38
+09/03/2021,London,29
+10/03/2021,London,39
+11/03/2021,London,39
+12/03/2021,London,60
+13/03/2021,London,56
+14/03/2021,London,35
+15/03/2021,London,64
+16/03/2021,London,34
+17/03/2021,London,24
+18/03/2021,London,23
+19/03/2021,London,36
+01/09/2020,North West,73
+02/09/2020,North West,49
+03/09/2020,North West,4
+04/09/2020,North West,33
+05/09/2020,North West,24
+06/09/2020,North West,20
+07/09/2020,North West,59
+08/09/2020,North West,56
+09/09/2020,North West,27
+10/09/2020,North West,46
+11/09/2020,North West,49
+12/09/2020,North West,47
+13/09/2020,North West,64
+14/09/2020,North West,51
+15/09/2020,North West,32
+16/09/2020,North West,44
+17/09/2020,North West,6
+18/09/2020,North West,25
+19/09/2020,North West,47
+20/09/2020,North West,37
+21/09/2020,North West,22
+22/09/2020,North West,23
+23/09/2020,North West,23
+24/09/2020,North West,42
+25/09/2020,North West,24
+26/09/2020,North West,43
+27/09/2020,North West,31
+28/09/2020,North West,47
+29/09/2020,North West,28
+30/09/2020,North West,7
+01/10/2020,North West,57
+02/10/2020,North West,37
+03/10/2020,North West,41
+04/10/2020,North West,54
+05/10/2020,North West,67
+06/10/2020,North West,44
+07/10/2020,North West,53
+08/10/2020,North West,57
+09/10/2020,North West,58
+10/10/2020,North West,19
+11/10/2020,North West,19
+12/10/2020,North West,18
+13/10/2020,North West,14
+14/10/2020,North West,19
+15/10/2020,North West,30
+16/10/2020,North West,32
+17/10/2020,North West,78
+18/10/2020,North West,58
+19/10/2020,North West,57
+20/10/2020,North West,55
+21/10/2020,North West,65
+22/10/2020,North West,16
+23/10/2020,North West,41
+24/10/2020,North West,35
+25/10/2020,North West,62
+26/10/2020,North West,45
+27/10/2020,North West,51
+28/10/2020,North West,48
+29/10/2020,North West,40
+30/10/2020,North West,73
+31/10/2020,North West,54
+01/11/2020,North West,12
+02/11/2020,North West,69
+03/11/2020,North West,17
+04/11/2020,North West,69
+05/11/2020,North West,101
+06/11/2020,North West,28
+07/11/2020,North West,68
+08/11/2020,North West,48
+09/11/2020,North West,34
+10/11/2020,North West,69
+11/11/2020,North West,36
+12/11/2020,North West,43
+13/11/2020,North West,35
+14/11/2020,North West,51
+15/11/2020,North West,43
+16/11/2020,North West,42
+17/11/2020,North West,83
+18/11/2020,North West,77
+19/11/2020,North West,47
+20/11/2020,North West,61
+21/11/2020,North West,68
+22/11/2020,North West,63
+23/11/2020,North West,81
+24/11/2020,North West,79
+25/11/2020,North West,107
+26/11/2020,North West,79
+27/11/2020,North West,101
+28/11/2020,North West,105
+29/11/2020,North West,106
+30/11/2020,North West,150
+01/12/2020,North West,138
+02/12/2020,North West,89
+03/12/2020,North West,157
+04/12/2020,North West,141
+05/12/2020,North West,154
+06/12/2020,North West,173
+07/12/2020,North West,189
+08/12/2020,North West,192
+09/12/2020,North West,204
+10/12/2020,North West,238
+11/12/2020,North West,254
+12/12/2020,North West,275
+13/12/2020,North West,275
+14/12/2020,North West,272
+15/12/2020,North West,319
+16/12/2020,North West,324
+17/12/2020,North West,331
+18/12/2020,North West,355
+19/12/2020,North West,372
+20/12/2020,North West,364
+21/12/2020,North West,403
+22/12/2020,North West,431
+23/12/2020,North West,432
+24/12/2020,North West,445
+25/12/2020,North West,470
+26/12/2020,North West,466
+27/12/2020,North West,489
+28/12/2020,North West,505
+29/12/2020,North West,521
+30/12/2020,North West,513
+31/12/2020,North West,547
+01/01/2021,North West,519
+02/01/2021,North West,564
+03/01/2021,North West,543
+04/01/2021,North West,572
+05/01/2021,North West,590
+06/01/2021,North West,592
+07/01/2021,North West,565
+08/01/2021,North West,552
+09/01/2021,North West,564
+10/01/2021,North West,529
+11/01/2021,North West,575
+12/01/2021,North West,513
+13/01/2021,North West,546
+14/01/2021,North West,499
+15/01/2021,North West,502
+16/01/2021,North West,514
+17/01/2021,North West,474
+18/01/2021,North West,476
+19/01/2021,North West,433
+20/01/2021,North West,486
+21/01/2021,North West,427
+22/01/2021,North West,432
+23/01/2021,North West,418
+24/01/2021,North West,379
+25/01/2021,North West,370
+26/01/2021,North West,377
+27/01/2021,North West,351
+28/01/2021,North West,323
+29/01/2021,North West,322
+30/01/2021,North West,289
+31/01/2021,North West,296
+01/02/2021,North West,280
+02/02/2021,North West,239
+03/02/2021,North West,263
+04/02/2021,North West,233
+05/02/2021,North West,215
+06/02/2021,North West,224
+07/02/2021,North West,180
+08/02/2021,North West,198
+09/02/2021,North West,178
+10/02/2021,North West,177
+11/02/2021,North West,188
+12/02/2021,North West,132
+13/02/2021,North West,136
+14/02/2021,North West,138
+15/02/2021,North West,120
+16/02/2021,North West,118
+17/02/2021,North West,119
+18/02/2021,North West,69
+19/02/2021,North West,84
+20/02/2021,North West,68
+21/02/2021,North West,87
+22/02/2021,North West,55
+23/02/2021,North West,75
+24/02/2021,North West,76
+25/02/2021,North West,69
+26/02/2021,North West,87
+27/02/2021,North West,74
+28/02/2021,North West,56
+01/03/2021,North West,47
+02/03/2021,North West,62
+03/03/2021,North West,93
+04/03/2021,North West,49
+05/03/2021,North West,46
+06/03/2021,North West,10
+07/03/2021,North West,62
+08/03/2021,North West,42
+09/03/2021,North West,29
+10/03/2021,North West,56
+11/03/2021,North West,20
+12/03/2021,North West,75
+13/03/2021,North West,34
+14/03/2021,North West,61
+15/03/2021,North West,52
+16/03/2021,North West,38
+17/03/2021,North West,7
+18/03/2021,North West,47
+19/03/2021,North West,10
+01/09/2020,Midlands,43
+02/09/2020,Midlands,59
+03/09/2020,Midlands,46
+04/09/2020,Midlands,81
+05/09/2020,Midlands,58
+06/09/2020,Midlands,39
+07/09/2020,Midlands,31
+08/09/2020,Midlands,51
+09/09/2020,Midlands,45
+10/09/2020,Midlands,44
+11/09/2020,Midlands,76
+12/09/2020,Midlands,65
+13/09/2020,Midlands,36
+14/09/2020,Midlands,26
+15/09/2020,Midlands,46
+16/09/2020,Midlands,39
+17/09/2020,Midlands,45
+18/09/2020,Midlands,36
+19/09/2020,Midlands,39
+20/09/2020,Midlands,44
+21/09/2020,Midlands,15
+22/09/2020,Midlands,50
+23/09/2020,Midlands,55
+24/09/2020,Midlands,21
+25/09/2020,Midlands,60
+26/09/2020,Midlands,44
+27/09/2020,Midlands,64
+28/09/2020,Midlands,29
+29/09/2020,Midlands,75
+30/09/2020,Midlands,75
+01/10/2020,Midlands,85
+02/10/2020,Midlands,42
+03/10/2020,Midlands,32
+04/10/2020,Midlands,28
+05/10/2020,Midlands,29
+06/10/2020,Midlands,12
+07/10/2020,Midlands,61
+08/10/2020,Midlands,2
+09/10/2020,Midlands,17
+10/10/2020,Midlands,9
+11/10/2020,Midlands,43
+12/10/2020,Midlands,50
+13/10/2020,Midlands,16
+14/10/2020,Midlands,19
+15/10/2020,Midlands,45
+16/10/2020,Midlands,24
+17/10/2020,Midlands,63
+18/10/2020,Midlands,29
+19/10/2020,Midlands,68
+20/10/2020,Midlands,64
+21/10/2020,Midlands,22
+22/10/2020,Midlands,31
+23/10/2020,Midlands,40
+24/10/2020,Midlands,30
+25/10/2020,Midlands,27
+26/10/2020,Midlands,49
+27/10/2020,Midlands,84
+28/10/2020,Midlands,23
+29/10/2020,Midlands,12
+30/10/2020,Midlands,42
+31/10/2020,Midlands,29
+01/11/2020,Midlands,51
+02/11/2020,Midlands,27
+03/11/2020,Midlands,31
+04/11/2020,Midlands,66
+05/11/2020,Midlands,27
+06/11/2020,Midlands,58
+07/11/2020,Midlands,11
+08/11/2020,Midlands,42
+09/11/2020,Midlands,40
+10/11/2020,Midlands,30
+11/11/2020,Midlands,53
+12/11/2020,Midlands,63
+13/11/2020,Midlands,57
+14/11/2020,Midlands,19
+15/11/2020,Midlands,18
+16/11/2020,Midlands,38
+17/11/2020,Midlands,81
+18/11/2020,Midlands,9
+19/11/2020,Midlands,43
+20/11/2020,Midlands,78
+21/11/2020,Midlands,42
+22/11/2020,Midlands,52
+23/11/2020,Midlands,39
+24/11/2020,Midlands,33
+25/11/2020,Midlands,33
+26/11/2020,Midlands,82
+27/11/2020,Midlands,55
+28/11/2020,Midlands,36
+29/11/2020,Midlands,39
+30/11/2020,Midlands,38
+01/12/2020,Midlands,106
+02/12/2020,Midlands,73
+03/12/2020,Midlands,77
+04/12/2020,Midlands,55
+05/12/2020,Midlands,94
+06/12/2020,Midlands,98
+07/12/2020,Midlands,140
+08/12/2020,Midlands,149
+09/12/2020,Midlands,117
+10/12/2020,Midlands,105
+11/12/2020,Midlands,113
+12/12/2020,Midlands,117
+13/12/2020,Midlands,130
+14/12/2020,Midlands,178
+15/12/2020,Midlands,171
+16/12/2020,Midlands,194
+17/12/2020,Midlands,174
+18/12/2020,Midlands,211
+19/12/2020,Midlands,228
+20/12/2020,Midlands,212
+21/12/2020,Midlands,244
+22/12/2020,Midlands,260
+23/12/2020,Midlands,310
+24/12/2020,Midlands,294
+25/12/2020,Midlands,317
+26/12/2020,Midlands,320
+27/12/2020,Midlands,366
+28/12/2020,Midlands,367
+29/12/2020,Midlands,399
+30/12/2020,Midlands,405
+31/12/2020,Midlands,434
+01/01/2021,Midlands,470
+02/01/2021,Midlands,447
+03/01/2021,Midlands,493
+04/01/2021,Midlands,483
+05/01/2021,Midlands,529
+06/01/2021,Midlands,495
+07/01/2021,Midlands,543
+08/01/2021,Midlands,557
+09/01/2021,Midlands,568
+10/01/2021,Midlands,586
+11/01/2021,Midlands,606
+12/01/2021,Midlands,620
+13/01/2021,Midlands,634
+14/01/2021,Midlands,665
+15/01/2021,Midlands,652
+16/01/2021,Midlands,685
+17/01/2021,Midlands,671
+18/01/2021,Midlands,654
+19/01/2021,Midlands,661
+20/01/2021,Midlands,707
+21/01/2021,Midlands,668
+22/01/2021,Midlands,657
+23/01/2021,Midlands,632
+24/01/2021,Midlands,648
+25/01/2021,Midlands,633
+26/01/2021,Midlands,590
+27/01/2021,Midlands,605
+28/01/2021,Midlands,569
+29/01/2021,Midlands,548
+30/01/2021,Midlands,572
+31/01/2021,Midlands,549
+01/02/2021,Midlands,527
+02/02/2021,Midlands,526
+03/02/2021,Midlands,510
+04/02/2021,Midlands,480
+05/02/2021,Midlands,470
+06/02/2021,Midlands,447
+07/02/2021,Midlands,436
+08/02/2021,Midlands,432
+09/02/2021,Midlands,405
+10/02/2021,Midlands,380
+11/02/2021,Midlands,346
+12/02/2021,Midlands,348
+13/02/2021,Midlands,281
+14/02/2021,Midlands,294
+15/02/2021,Midlands,272
+16/02/2021,Midlands,286
+17/02/2021,Midlands,226
+18/02/2021,Midlands,231
+19/02/2021,Midlands,221
+20/02/2021,Midlands,178
+21/02/2021,Midlands,188
+22/02/2021,Midlands,153
+23/02/2021,Midlands,183
+24/02/2021,Midlands,154
+25/02/2021,Midlands,139
+26/02/2021,Midlands,118
+27/02/2021,Midlands,92
+28/02/2021,Midlands,109
+01/03/2021,Midlands,140
+02/03/2021,Midlands,76
+03/03/2021,Midlands,104
+04/03/2021,Midlands,99
+05/03/2021,Midlands,81
+06/03/2021,Midlands,108
+07/03/2021,Midlands,73
+08/03/2021,Midlands,93
+09/03/2021,Midlands,74
+10/03/2021,Midlands,79
+11/03/2021,Midlands,43
+12/03/2021,Midlands,65
+13/03/2021,Midlands,33
+14/03/2021,Midlands,73
+15/03/2021,Midlands,84
+16/03/2021,Midlands,47
+17/03/2021,Midlands,20
+18/03/2021,Midlands,58
+19/03/2021,Midlands,61

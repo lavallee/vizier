@@ -1,0 +1,25 @@
+{
+  "id": "uninsured-single-number",
+  "claim_type": "single-number",
+  "claim": "7.9% of Americans had no health insurance in 2023",
+  "domain": "health (Census CPS ASEC headline)",
+  "messy": [
+    "one row, one number"
+  ],
+  "gold": {
+    "top1": [
+      "stat-tile",
+      "sentence"
+    ],
+    "verdict": "true",
+    "transform": [
+      "none"
+    ],
+    "units": [
+      "%"
+    ],
+    "notes": [],
+    "verdict_evidence": "7.9"
+  },
+  "args": []
+}

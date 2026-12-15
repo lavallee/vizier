@@ -1,0 +1,361 @@
+month,state,nonfarm_employment_thousands
+2019-01,California,17534.2
+2019-02,California,17571.9
+2019-03,California,17580.4
+2019-04,California,17571.5
+2019-05,California,17555.6
+2019-06,California,17563.5
+2019-07,California,17549.1
+2019-08,California,17526.0
+2019-09,California,17537.3
+2019-10,California,17547.3
+2019-11,California,17566.0
+2019-12,California,17553.9
+2020-01,California,17561.2
+2020-02,California,17567.0
+2020-03,California,17542.4
+2020-04,California,15631.2
+2020-05,California,15643.6
+2020-06,California,16242.4
+2020-07,California,16821.5
+2020-08,California,16825.4
+2020-09,California,16857.2
+2020-10,California,16868.1
+2020-11,California,16893.4
+2020-12,California,16892.8
+2021-01,California,16904.2
+2021-02,California,16931.8
+2021-03,California,16952.9
+2021-04,California,16962.4
+2021-05,California,16947.3
+2021-06,California,16963.3
+2021-07,California,16971.8
+2021-08,California,16993.4
+2021-09,California,17004.8
+2021-10,California,17033.9
+2021-11,California,17039.8
+2021-12,California,17050.9
+2022-01,California,17071.5
+2022-02,California,17056.2
+2022-03,California,17054.9
+2022-04,California,17051.7
+2022-05,California,17099.2
+2022-06,California,17104.2
+2022-07,California,17124.6
+2022-08,California,17144.3
+2022-09,California,17145.6
+2022-10,California,17120.7
+2022-11,California,17147.5
+2022-12,California,17146.1
+2023-01,California,17167.9
+2023-02,California,17148.0
+2023-03,California,17146.0
+2023-04,California,17178.8
+2023-05,California,17215.3
+2023-06,California,17195.5
+2023-07,California,17175.0
+2023-08,California,17181.1
+2023-09,California,17203.1
+2023-10,California,17213.5
+2023-11,California,17226.8
+2023-12,California,17213.3
+2024-01,California,17232.5
+2024-02,California,17262.6
+2024-03,California,17260.7
+2024-04,California,17238.0
+2024-05,California,17229.4
+2024-06,California,17252.1
+2024-07,California,17223.3
+2024-08,California,17228.4
+2024-09,California,17215.0
+2024-10,California,17219.3
+2024-11,California,17221.3
+2024-12,California,17228.6
+2019-01,Texas,12649.9
+2019-02,Texas,12683.6
+2019-03,Texas,12731.3
+2019-04,Texas,12756.6
+2019-05,Texas,12776.8
+2019-06,Texas,12810.2
+2019-07,Texas,12794.2
+2019-08,Texas,12821.2
+2019-09,Texas,12851.3
+2019-10,Texas,12860.0
+2019-11,Texas,12895.0
+2019-12,Texas,12914.1
+2020-01,Texas,12903.9
+2020-02,Texas,12928.4
+2020-03,Texas,12941.2
+2020-04,Texas,11537.5
+2020-05,Texas,11560.3
+2020-06,Texas,12007.2
+2020-07,Texas,12454.8
+2020-08,Texas,12481.3
+2020-09,Texas,12514.1
+2020-10,Texas,12513.9
+2020-11,Texas,12559.5
+2020-12,Texas,12570.4
+2021-01,Texas,12604.1
+2021-02,Texas,12614.3
+2021-03,Texas,12626.7
+2021-04,Texas,12648.0
+2021-05,Texas,12704.0
+2021-06,Texas,12742.1
+2021-07,Texas,12760.4
+2021-08,Texas,12783.6
+2021-09,Texas,12793.5
+2021-10,Texas,12820.6
+2021-11,Texas,12839.4
+2021-12,Texas,12878.3
+2022-01,Texas,12885.1
+2022-02,Texas,12907.7
+2022-03,Texas,12922.5
+2022-04,Texas,12939.3
+2022-05,Texas,12978.3
+2022-06,Texas,13008.2
+2022-07,Texas,13045.4
+2022-08,Texas,13092.2
+2022-09,Texas,13138.5
+2022-10,Texas,13145.3
+2022-11,Texas,13182.1
+2022-12,Texas,13182.7
+2023-01,Texas,13210.1
+2023-02,Texas,13269.1
+2023-03,Texas,13294.6
+2023-04,Texas,13317.4
+2023-05,Texas,13348.9
+2023-06,Texas,13378.0
+2023-07,Texas,13407.3
+2023-08,Texas,13424.0
+2023-09,Texas,13470.4
+2023-10,Texas,13513.9
+2023-11,Texas,13539.6
+2023-12,Texas,13574.0
+2024-01,Texas,13614.0
+2024-02,Texas,13660.2
+2024-03,Texas,13696.1
+2024-04,Texas,13737.1
+2024-05,Texas,13762.4
+2024-06,Texas,13774.5
+2024-07,Texas,13796.0
+2024-08,Texas,13842.7
+2024-09,Texas,13888.8
+2024-10,Texas,13921.2
+2024-11,Texas,13941.8
+2024-12,Texas,13977.0
+2019-01,Florida,8930.2
+2019-02,Florida,8957.2
+2019-03,Florida,8962.4
+2019-04,Florida,8974.5
+2019-05,Florida,8971.4
+2019-06,Florida,8971.8
+2019-07,Florida,8986.4
+2019-08,Florida,8999.2
+2019-09,Florida,9022.2
+2019-10,Florida,9048.6
+2019-11,Florida,9070.3
+2019-12,Florida,9097.4
+2020-01,Florida,9104.1
+2020-02,Florida,9104.6
+2020-03,Florida,9122.8
+2020-04,Florida,8161.4
+2020-05,Florida,8176.3
+2020-06,Florida,8462.6
+2020-07,Florida,8773.1
+2020-08,Florida,8800.4
+2020-09,Florida,8801.8
+2020-10,Florida,8822.6
+2020-11,Florida,8828.5
+2020-12,Florida,8854.3
+2021-01,Florida,8875.1
+2021-02,Florida,8890.7
+2021-03,Florida,8924.5
+2021-04,Florida,8932.6
+2021-05,Florida,8937.8
+2021-06,Florida,8970.2
+2021-07,Florida,8973.3
+2021-08,Florida,9009.6
+2021-09,Florida,9021.7
+2021-10,Florida,9023.1
+2021-11,Florida,9035.8
+2021-12,Florida,9049.8
+2022-01,Florida,9064.7
+2022-02,Florida,9075.3
+2022-03,Florida,9099.8
+2022-04,Florida,9087.2
+2022-05,Florida,9093.8
+2022-06,Florida,9103.7
+2022-07,Florida,9136.3
+2022-08,Florida,9127.3
+2022-09,Florida,9136.3
+2022-10,Florida,9136.6
+2022-11,Florida,9142.1
+2022-12,Florida,9161.9
+2023-01,Florida,9179.3
+2023-02,Florida,9208.0
+2023-03,Florida,9214.2
+2023-04,Florida,9230.1
+2023-05,Florida,9256.0
+2023-06,Florida,9279.0
+2023-07,Florida,9288.3
+2023-08,Florida,9313.9
+2023-09,Florida,9316.6
+2023-10,Florida,9349.8
+2023-11,Florida,9364.6
+2023-12,Florida,9376.4
+2024-01,Florida,9392.6
+2024-02,Florida,9415.3
+2024-03,Florida,9448.2
+2024-04,Florida,9459.8
+2024-05,Florida,9468.9
+2024-06,Florida,9488.8
+2024-07,Florida,9492.2
+2024-08,Florida,9486.1
+2024-09,Florida,9508.9
+2024-10,Florida,9517.9
+2024-11,Florida,9544.1
+2024-12,Florida,9545.7
+2019-01,New York,9667.4
+2019-02,New York,9671.8
+2019-03,New York,9674.8
+2019-04,New York,9694.5
+2019-05,New York,9701.7
+2019-06,New York,9706.4
+2019-07,New York,9714.4
+2019-08,New York,9711.3
+2019-09,New York,9713.3
+2019-10,New York,9698.7
+2019-11,New York,9705.8
+2019-12,New York,9697.6
+2020-01,New York,9693.5
+2020-02,New York,9702.8
+2020-03,New York,9714.6
+2020-04,New York,8635.4
+2020-05,New York,8657.2
+2020-06,New York,8955.0
+2020-07,New York,9278.5
+2020-08,New York,9290.1
+2020-09,New York,9293.7
+2020-10,New York,9296.7
+2020-11,New York,9317.9
+2020-12,New York,9328.9
+2021-01,New York,9335.0
+2021-02,New York,9315.6
+2021-03,New York,9308.4
+2021-04,New York,9322.4
+2021-05,New York,9325.7
+2021-06,New York,9316.1
+2021-07,New York,9310.0
+2021-08,New York,9307.7
+2021-09,New York,9316.4
+2021-10,New York,9321.8
+2021-11,New York,9334.1
+2021-12,New York,9326.0
+2022-01,New York,9338.1
+2022-02,New York,9333.6
+2022-03,New York,9331.3
+2022-04,New York,9351.8
+2022-05,New York,9353.8
+2022-06,New York,9353.3
+2022-07,New York,9352.0
+2022-08,New York,9348.8
+2022-09,New York,9367.4
+2022-10,New York,9383.9
+2022-11,New York,9393.1
+2022-12,New York,9396.3
+2023-01,New York,9409.1
+2023-02,New York,9409.4
+2023-03,New York,9415.6
+2023-04,New York,9421.2
+2023-05,New York,9423.3
+2023-06,New York,9443.1
+2023-07,New York,9464.0
+2023-08,New York,9480.2
+2023-09,New York,9459.5
+2023-10,New York,9481.5
+2023-11,New York,9490.6
+2023-12,New York,9486.5
+2024-01,New York,9487.4
+2024-02,New York,9501.4
+2024-03,New York,9515.9
+2024-04,New York,9526.8
+2024-05,New York,9529.5
+2024-06,New York,9531.1
+2024-07,New York,9541.7
+2024-08,New York,9541.8
+2024-09,New York,9532.6
+2024-10,New York,9526.6
+2024-11,New York,9526.1
+2024-12,New York,9531.0
+2019-01,Pennsylvania,6067.8
+2019-02,Pennsylvania,6059.3
+2019-03,Pennsylvania,6064.2
+2019-04,Pennsylvania,6064.9
+2019-05,Pennsylvania,6068.5
+2019-06,Pennsylvania,6079.8
+2019-07,Pennsylvania,6090.3
+2019-08,Pennsylvania,6090.5
+2019-09,Pennsylvania,6087.9
+2019-10,Pennsylvania,6079.4
+2019-11,Pennsylvania,6080.3
+2019-12,Pennsylvania,6090.8
+2020-01,Pennsylvania,6090.3
+2020-02,Pennsylvania,6096.8
+2020-03,Pennsylvania,6103.4
+2020-04,Pennsylvania,5436.4
+2020-05,Pennsylvania,5444.7
+2020-06,Pennsylvania,5635.8
+2020-07,Pennsylvania,5828.8
+2020-08,Pennsylvania,5821.9
+2020-09,Pennsylvania,5829.8
+2020-10,Pennsylvania,5828.6
+2020-11,Pennsylvania,5827.8
+2020-12,Pennsylvania,5835.0
+2021-01,Pennsylvania,5830.8
+2021-02,Pennsylvania,5844.6
+2021-03,Pennsylvania,5850.6
+2021-04,Pennsylvania,5848.3
+2021-05,Pennsylvania,5845.2
+2021-06,Pennsylvania,5854.1
+2021-07,Pennsylvania,5847.2
+2021-08,Pennsylvania,5844.0
+2021-09,Pennsylvania,5845.5
+2021-10,Pennsylvania,5848.2
+2021-11,Pennsylvania,5849.7
+2021-12,Pennsylvania,5853.8
+2022-01,Pennsylvania,5852.6
+2022-02,Pennsylvania,5853.1
+2022-03,Pennsylvania,5863.4
+2022-04,Pennsylvania,5869.3
+2022-05,Pennsylvania,5867.5
+2022-06,Pennsylvania,5880.9
+2022-07,Pennsylvania,5868.2
+2022-08,Pennsylvania,5870.2
+2022-09,Pennsylvania,5876.3
+2022-10,Pennsylvania,5884.5
+2022-11,Pennsylvania,5886.7
+2022-12,Pennsylvania,5885.3
+2023-01,Pennsylvania,5890.8
+2023-02,Pennsylvania,5890.9
+2023-03,Pennsylvania,5895.6
+2023-04,Pennsylvania,5876.7
+2023-05,Pennsylvania,5880.8
+2023-06,Pennsylvania,5876.6
+2023-07,Pennsylvania,5884.6
+2023-08,Pennsylvania,5891.3
+2023-09,Pennsylvania,5897.8
+2023-10,Pennsylvania,5896.3
+2023-11,Pennsylvania,5900.7
+2023-12,Pennsylvania,5899.7
+2024-01,Pennsylvania,5902.6
+2024-02,Pennsylvania,5903.0
+2024-03,Pennsylvania,5898.2
+2024-04,Pennsylvania,5913.6
+2024-05,Pennsylvania,5920.1
+2024-06,Pennsylvania,5906.9
+2024-07,Pennsylvania,5914.6
+2024-08,Pennsylvania,5906.1
+2024-09,Pennsylvania,5905.8
+2024-10,Pennsylvania,5903.1
+2024-11,Pennsylvania,5900.7
+2024-12,Pennsylvania,5903.7

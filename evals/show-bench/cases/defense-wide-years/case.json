@@ -1,0 +1,36 @@
+{
+  "id": "defense-wide-years",
+  "claim_type": "trend",
+  "claim": "Defense spending grew every year from FY2020 to FY2024",
+  "domain": "budget (OMB outlays by agency, $ millions, wide layout)",
+  "messy": [
+    "wide layout: one column per fiscal year",
+    "values in $ millions with commas"
+  ],
+  "gold": {
+    "top1": [
+      "line-chart",
+      "slope-chart",
+      "bar-chart",
+      "small-multiples",
+      "dot-plot"
+    ],
+    "emphasis": [
+      "Defense"
+    ],
+    "verdict": "true",
+    "transform": [
+      "none",
+      "index",
+      "percent-change"
+    ],
+    "units": [
+      "$",
+      "million",
+      "usd"
+    ],
+    "notes": [],
+    "verdict_evidence": "Defense 724,580 < 742,317 < 765,811 < 776,250 < 826,264"
+  },
+  "args": []
+}

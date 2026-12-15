@@ -1,0 +1,36 @@
+{
+  "id": "overdose-suppressed",
+  "claim_type": "trend",
+  "claim": "Overdose deaths in Franklin County rose through 2022 and fell in 2023",
+  "domain": "health (CDC WONDER county monthly, suppressed <10)",
+  "messy": [
+    "month names spelled out ('January 2020')",
+    "suppressed cells written as '*'",
+    "small counties"
+  ],
+  "gold": {
+    "top1": [
+      "line-chart",
+      "small-multiples",
+      "small-multiples:line"
+    ],
+    "emphasis": [
+      "Franklin"
+    ],
+    "verdict": "true",
+    "transform": [
+      "none"
+    ],
+    "units": [
+      "death"
+    ],
+    "notes": [
+      [
+        "suppressed",
+        "suppression"
+      ]
+    ],
+    "verdict_evidence": "Franklin annual: 2020 505, 2021 587, 2022 653, 2023 629"
+  },
+  "args": []
+}

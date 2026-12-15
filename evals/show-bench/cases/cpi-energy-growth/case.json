@@ -1,0 +1,32 @@
+{
+  "id": "cpi-energy-growth",
+  "claim_type": "growth-rate",
+  "claim": "Energy prices rose more than any other category since January 2020",
+  "domain": "economics (BLS CPI-U, index 1982-84=100)",
+  "messy": [
+    "ISO dates with day",
+    "index levels on very different bases per category"
+  ],
+  "gold": {
+    "top1": [
+      "line-chart",
+      "small-multiples"
+    ],
+    "emphasis": [
+      "Energy"
+    ],
+    "verdict": "true",
+    "transform": [
+      "index",
+      "percent-change"
+    ],
+    "units": [
+      "%",
+      "index",
+      "=100"
+    ],
+    "notes": [],
+    "verdict_evidence": "Energy +40.6%, Shelter +27.8%, Food +24.4%, All items +17.6%, Apparel +5.0%"
+  },
+  "args": []
+}
