@@ -7,7 +7,41 @@ All notable changes to vizier are recorded here. The format follows
 
 ## [Unreleased]
 
+## [0.5.0] — 2026-12-15
+
+The release that recenters vizier on its job — explore a table, show a finding,
+judge the result — and makes `show` claim-aware. On `evals/show-bench` (35 cases,
+7 with false claims) the headline score goes from 0.46 (0.4.1) to 0.97.
+
 ### Added
+- **Claim-aware `vizier show TABLE --for "CLAIM"`** (`show/claim.py`, `show/verify.py`).
+  The claim is parsed (growth, ranking, gap, trend, share, relationship, outlier,
+  spread, peak, single number) and checked against the rows: supported, not
+  supported, or can't tell — always with the numbers. A claim the rows don't bear
+  out is never used as a title; the figure says so above a neutral title and shows
+  what the rows do say. The claim decides the drawing: the claimed series or bar in
+  the accent with the rest muted, a one-line callout on it, growth as percent change
+  (or percentage points), a gap as a difference on a zero baseline, a ranking as
+  sorted bars that keep the claimed bar. Small samples get n and a margin of error.
+  Labels are humanized and units inferred. `--format spec` carries `claim_parse`,
+  `verification`, `emphasis` and the transform.
+- **`vizier analyze` is a journalism-grade honesty critic.** 38 deterministic checks
+  read from the SVG's geometry and text (`analyze/scene.py`, `honesty.py`,
+  `report.py`): truncated bar/area baselines with a lie factor, dual axes, inverted
+  axes, uneven ticks, inconsistent binning, unsorted bars, pies that don't sum,
+  3D effects, radius-encoded values, banking, overplotting, missing titles, units
+  and sources, unlabeled series, overlapping and tiny text, chart junk. Findings are
+  ranked by severity, each with evidence, why it matters and a fix concrete enough
+  for a model to apply; color is its own section at the end. New `--json`,
+  `--no-info`; `vizier critique --svg`. Coverage against the Misviz and Misleading
+  ChartQA taxonomies: `docs/misleading-chart-coverage.md`. `show` runs the checks
+  on every figure it draws.
+- **`evals/show-bench`**: a deterministic benchmark for `show` and `explore` —
+  35 cases, 15 dimensions, `--compare` against an earlier run, optional VLM judge.
+- **`docs/landscape-2026-12.md`**: a sourced gap analysis against the late-2026
+  state of the art in AI-assisted visualization.
+- **`examples/build_hero.py`** regenerates the README/site hero from real `show`
+  and `explore` output.
 - **`vizier review-spec` / MCP `review_chart_spec`: a graphics desk for
   agent-made charts.** Deterministic, spec-level review of a Vega-Lite spec
   (Altair's `to_dict()` included): wrong form for the data, bars/areas off
@@ -23,6 +57,15 @@ All notable changes to vizier are recorded here. The format follows
   labels, muted grid, validated colors, source and notes as a caption). The
   test suite validates the output against the vendored Vega-Lite v5 schema
   and checks it reviews clean. MCP `show` takes `include_vega_lite`.
+
+### Changed
+- **Positioning.** The README, site, llms.txt, roster and MCP instructions lead with
+  explore and show; color is the last step and is handled, not the pitch.
+  `tests/test_positioning.py` fails if a front door leads with color-vision checks.
+- **Loading normalises tables by default** (behavior change): period-in-columns
+  tables (`2019…`, `FY2020…`, `2020Q1…`) are melted to long form and day-first
+  slashed dates rewritten to ISO, recorded in `spec.source.reshape` and the notes.
+  `load_table(..., tidy=False)` keeps the old behavior.
 
 ### Fixed — `vizier show` profiling (found by `evals/show-bench`)
 - Inline missing and suppressed tokens (`*`, `<5`, `(D)`, `Not Available`, `—` …) no

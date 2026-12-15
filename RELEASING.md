@@ -55,14 +55,17 @@ changelog.
    sed -i "s/\"version\": \"$OLD\"/\"version\": \"$NEW\"/" .codex-plugin/plugin.json
    ```
 
-   Then inspect the plugin's entries in the
-   [marketplace](https://github.com/lyra-forge/marketplace). The current Vizier
-   entries track the default branch and carry no duplicate version, so a
-   normal version bump does not require a catalog edit. If its source, pin, or
-   install copy changes, update both catalogs and the README together. Publish
-   this repository first; only then validate and publish the marketplace so
-   `/plugin install vizier@lyra-forge` and
-   `codex plugin add vizier@lyra-forge` can resolve both manifests.
+   Then update the plugin's entries in the
+   [marketplace](https://github.com/lyra-forge/marketplace). Both catalogs
+   (`.claude-plugin/marketplace.json` and `.agents/plugins/marketplace.json`)
+   **pin vizier to a full commit `sha`**, so every release needs a marketplace
+   PR moving both pins to the release commit — otherwise plugin users keep the
+   old skills (0.5.0 found them still pinned to a 0.4.0-era commit). Publish
+   this repository and push the tag first; then update the pins, run the
+   marketplace's checks (`claude plugin validate . --strict`,
+   `python3 -m unittest discover tests`), and merge, so
+   `/plugin install vizier@lyra-forge` and `codex plugin add vizier@lyra-forge`
+   resolve the release.
 
 3. **Refresh the bundled chart-pattern data** if any pattern, rubric, or the
    taxonomy changed. The guide ships a snapshot that goes stale otherwise:
