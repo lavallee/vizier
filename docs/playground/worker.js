@@ -36,8 +36,11 @@ async function boot() {
     pyodide.unpackArchive(await res.arrayBuffer(), "wheel");
   }
   const src = await (await fetch(new URL(manifest.bridge, base) + "?v=" + manifest.cache_key)).text();
-  pyodide.FS.writeFile("/home/pyodide/playground_bridge.py", src);
-  pyodide.runPython("import sys; sys.path.insert(0, '/home/pyodide')");
+  // A directory of our own in Pyodide's virtual filesystem, on sys.path.
+  const bridgeDir = "/vizier-playground";
+  pyodide.FS.mkdirTree(bridgeDir);
+  pyodide.FS.writeFile(`${bridgeDir}/playground_bridge.py`, src);
+  pyodide.runPython(`import sys; sys.path.insert(0, ${JSON.stringify(bridgeDir)})`);
   status("import", "Importing vizier.show, vizier.show.explore and vizier.analyze");
   bridge = pyodide.pyimport("playground_bridge");
   pyodide.runPython("import vizier.show, vizier.show.explore, vizier.analyze.report, vizier.analyze.spec_review");
