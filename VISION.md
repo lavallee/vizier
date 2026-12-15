@@ -57,6 +57,9 @@ downstream correction/review burden measured.
 - Automating editorial judgment, story framing, or ethical trade-offs. vizier
   states the trade-offs; people make the call.
 - Shipping copyrighted critique corpora in the public package.
+- Being a color or accessibility linter. Validated color is a default vizier
+  gets right so nobody has to think about it; it is not the product, and it does
+  not lead the pitch.
 - Refusing. When a request can't be met exactly (more hues than can be told
   apart, more steps than a ramp holds), vizier returns the best valid answer
   and says what to change.

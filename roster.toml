@@ -3,7 +3,7 @@
 [app]
 name = "vizier"
 version = "0.1.0"
-description = "Look first, then show: `explore` draws a contact sheet of honest small views of what is in a table; `show` profiles a table, ranks the ways to show it (charts, and a sentence / stat tile / table when one serves better) and draws the best from the real rows as offline SVG/HTML or a Datawrapper chart, with honesty notes attached; plus chart-form recommendation, colorblind-safe palette/ramp generation, computable color checks, corpus-backed chart critique, and the keep-or-show-instead gate. Supersedes `malo` (deprecated 2026-07-10) — malo's roster forwards its needs_charts and critique_chart capabilities here. PyPI dist is `datavizier`; the import package and CLI are both `vizier`. Reachable as a CLI, a 19-tool MCP server (stdio), and direct Python entry points."
+description = "Look first, then show: `explore` draws a contact sheet of honest small views of what is in a table; `show` profiles a table, ranks the ways to show it (charts, and a sentence / stat tile / table when one serves better) and draws the best from the real rows as offline SVG/HTML or a Datawrapper chart, with honesty notes attached; plus chart-form recommendation, validated palette/ramp generation, computable color checks, corpus-backed chart critique, and the keep-or-show-instead gate. Supersedes `malo` (deprecated 2026-07-10) — malo's roster forwards its needs_charts and critique_chart capabilities here. PyPI dist is `datavizier`; the import package and CLI are both `vizier`. Reachable as a CLI, a 19-tool MCP server (stdio), and direct Python entry points."
 
 [[capabilities]]
 id = "explore"

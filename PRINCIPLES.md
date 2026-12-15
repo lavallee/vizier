@@ -15,6 +15,17 @@ moving between them is expected.
 
 ## Cross-cutting
 
+### Lead with the job, not the easiest number
+
+vizier's job is the figure: what is in a table, the form that shows a finding,
+drawn from the real rows, with the honest notes — and a critic that catches what
+misleads readers. Color is the last five percent, and it is handled. Because
+color math is the most computable and demonstrable part, every "show a
+deterministic proof" exercise is pulled toward it; resist that. Heroes, demos,
+taglines, registry titles and launch copy show `explore`/`show` output on a real
+table. Color appears as one capability among many, never as the headline.
+`tests/test_positioning.py` enforces this on the public front doors.
+
 ### Look first; then show
 
 Exploration and publication are both first-class, and they need different

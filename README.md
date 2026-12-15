@@ -13,27 +13,26 @@ tile or a table would serve the reader better, vizier says so *and writes it* �
 charts, never instead of a chart it could draw.
 
 The taste is in the defaults and the notes: sorted bars on a zero baseline, direct labels,
-validated colorblind-safe color, gaps (never zeros) for suppressed values, and honesty
+validated color, gaps (never zeros) for suppressed values, and honesty
 notes for the things a reader could misread — each with its fix, applied where the fix is
 mechanical. The same knowledge runs the other way as critique: vizier checks the SVG it
-just drew, and anyone else's chart, against its pattern library and color math.
+just drew, and anyone else's chart, against its pattern library and honesty checks.
 
 It's built to be **called by a person, an agent or a generator**, works with no model and
 no network, and hands off to Datawrapper or to any renderer through a neutral spec.
 
 [Docs & overview](https://lavallee.github.io/vizier/) · [Critique playground](https://lavallee.github.io/vizier/playground.html) · [Interactive 43-form reader](https://lavallee.github.io/vizier/reader/) · [`llms.txt`](llms.txt) · [`examples/run.sh`](examples/run.sh)
 
-![vizier CLI demo](docs/demo.gif)
+![vizier: a table and a claim in; the ranked options, the best form drawn from the real rows, its honesty notes, and an explore contact sheet out](examples/vizier-hero.svg)
 
-![Before/after vizier critique and repair with Machado-2009 color-vision deficiency comparison](examples/critique-repair-proof.svg)
-
-Reproduce the proof above locally against [`examples/rent-trends.csv`](examples/rent-trends.csv) (zero model, zero network):
+Everything in the figure above is real, unedited output of `vizier show` and `vizier explore`
+on [`examples/rent-trends.csv`](examples/rent-trends.csv) — no model, no network.
+Regenerate it with `python examples/build_hero.py`.
 
 ```bash
-vizier analyze examples/rent-trends-before.svg                          # catches CVD ΔE 6.3 (deutan) + text-wears-series-color
-vizier show examples/rent-trends.csv --for "Rents rose fastest downtown" # repairs with validated palette + ink labels
-vizier analyze examples/rent-trends-line.svg                            # ALL CHECKS PASS (worst CVD ΔE 24.2)
-python examples/build_proof.py                                          # regenerates examples/critique-repair-proof.svg
+vizier explore examples/rent-trends.csv                                  # what is in this table?
+vizier show examples/rent-trends.csv --for "Rents rose fastest downtown" # how do I show this finding?
+vizier analyze some-chart.svg                                            # is this chart honest and clear?
 ```
 
 ## When not to use vizier

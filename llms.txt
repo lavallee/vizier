@@ -1,6 +1,6 @@
 # vizier (`datavizier`)
 
-> Generate and critique journalistic data visualizations — ranked chart forms drawn from your rows as offline SVG/HTML, honesty notes, validated colorblind-safe palettes, and a corpus-backed critic. Works offline with no LLM or API key; exposes a CLI and a 19-tool stdio MCP server.
+> Generate and critique journalistic data visualizations — ranked chart forms drawn from your rows as offline SVG/HTML, honesty notes, validated palettes, and a corpus-backed critic. Works offline with no LLM or API key; exposes a CLI and a 19-tool stdio MCP server.
 
 - Website: https://lavallee.github.io/vizier/
 - Interactive Chart-Forms Reader (43 patterns): https://lavallee.github.io/vizier/reader/
