@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" width="640" height="400" font-family="Helvetica, Arial, sans-serif">
+<rect width="640" height="400" fill="#ffffff"/>
+<text x="20" y="34" font-size="20" font-weight="700" fill="#1a1a19">Fixture chart title</text>
+<path d="M320,210 L320.00,90.00 A120,120 0 0 1 434.13,247.08 Z" fill="#2a78d6" stroke="#ffffff" stroke-width="1"/>
+<text x="438.1" y="124.2" font-size="11" fill="#1a1a19" text-anchor="middle">Email</text>
+<text x="438.1" y="137.2" font-size="11" fill="#5f5e5a" text-anchor="middle">42%</text>
+<path d="M320,210 L434.13,247.08 A120,120 0 0 1 282.92,324.13 Z" fill="#1baf7a" stroke="#ffffff" stroke-width="1"/>
+<text x="386.3" y="340.1" font-size="11" fill="#1a1a19" text-anchor="middle">Phone</text>
+<text x="386.3" y="353.1" font-size="11" fill="#5f5e5a" text-anchor="middle">35%</text>
+<path d="M320,210 L282.92,324.13 A120,120 0 0 1 205.87,172.92 Z" fill="#eda100" stroke="#ffffff" stroke-width="1"/>
+<text x="189.9" y="276.3" font-size="11" fill="#1a1a19" text-anchor="middle">Chat</text>
+<text x="189.9" y="289.3" font-size="11" fill="#5f5e5a" text-anchor="middle">31%</text>
+<path d="M320,210 L205.87,172.92 A120,120 0 0 1 320.00,90.00 Z" fill="#008300" stroke="#ffffff" stroke-width="1"/>
+<text x="234.2" y="91.9" font-size="11" fill="#1a1a19" text-anchor="middle">Visit</text>
+<text x="234.2" y="104.9" font-size="11" fill="#5f5e5a" text-anchor="middle">28%</text>
+<text x="20" y="386" font-size="11" fill="#5f5e5a">Source: Fixture Bureau, 2026</text>
+</svg>

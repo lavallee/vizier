@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" width="640" height="400" font-family="Helvetica, Arial, sans-serif">
+<rect width="640" height="400" fill="#ffffff"/>
+<text x="20" y="34" font-size="20" font-weight="700" fill="#1a1a19">Fixture chart title</text>
+<line x1="70" y1="330.0" x2="600" y2="330.0" stroke="#e6e5e0" stroke-width="1"/>
+<text x="62" y="334.0" font-size="11" fill="#5f5e5a" text-anchor="end">0</text>
+<line x1="70" y1="265.0" x2="600" y2="265.0" stroke="#e6e5e0" stroke-width="1"/>
+<text x="62" y="269.0" font-size="11" fill="#5f5e5a" text-anchor="end">10</text>
+<line x1="70" y1="200.0" x2="600" y2="200.0" stroke="#e6e5e0" stroke-width="1"/>
+<text x="62" y="204.0" font-size="11" fill="#5f5e5a" text-anchor="end">20</text>
+<line x1="70" y1="135.0" x2="600" y2="135.0" stroke="#e6e5e0" stroke-width="1"/>
+<text x="62" y="139.0" font-size="11" fill="#5f5e5a" text-anchor="end">30</text>
+<line x1="70" y1="70.0" x2="600" y2="70.0" stroke="#e6e5e0" stroke-width="1"/>
+<text x="62" y="74.0" font-size="11" fill="#5f5e5a" text-anchor="end">40</text>
+<text x="70" y="58.0" font-size="12" fill="#5f5e5a">Rent ($ per month)</text>
+<text x="70.0" y="348" font-size="11" fill="#5f5e5a" text-anchor="middle">2016</text>
+<text x="202.5" y="348" font-size="11" fill="#5f5e5a" text-anchor="middle">2018</text>
+<text x="335.0" y="348" font-size="11" fill="#5f5e5a" text-anchor="middle">2020</text>
+<text x="467.5" y="348" font-size="11" fill="#5f5e5a" text-anchor="middle">2022</text>
+<text x="600.0" y="348" font-size="11" fill="#5f5e5a" text-anchor="middle">2024</text>
+<path d="M70.0,200.0 L202.5,172.7 L335.0,170.4 L467.5,195.4 L600.0,224.6" fill="none" stroke="#2a78d6" stroke-width="2.5"/>
+<text x="606.0" y="228.6" font-size="11" fill="#1a1a19">S0</text>
+<path d="M70.0,166.2 L202.5,163.9 L335.0,188.9 L467.5,218.1 L600.0,224.7" fill="none" stroke="#1baf7a" stroke-width="2.5"/>
+<text x="606.0" y="228.7" font-size="11" fill="#1a1a19">S1</text>
+<path d="M70.0,157.4 L202.5,182.4 L335.0,211.6 L467.5,218.2 L600.0,196.1" fill="none" stroke="#eda100" stroke-width="2.5"/>
+<text x="606.0" y="200.1" font-size="11" fill="#1a1a19">S2</text>
+<path d="M70.0,175.9 L202.5,205.1 L335.0,211.7 L467.5,189.6 L600.0,159.1" fill="none" stroke="#008300" stroke-width="2.5"/>
+<text x="606.0" y="163.1" font-size="11" fill="#1a1a19">S3</text>
+<path d="M70.0,198.6 L202.5,205.2 L335.0,183.1 L467.5,152.6 L600.0,141.8" fill="none" stroke="#4a3aa7" stroke-width="2.5"/>
+<text x="606.0" y="145.8" font-size="11" fill="#1a1a19">S4</text>
+<path d="M70.0,198.7 L202.5,176.6 L335.0,146.1 L467.5,135.3 L600.0,154.1" fill="none" stroke="#e34948" stroke-width="2.5"/>
+<text x="606.0" y="158.1" font-size="11" fill="#1a1a19">S5</text>
+<path d="M70.0,170.1 L202.5,139.6 L335.0,128.8 L467.5,147.6 L600.0,178.7" fill="none" stroke="#e87ba4" stroke-width="2.5"/>
+<text x="606.0" y="182.7" font-size="11" fill="#1a1a19">S6</text>
+<path d="M70.0,133.1 L202.5,122.3 L335.0,141.1 L467.5,172.2 L600.0,187.0" fill="none" stroke="#eb6834" stroke-width="2.5"/>
+<text x="606.0" y="191.0" font-size="11" fill="#1a1a19">S7</text>
+<path d="M70.0,115.8 L202.5,134.6 L335.0,165.7 L467.5,180.5 L600.0,165.4" fill="none" stroke="#8a8f98" stroke-width="2.5"/>
+<text x="606.0" y="169.4" font-size="11" fill="#1a1a19">S8</text>
+<path d="M70.0,128.1 L202.5,159.2 L335.0,174.0 L467.5,158.9 L600.0,127.8" fill="none" stroke="#9aa0a6" stroke-width="2.5"/>
+<text x="606.0" y="131.8" font-size="11" fill="#1a1a19">S9</text>
+<path d="M70.0,152.7 L202.5,167.5 L335.0,152.4 L467.5,121.3 L600.0,102.8" fill="none" stroke="#7d8590" stroke-width="2.5"/>
+<text x="606.0" y="106.8" font-size="11" fill="#1a1a19">S10</text>
+<path d="M70.0,161.0 L202.5,145.9 L335.0,114.8 L467.5,96.3 L600.0,107.4" fill="none" stroke="#a0a4ab" stroke-width="2.5"/>
+<text x="606.0" y="111.4" font-size="11" fill="#1a1a19">S11</text>
+<text x="20" y="386" font-size="11" fill="#5f5e5a">Source: Fixture Bureau, 2026</text>
+</svg>
