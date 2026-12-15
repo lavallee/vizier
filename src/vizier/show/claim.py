@@ -23,7 +23,12 @@ keyword rules and the table's own values, no model:
 - **direction / extreme**: up or down; the most or the least;
 - **years**: a window ("since 2019", "from 2010 to 2020") or a point
   ("in 2023"), and "every year / in every poll";
-- **number**: a stated value ("fell 18%", "above 5%", "more than 40%").
+- **number**: a stated value ("fell 18%", "above 5%", "more than 40%");
+- **answer dimension**: the column a question asks about ("Which district …",
+  "What state …", "Where …" → the geography, "When …" → the time axis). A
+  year in the question is then a period filter, not the thing to rank;
+- **segments**: the parts of a compound trend ("rose through 2022 and fell
+  in 2023"), each with its own direction and period, checked one by one.
 
 The parse is only a reading. `verify.py` checks it against the rows, and the
 figure says when the rows don't bear it out.
@@ -165,6 +170,10 @@ class Claim:
     ratio: float | None = None              # gap: "twice" → 2.0
     axis: str | None = None                 # trend along an ordered category ("rises with age" → age_group)
     question: bool = False
+    #: a question's subject column: "Which district …" → district, "When …" → the time column
+    answer_dim: str | None = None
+    #: a compound trend, one dict per part: {"text", "direction", "start", "end", "in"} (years or None)
+    segments: list[dict[str, Any]] = field(default_factory=list)
     cues: list[str] = field(default_factory=list)   # the rule words that decided the reading
 
     @property
@@ -416,6 +425,89 @@ def _stated_number(c: Claim, text: str, years: set[int]) -> None:
         return
 
 
+_WH_DIM = re.compile(r"^\s*(?:in|for|on|at|across)?\s*(which|what)\s+(?:of the\s+|the\s+)?([a-z][a-z' -]*)")
+_TIME_NOUNS = {"year", "years", "month", "months", "quarter", "quarters", "period", "periods", "date", "dates",
+               "week", "weeks", "day", "days", "fy", "season", "seasons", "time"}
+
+
+def _answer_dim(text: str, profile: Profile) -> str | None:
+    """The column a question asks about: "Which district …" → district; "Where …" → the geography;
+    "When …" → the time column. None for questions about a value ("What was the rent in 2024?")."""
+    t = text.lower().replace("’", "'").strip()
+    first = t.split(" ", 1)[0] if t else ""
+    times = profile.times
+    if first == "when" or re.match(r"^\s*(in|during|by)\s+(which|what)\s+(year|month|quarter|period)\b", t):
+        return times[0].name if times else None
+    cand = [c for c in profile.columns if c.role in ("dimension", "geography", "label", "identifier", "time")
+            and c.geo not in ("lat", "lon") and c.n_distinct > 1]
+    if first == "where":
+        geo = [c for c in cand if c.role == "geography" or c.geo]
+        return geo[0].name if geo else None
+    m = _WH_DIM.match(t)
+    if not m:
+        return None
+    words = [_strip_possessive(w) for w in _W.findall(m.group(2))][:3]
+    for n in (2, 1):          # "which school district" before "which school"
+        for k in range(min(n, len(words)), 0, -1):
+            phrase = words[:k]
+            ws = {phrase[-1], phrase[-1][:-1] if phrase[-1].endswith("s") and len(phrase[-1]) > 3 else phrase[-1]}
+            for c in cand:
+                toks = _tokens(c.name.replace("_", " ") + " " + c.label)
+                if ws & toks and (k == 1 or set(phrase[:-1]) <= toks | {phrase[-1]}):
+                    return c.name
+    if words and words[0] in _TIME_NOUNS and times:
+        return times[0].name
+    return None
+
+
+_COMPOUND_SPLIT = re.compile(r"\s*(?:,\s*)?(?:\band then\b|\bthen\b|\band\b|\bbut\b|;)\s*", re.I)
+
+
+def _segment_period(piece: str) -> dict[str, int | None]:
+    out: dict[str, int | None] = {"start": None, "end": None, "in": None}
+    m = re.search(r"\bbetween (\d{4})–(\d{4})\b", piece) or re.search(r"\bfrom (\d{4}) (?:to|through|until) (\d{4})\b", piece)
+    if m:
+        out["start"], out["end"] = int(m.group(1)), int(m.group(2))
+        return out
+    m = re.search(r"\b(?:through|thru|until|till|to|up to|by)\s+(?:the end of\s+)?(\d{4})\b", piece)
+    if m:
+        out["end"] = int(m.group(1))
+    m = re.search(r"\b(?:since|from|after|starting in)\s+(\d{4})\b", piece)
+    if m:
+        out["start"] = int(m.group(1))
+    m = re.search(r"\b(?:in|during)\s+(\d{4})\b", piece)
+    if m and out["start"] is None and out["end"] is None:
+        out["in"] = int(m.group(1))
+    return out
+
+
+def compound_segments(text: str) -> list[dict[str, Any]]:
+    """ "rose through 2022 and fell in 2023" → two parts, each with a direction and a period.
+
+    Pieces without a change verb ("Downtown and Midtown") join the piece before them; a part
+    with both an up and a down verb is ambiguous, and the claim is then not split."""
+    low = re.sub(r"\bbetween (\d{4}) and (\d{4})\b", r"between \1–\2", text.replace("’", "'"), flags=re.I)
+    pieces = [p for p in _COMPOUND_SPLIT.split(low) if p.strip()]
+    merged: list[str] = []
+    for p in pieces:
+        ws = set(_W.findall(p.lower()))
+        if ws & CHANGE or not merged:
+            merged.append(p)
+        else:
+            merged[-1] += " and " + p
+    segs = []
+    for p in merged:
+        ws = _W.findall(p.lower())
+        up = [w for w in ws if w in UP and w in CHANGE]
+        down = [w for w in ws if w in DOWN and w in CHANGE]
+        if bool(up) == bool(down):
+            if not up and not down and segs:
+                continue
+            return []
+        segs.append({"text": p.strip(" ,.?"), "direction": "up" if up else "down", **_segment_period(p.lower())})
+    return segs if len(segs) >= 2 else []
+
+
 def parse(text: str | None, table: Table, profile: Profile) -> Claim | None:
     """Parse a claim against a table. None when there is no claim."""
     if not text or not text.strip():
@@ -443,10 +535,15 @@ def parse(text: str | None, table: Table, profile: Profile) -> Claim | None:
         c.at_year = yrs[0]
     c.every = bool(_has(t, EVERY_CUES))
     _stated_number(c, text, set(yrs))
+    times = profile.times
+    if c.question:
+        c.answer_dim = _answer_dim(text, profile)
+        if c.answer_dim and (not times or c.answer_dim != times[0].name):
+            # "Which district … in 2024?": the year filters the rows; it is not a series to answer about
+            c.entities = [e for e in c.entities if not (times and e.column == times[0].name)]
 
     # a year on the time axis named as the subject: "2023 was the warmest year"
-    times = profile.times
-    if c.at_year and not c.entities and times:
+    if c.at_year and not c.entities and times and not c.answer_dim:
         tcol = times[0]
         raw = next((v for v in table.column(tcol.name) if v and v.strip().startswith(str(c.at_year))), None)
         if raw is not None:
@@ -582,6 +679,8 @@ def parse(text: str | None, table: Table, profile: Profile) -> Claim | None:
         c.extreme = "more" if c.extreme == "most" else "less"
     if c.kind == "level" and not c.number_op:
         c.number_op = "≈"
+    if c.kind == "trend" and not c.axis:
+        c.segments = compound_segments(text)
     return c
 
 

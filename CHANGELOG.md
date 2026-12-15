@@ -7,6 +7,37 @@ All notable changes to vizier are recorded here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+- **The "A sentence" option no longer splices series together.** On a table with a
+  series column (`examples/rent-trends.csv`) it wrote "rose from $1,290 in 2019 to
+  $2,640 in 2024": Northside's start and Downtown's end. The sentence now describes
+  one series at a time on its own numbers — the claimed series, or without a claim
+  the leader and the last — with its rank in the latest period ("In Downtown, the
+  highest of 4 districts in 2024, median rent rose from $1,850 in 2019 to $2,640 in
+  2024, up $790 (43%)"). Rows that share a period with nothing to tell them apart
+  are averaged, and the sentence says so. A range sentence names each row by enough
+  of its keys to identify it.
+- **Questions are answered over the dimension they ask about.** "Which district had
+  the highest rent in 2024?" answered about years ("2024 has the highest median
+  rent, $1,888"); it now answers "Downtown has the highest median rent in 2024,
+  $2,640 (1st of 4 districts; next: Midtown, $2,030)". The claim parse carries
+  `answer_dim`: "which/what <dimension>", "where" (the geography) and "when" (the
+  time column). A year in the question filters the rows: "in 2024" is the whole
+  year (a total or an average of monthly rows), "since 2020" and "between 2020 and
+  2022" rank the total (counts) or the average (levels) over the period, labelled
+  as such. Values named outside the asked dimension filter too ("When was
+  Downtown's rent highest?"). A value that summarizes several rows says so ("the
+  median across 4 districts").
+- **Compound trend claims are checked part by part.** "Overdose deaths in Franklin
+  County rose through 2022 and fell in 2023" was read as one change from Jan 2022
+  to Jan 2023 and came out not supported (show-bench `overdose-suppressed`). Each
+  part now gets its own direction and period, monthly rows are compared as annual
+  totals (or averages) when the claim talks in years, and every part is reported:
+  505 in 2020 to 653 in 2022, then 629 in 2023 — supported. A year with
+  suppressed months has a total that is only a floor; a part that depends on it is
+  "can't tell" unless the floor already decides it. show-bench headline 0.973 →
+  0.976.
+
 ## [0.5.0] — 2026-12-15
 
 The release that recenters vizier on its job — explore a table, show a finding,

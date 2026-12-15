@@ -435,10 +435,11 @@ def rank_forms(profile: Profile, claim: str | None = None, *,
                     {"x": T.name, "y": series.name if series else None, "value": m0.name})
         if s > 1 and "Part-to-whole" in fams:
             add("stacked-area", 88, "The claim is about composition over time: stacked area shows the total and its parts.", roles)
+        sroles = {"values": [m0.name], "time": T.name, **({"series": series.name} if series else {})}
         if nt <= 4 and s == 1:
-            add("sentence", 75, f"Only {nt} points: a sentence can carry the change exactly.", {"values": [m0.name], "time": T.name})
+            add("sentence", 75, f"Only {nt} points: a sentence can carry the change exactly.", sroles)
         else:
-            add("sentence", 30, "A one-line summary of the change, for alt text or the lede.", {"values": [m0.name], "time": T.name})
+            add("sentence", 30, "A one-line summary of the change, for alt text or the lede.", sroles)
         add("table", 55 if nt <= 8 else 35, "The values for lookup.", {"columns": None})
         return _finish(opts, fams, relationship), f
 
