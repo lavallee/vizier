@@ -1,0 +1,106 @@
+{
+ "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
+ "title": "Jobs by region and sector",
+ "data": {
+  "values": [
+   {
+    "region": "North",
+    "sector": "Farming",
+    "jobs": 51
+   },
+   {
+    "region": "North",
+    "sector": "Manufacturing",
+    "jobs": 29
+   },
+   {
+    "region": "North",
+    "sector": "Retail",
+    "jobs": 60
+   },
+   {
+    "region": "North",
+    "sector": "Services",
+    "jobs": 16
+   },
+   {
+    "region": "South",
+    "sector": "Farming",
+    "jobs": 19
+   },
+   {
+    "region": "South",
+    "sector": "Manufacturing",
+    "jobs": 78
+   },
+   {
+    "region": "South",
+    "sector": "Retail",
+    "jobs": 22
+   },
+   {
+    "region": "South",
+    "sector": "Services",
+    "jobs": 56
+   },
+   {
+    "region": "East",
+    "sector": "Farming",
+    "jobs": 84
+   },
+   {
+    "region": "East",
+    "sector": "Manufacturing",
+    "jobs": 17
+   },
+   {
+    "region": "East",
+    "sector": "Retail",
+    "jobs": 74
+   },
+   {
+    "region": "East",
+    "sector": "Services",
+    "jobs": 37
+   },
+   {
+    "region": "West",
+    "sector": "Farming",
+    "jobs": 14
+   },
+   {
+    "region": "West",
+    "sector": "Manufacturing",
+    "jobs": 21
+   },
+   {
+    "region": "West",
+    "sector": "Retail",
+    "jobs": 65
+   },
+   {
+    "region": "West",
+    "sector": "Services",
+    "jobs": 63
+   }
+  ]
+ },
+ "mark": "bar",
+ "encoding": {
+  "y": {
+   "field": "region",
+   "type": "nominal",
+   "sort": "-x",
+   "title": null
+  },
+  "x": {
+   "field": "jobs",
+   "type": "quantitative",
+   "title": "Jobs (thousands)"
+  },
+  "color": {
+   "field": "sector",
+   "type": "nominal"
+  }
+ }
+}

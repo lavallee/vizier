@@ -1,0 +1,204 @@
+{
+ "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
+ "title": "Median income by tract",
+ "data": {
+  "values": [
+   {
+    "tract": "T0",
+    "decile": 9,
+    "income": 81429,
+    "row": 0,
+    "col": 0
+   },
+   {
+    "tract": "T1",
+    "decile": 7,
+    "income": 82294,
+    "row": 0,
+    "col": 1
+   },
+   {
+    "tract": "T2",
+    "decile": 7,
+    "income": 43570,
+    "row": 0,
+    "col": 2
+   },
+   {
+    "tract": "T3",
+    "decile": 8,
+    "income": 113137,
+    "row": 0,
+    "col": 3
+   },
+   {
+    "tract": "T4",
+    "decile": 7,
+    "income": 38158,
+    "row": 0,
+    "col": 4
+   },
+   {
+    "tract": "T5",
+    "decile": 4,
+    "income": 38827,
+    "row": 1,
+    "col": 0
+   },
+   {
+    "tract": "T6",
+    "decile": 4,
+    "income": 87753,
+    "row": 1,
+    "col": 1
+   },
+   {
+    "tract": "T7",
+    "decile": 3,
+    "income": 44408,
+    "row": 1,
+    "col": 2
+   },
+   {
+    "tract": "T8",
+    "decile": 6,
+    "income": 108738,
+    "row": 1,
+    "col": 3
+   },
+   {
+    "tract": "T9",
+    "decile": 1,
+    "income": 43419,
+    "row": 1,
+    "col": 4
+   },
+   {
+    "tract": "T10",
+    "decile": 1,
+    "income": 104289,
+    "row": 2,
+    "col": 0
+   },
+   {
+    "tract": "T11",
+    "decile": 3,
+    "income": 100335,
+    "row": 2,
+    "col": 1
+   },
+   {
+    "tract": "T12",
+    "decile": 2,
+    "income": 77659,
+    "row": 2,
+    "col": 2
+   },
+   {
+    "tract": "T13",
+    "decile": 10,
+    "income": 33342,
+    "row": 2,
+    "col": 3
+   },
+   {
+    "tract": "T14",
+    "decile": 2,
+    "income": 57256,
+    "row": 2,
+    "col": 4
+   },
+   {
+    "tract": "T15",
+    "decile": 10,
+    "income": 79313,
+    "row": 3,
+    "col": 0
+   },
+   {
+    "tract": "T16",
+    "decile": 3,
+    "income": 113153,
+    "row": 3,
+    "col": 1
+   },
+   {
+    "tract": "T17",
+    "decile": 5,
+    "income": 75533,
+    "row": 3,
+    "col": 2
+   },
+   {
+    "tract": "T18",
+    "decile": 10,
+    "income": 77731,
+    "row": 3,
+    "col": 3
+   },
+   {
+    "tract": "T19",
+    "decile": 8,
+    "income": 46101,
+    "row": 3,
+    "col": 4
+   },
+   {
+    "tract": "T20",
+    "decile": 2,
+    "income": 93972,
+    "row": 4,
+    "col": 0
+   },
+   {
+    "tract": "T21",
+    "decile": 8,
+    "income": 92966,
+    "row": 4,
+    "col": 1
+   },
+   {
+    "tract": "T22",
+    "decile": 8,
+    "income": 70875,
+    "row": 4,
+    "col": 2
+   },
+   {
+    "tract": "T23",
+    "decile": 2,
+    "income": 48889,
+    "row": 4,
+    "col": 3
+   },
+   {
+    "tract": "T24",
+    "decile": 2,
+    "income": 74909,
+    "row": 4,
+    "col": 4
+   }
+  ]
+ },
+ "mark": "rect",
+ "encoding": {
+  "x": {
+   "field": "col",
+   "type": "ordinal",
+   "title": null
+  },
+  "y": {
+   "field": "row",
+   "type": "ordinal",
+   "title": null
+  },
+  "color": {
+   "field": "income",
+   "type": "quantitative",
+   "title": "Median income ($)",
+   "scale": {
+    "scheme": "rainbow"
+   }
+  }
+ }
+}

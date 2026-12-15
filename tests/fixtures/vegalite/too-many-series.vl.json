@@ -1,0 +1,566 @@
+{
+ "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
+ "title": "Unemployment by county",
+ "data": {
+  "values": [
+   {
+    "year": "2015",
+    "county": "County 01",
+    "rate_pct": 3.4
+   },
+   {
+    "year": "2015",
+    "county": "County 02",
+    "rate_pct": 3.5
+   },
+   {
+    "year": "2015",
+    "county": "County 03",
+    "rate_pct": 5.5
+   },
+   {
+    "year": "2015",
+    "county": "County 04",
+    "rate_pct": 8.0
+   },
+   {
+    "year": "2015",
+    "county": "County 05",
+    "rate_pct": 3.7
+   },
+   {
+    "year": "2015",
+    "county": "County 06",
+    "rate_pct": 4.3
+   },
+   {
+    "year": "2015",
+    "county": "County 07",
+    "rate_pct": 6.8
+   },
+   {
+    "year": "2015",
+    "county": "County 08",
+    "rate_pct": 8.7
+   },
+   {
+    "year": "2015",
+    "county": "County 09",
+    "rate_pct": 6.5
+   },
+   {
+    "year": "2015",
+    "county": "County 10",
+    "rate_pct": 5.4
+   },
+   {
+    "year": "2015",
+    "county": "County 11",
+    "rate_pct": 8.9
+   },
+   {
+    "year": "2015",
+    "county": "County 12",
+    "rate_pct": 3.3
+   },
+   {
+    "year": "2016",
+    "county": "County 01",
+    "rate_pct": 8.2
+   },
+   {
+    "year": "2016",
+    "county": "County 02",
+    "rate_pct": 4.7
+   },
+   {
+    "year": "2016",
+    "county": "County 03",
+    "rate_pct": 3.9
+   },
+   {
+    "year": "2016",
+    "county": "County 04",
+    "rate_pct": 3.7
+   },
+   {
+    "year": "2016",
+    "county": "County 05",
+    "rate_pct": 4.9
+   },
+   {
+    "year": "2016",
+    "county": "County 06",
+    "rate_pct": 7.9
+   },
+   {
+    "year": "2016",
+    "county": "County 07",
+    "rate_pct": 4.1
+   },
+   {
+    "year": "2016",
+    "county": "County 08",
+    "rate_pct": 6.5
+   },
+   {
+    "year": "2016",
+    "county": "County 09",
+    "rate_pct": 6.8
+   },
+   {
+    "year": "2016",
+    "county": "County 10",
+    "rate_pct": 5.2
+   },
+   {
+    "year": "2016",
+    "county": "County 11",
+    "rate_pct": 6.3
+   },
+   {
+    "year": "2016",
+    "county": "County 12",
+    "rate_pct": 3.4
+   },
+   {
+    "year": "2017",
+    "county": "County 01",
+    "rate_pct": 3.4
+   },
+   {
+    "year": "2017",
+    "county": "County 02",
+    "rate_pct": 4.2
+   },
+   {
+    "year": "2017",
+    "county": "County 03",
+    "rate_pct": 7.1
+   },
+   {
+    "year": "2017",
+    "county": "County 04",
+    "rate_pct": 5.6
+   },
+   {
+    "year": "2017",
+    "county": "County 05",
+    "rate_pct": 4.9
+   },
+   {
+    "year": "2017",
+    "county": "County 06",
+    "rate_pct": 6.5
+   },
+   {
+    "year": "2017",
+    "county": "County 07",
+    "rate_pct": 5.7
+   },
+   {
+    "year": "2017",
+    "county": "County 08",
+    "rate_pct": 4.8
+   },
+   {
+    "year": "2017",
+    "county": "County 09",
+    "rate_pct": 7.8
+   },
+   {
+    "year": "2017",
+    "county": "County 10",
+    "rate_pct": 7.2
+   },
+   {
+    "year": "2017",
+    "county": "County 11",
+    "rate_pct": 4.5
+   },
+   {
+    "year": "2017",
+    "county": "County 12",
+    "rate_pct": 6.4
+   },
+   {
+    "year": "2018",
+    "county": "County 01",
+    "rate_pct": 6.2
+   },
+   {
+    "year": "2018",
+    "county": "County 02",
+    "rate_pct": 8.3
+   },
+   {
+    "year": "2018",
+    "county": "County 03",
+    "rate_pct": 7.4
+   },
+   {
+    "year": "2018",
+    "county": "County 04",
+    "rate_pct": 4.7
+   },
+   {
+    "year": "2018",
+    "county": "County 05",
+    "rate_pct": 8.9
+   },
+   {
+    "year": "2018",
+    "county": "County 06",
+    "rate_pct": 3.7
+   },
+   {
+    "year": "2018",
+    "county": "County 07",
+    "rate_pct": 5.5
+   },
+   {
+    "year": "2018",
+    "county": "County 08",
+    "rate_pct": 7.5
+   },
+   {
+    "year": "2018",
+    "county": "County 09",
+    "rate_pct": 3.9
+   },
+   {
+    "year": "2018",
+    "county": "County 10",
+    "rate_pct": 5.9
+   },
+   {
+    "year": "2018",
+    "county": "County 11",
+    "rate_pct": 3.2
+   },
+   {
+    "year": "2018",
+    "county": "County 12",
+    "rate_pct": 7.0
+   },
+   {
+    "year": "2019",
+    "county": "County 01",
+    "rate_pct": 7.6
+   },
+   {
+    "year": "2019",
+    "county": "County 02",
+    "rate_pct": 6.4
+   },
+   {
+    "year": "2019",
+    "county": "County 03",
+    "rate_pct": 8.3
+   },
+   {
+    "year": "2019",
+    "county": "County 04",
+    "rate_pct": 4.9
+   },
+   {
+    "year": "2019",
+    "county": "County 05",
+    "rate_pct": 7.2
+   },
+   {
+    "year": "2019",
+    "county": "County 06",
+    "rate_pct": 6.6
+   },
+   {
+    "year": "2019",
+    "county": "County 07",
+    "rate_pct": 6.5
+   },
+   {
+    "year": "2019",
+    "county": "County 08",
+    "rate_pct": 5.7
+   },
+   {
+    "year": "2019",
+    "county": "County 09",
+    "rate_pct": 8.0
+   },
+   {
+    "year": "2019",
+    "county": "County 10",
+    "rate_pct": 8.7
+   },
+   {
+    "year": "2019",
+    "county": "County 11",
+    "rate_pct": 5.8
+   },
+   {
+    "year": "2019",
+    "county": "County 12",
+    "rate_pct": 7.0
+   },
+   {
+    "year": "2020",
+    "county": "County 01",
+    "rate_pct": 3.4
+   },
+   {
+    "year": "2020",
+    "county": "County 02",
+    "rate_pct": 7.2
+   },
+   {
+    "year": "2020",
+    "county": "County 03",
+    "rate_pct": 6.9
+   },
+   {
+    "year": "2020",
+    "county": "County 04",
+    "rate_pct": 9.0
+   },
+   {
+    "year": "2020",
+    "county": "County 05",
+    "rate_pct": 7.9
+   },
+   {
+    "year": "2020",
+    "county": "County 06",
+    "rate_pct": 4.7
+   },
+   {
+    "year": "2020",
+    "county": "County 07",
+    "rate_pct": 5.3
+   },
+   {
+    "year": "2020",
+    "county": "County 08",
+    "rate_pct": 7.0
+   },
+   {
+    "year": "2020",
+    "county": "County 09",
+    "rate_pct": 3.1
+   },
+   {
+    "year": "2020",
+    "county": "County 10",
+    "rate_pct": 5.8
+   },
+   {
+    "year": "2020",
+    "county": "County 11",
+    "rate_pct": 4.0
+   },
+   {
+    "year": "2020",
+    "county": "County 12",
+    "rate_pct": 3.7
+   },
+   {
+    "year": "2021",
+    "county": "County 01",
+    "rate_pct": 3.4
+   },
+   {
+    "year": "2021",
+    "county": "County 02",
+    "rate_pct": 7.6
+   },
+   {
+    "year": "2021",
+    "county": "County 03",
+    "rate_pct": 3.8
+   },
+   {
+    "year": "2021",
+    "county": "County 04",
+    "rate_pct": 4.5
+   },
+   {
+    "year": "2021",
+    "county": "County 05",
+    "rate_pct": 5.3
+   },
+   {
+    "year": "2021",
+    "county": "County 06",
+    "rate_pct": 8.2
+   },
+   {
+    "year": "2021",
+    "county": "County 07",
+    "rate_pct": 3.5
+   },
+   {
+    "year": "2021",
+    "county": "County 08",
+    "rate_pct": 5.7
+   },
+   {
+    "year": "2021",
+    "county": "County 09",
+    "rate_pct": 6.3
+   },
+   {
+    "year": "2021",
+    "county": "County 10",
+    "rate_pct": 8.3
+   },
+   {
+    "year": "2021",
+    "county": "County 11",
+    "rate_pct": 7.9
+   },
+   {
+    "year": "2021",
+    "county": "County 12",
+    "rate_pct": 8.2
+   },
+   {
+    "year": "2022",
+    "county": "County 01",
+    "rate_pct": 4.7
+   },
+   {
+    "year": "2022",
+    "county": "County 02",
+    "rate_pct": 5.5
+   },
+   {
+    "year": "2022",
+    "county": "County 03",
+    "rate_pct": 5.2
+   },
+   {
+    "year": "2022",
+    "county": "County 04",
+    "rate_pct": 8.3
+   },
+   {
+    "year": "2022",
+    "county": "County 05",
+    "rate_pct": 8.7
+   },
+   {
+    "year": "2022",
+    "county": "County 06",
+    "rate_pct": 3.9
+   },
+   {
+    "year": "2022",
+    "county": "County 07",
+    "rate_pct": 4.1
+   },
+   {
+    "year": "2022",
+    "county": "County 08",
+    "rate_pct": 4.4
+   },
+   {
+    "year": "2022",
+    "county": "County 09",
+    "rate_pct": 4.4
+   },
+   {
+    "year": "2022",
+    "county": "County 10",
+    "rate_pct": 5.9
+   },
+   {
+    "year": "2022",
+    "county": "County 11",
+    "rate_pct": 6.5
+   },
+   {
+    "year": "2022",
+    "county": "County 12",
+    "rate_pct": 4.6
+   },
+   {
+    "year": "2023",
+    "county": "County 01",
+    "rate_pct": 3.0
+   },
+   {
+    "year": "2023",
+    "county": "County 02",
+    "rate_pct": 5.5
+   },
+   {
+    "year": "2023",
+    "county": "County 03",
+    "rate_pct": 5.2
+   },
+   {
+    "year": "2023",
+    "county": "County 04",
+    "rate_pct": 6.4
+   },
+   {
+    "year": "2023",
+    "county": "County 05",
+    "rate_pct": 8.7
+   },
+   {
+    "year": "2023",
+    "county": "County 06",
+    "rate_pct": 7.1
+   },
+   {
+    "year": "2023",
+    "county": "County 07",
+    "rate_pct": 6.1
+   },
+   {
+    "year": "2023",
+    "county": "County 08",
+    "rate_pct": 6.7
+   },
+   {
+    "year": "2023",
+    "county": "County 09",
+    "rate_pct": 7.1
+   },
+   {
+    "year": "2023",
+    "county": "County 10",
+    "rate_pct": 3.3
+   },
+   {
+    "year": "2023",
+    "county": "County 11",
+    "rate_pct": 8.4
+   },
+   {
+    "year": "2023",
+    "county": "County 12",
+    "rate_pct": 7.7
+   }
+  ]
+ },
+ "mark": "line",
+ "encoding": {
+  "x": {
+   "field": "year",
+   "type": "temporal",
+   "timeUnit": "utcyear",
+   "title": null
+  },
+  "y": {
+   "field": "rate_pct",
+   "type": "quantitative",
+   "title": "Unemployment rate (%)"
+  },
+  "color": {
+   "field": "county",
+   "type": "nominal"
+  }
+ }
+}

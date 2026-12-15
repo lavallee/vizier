@@ -211,8 +211,19 @@ claude mcp add vizier -- vizier mcp
 
 Tools: `explore`, `show`, `recommend_form`, `implementation_guide`, `list_patterns`, `get_pattern`,
 `analyze_artifact`, `validate_palette`, `suggest_palette`, `suggest_ramp`, `ink_on`,
-`check_contrast`, plus corpus query (`search`, `find_similar`, `list_rubrics`, …).
+`check_contrast`, `review_chart_spec`, plus corpus query (`search`, `find_similar`, `list_rubrics`, …).
 Setup + troubleshooting: [docs/mcp-setup.md](docs/mcp-setup.md).
+
+### A graphics desk for agent-made charts (Vega-Lite)
+
+When an agent builds a chart in Vega-Lite or Altair, `review_chart_spec` (CLI:
+`vizier review-spec chart.vl.json [--data rows.csv] [--claim "..."]`) checks the spec
+deterministically — wrong form for the data, bars off zero, dual axes, missing titles and
+units, unsorted bars, too many colored series, rainbow color on ordered data, ambiguous
+aggregation, dates typed as categories — and returns each finding with an RFC 6902 JSON
+Patch, the fully patched spec, and the forms vizier would draw instead (`vizier/spec-review/v1`).
+The other direction: `vizier show TABLE --format vega-lite` emits a Vega-Lite v5 spec per
+drawn chart, carrying vizier's defaults, that reviews clean.
 
 ## Chart pattern library + reader
 

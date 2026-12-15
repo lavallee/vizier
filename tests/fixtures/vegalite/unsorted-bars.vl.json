@@ -1,0 +1,45 @@
+{
+ "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
+ "title": "Library visits by branch",
+ "data": {
+  "values": [
+   {
+    "branch": "Central",
+    "visits": 5200
+   },
+   {
+    "branch": "Eastgate",
+    "visits": 1800
+   },
+   {
+    "branch": "Hillcrest",
+    "visits": 2600
+   },
+   {
+    "branch": "Oakwood",
+    "visits": 900
+   },
+   {
+    "branch": "Riverside",
+    "visits": 3100
+   },
+   {
+    "branch": "Westfield",
+    "visits": 1500
+   }
+  ]
+ },
+ "mark": "bar",
+ "encoding": {
+  "x": {
+   "field": "branch",
+   "type": "nominal",
+   "title": null
+  },
+  "y": {
+   "field": "visits",
+   "type": "quantitative",
+   "title": "Visits per week"
+  }
+ }
+}

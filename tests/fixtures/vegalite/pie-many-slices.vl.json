@@ -1,0 +1,54 @@
+{
+ "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
+ "title": "Where the budget goes",
+ "data": {
+  "values": [
+   {
+    "dept": "Police",
+    "share": 22
+   },
+   {
+    "dept": "Schools",
+    "share": 25
+   },
+   {
+    "dept": "Roads",
+    "share": 12
+   },
+   {
+    "dept": "Parks",
+    "share": 6
+   },
+   {
+    "dept": "Health",
+    "share": 14
+   },
+   {
+    "dept": "Library",
+    "share": 4
+   },
+   {
+    "dept": "Transit",
+    "share": 10
+   },
+   {
+    "dept": "Housing",
+    "share": 7
+   }
+  ]
+ },
+ "mark": {
+  "type": "arc",
+  "innerRadius": 40
+ },
+ "encoding": {
+  "theta": {
+   "field": "share",
+   "type": "quantitative"
+  },
+  "color": {
+   "field": "dept",
+   "type": "nominal"
+  }
+ }
+}

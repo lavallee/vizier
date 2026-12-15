@@ -5,6 +5,25 @@ All notable changes to vizier are recorded here. The format follows
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html). See
 [RELEASING.md](RELEASING.md) for the release process.
 
+## [Unreleased]
+
+### Added
+- **`vizier review-spec` / MCP `review_chart_spec`: a graphics desk for
+  agent-made charts.** Deterministic, spec-level review of a Vega-Lite spec
+  (Altair's `to_dict()` included): wrong form for the data, bars/areas off
+  zero, dual axes, missing titles/axis titles/units, unsorted bars, too many
+  colored series, categorical or rainbow color on ordered data, legend where
+  direct labels would do, ambiguous aggregation, dates typed nominal,
+  unlabelled log scales. Each finding carries an RFC 6902 JSON Patch; the
+  result (`vizier/spec-review/v1`) also has the fully patched spec and, when
+  the form is wrong, the forms vizier's ranker would draw instead. A
+  stdlib JSON Patch applier ships as `vizier.jsonpatch`.
+- **`vizier show --format vega-lite`** emits a Vega-Lite v5 spec per drawn
+  chart (inline data; titles, units, zero-baseline policy, end-of-line
+  labels, muted grid, validated colors, source and notes as a caption). The
+  test suite validates the output against the vendored Vega-Lite v5 schema
+  and checks it reviews clean. MCP `show` takes `include_vega_lite`.
+
 ## [0.4.1] — 2026-12-12
 
 ### Added

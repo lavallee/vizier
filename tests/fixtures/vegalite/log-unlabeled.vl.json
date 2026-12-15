@@ -1,0 +1,104 @@
+{
+ "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
+ "title": "Cases grew exponentially",
+ "data": {
+  "values": [
+   {
+    "day": "2020-03-01",
+    "cases": 13
+   },
+   {
+    "day": "2020-03-02",
+    "cases": 16
+   },
+   {
+    "day": "2020-03-03",
+    "cases": 21
+   },
+   {
+    "day": "2020-03-04",
+    "cases": 28
+   },
+   {
+    "day": "2020-03-05",
+    "cases": 37
+   },
+   {
+    "day": "2020-03-06",
+    "cases": 48
+   },
+   {
+    "day": "2020-03-07",
+    "cases": 62
+   },
+   {
+    "day": "2020-03-08",
+    "cases": 81
+   },
+   {
+    "day": "2020-03-09",
+    "cases": 106
+   },
+   {
+    "day": "2020-03-10",
+    "cases": 137
+   },
+   {
+    "day": "2020-03-11",
+    "cases": 179
+   },
+   {
+    "day": "2020-03-12",
+    "cases": 232
+   },
+   {
+    "day": "2020-03-13",
+    "cases": 302
+   },
+   {
+    "day": "2020-03-14",
+    "cases": 393
+   },
+   {
+    "day": "2020-03-15",
+    "cases": 511
+   },
+   {
+    "day": "2020-03-16",
+    "cases": 665
+   },
+   {
+    "day": "2020-03-17",
+    "cases": 865
+   },
+   {
+    "day": "2020-03-18",
+    "cases": 1124
+   },
+   {
+    "day": "2020-03-19",
+    "cases": 1461
+   },
+   {
+    "day": "2020-03-20",
+    "cases": 1900
+   }
+  ]
+ },
+ "mark": "line",
+ "encoding": {
+  "x": {
+   "field": "day",
+   "type": "temporal",
+   "title": null
+  },
+  "y": {
+   "field": "cases",
+   "type": "quantitative",
+   "title": "Cases",
+   "scale": {
+    "type": "log"
+   }
+  }
+ }
+}

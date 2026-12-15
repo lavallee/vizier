@@ -449,8 +449,9 @@ def guide_cmd(
 @click.option("--label", "label_col", default=None, help="Column that names each row (points, bars).")
 @click.option("--out", "out_dir", default=None, type=click.Path(file_okay=False),
               help="Output directory (default: ./vizier-show-<table name>).")
-@click.option("--format", "fmt", type=click.Choice(["html", "svg", "datawrapper", "spec"]), default="html",
-              help="html (page + SVGs), svg (print SVG paths), datawrapper (build it there), spec (neutral JSON).")
+@click.option("--format", "fmt", type=click.Choice(["html", "svg", "datawrapper", "spec", "vega-lite"]), default="html",
+              help="html (page + SVGs), svg (print SVG paths), datawrapper (build it there), spec (neutral JSON), "
+                   "vega-lite (a Vega-Lite v5 spec per drawn chart; with --out, also NN-form.vl.json files).")
 @click.option("--top", default=3, type=int, help="How many ranked options to draw.")
 @click.option("--caveats", default=None, type=click.Path(exists=True, dir_okay=False),
               help="JSON list of {effect, misuse, instead}; placed in the figure notes.")
@@ -497,7 +498,7 @@ def show_cmd(table, claim, x, y, series, facet, label_col, out_dir, fmt, top, ca
         k, v = a.split("=", 1)
         ann[k.strip()] = v.strip()
     overrides = {"x": x, "y": y, "series": series or facet, "label": label_col}
-    write = fmt != "spec" or out_dir
+    write = fmt not in ("spec", "vega-lite") or out_dir
     out = Path(out_dir) if out_dir else (Path(f"vizier-show-{Path(table).stem}") if write else None)
     client = None
     if fmt == "datawrapper" and dry_run:
@@ -515,6 +516,17 @@ def show_cmd(table, claim, x, y, series, facet, label_col, out_dir, fmt, top, ca
         return
     if fmt == "spec":
         click.echo(_json.dumps(_neutral_spec(r), indent=2, ensure_ascii=False, default=str))
+        return
+    if fmt == "vega-lite":
+        from .show import vegalite as VL
+        bundle = VL.from_show(r, table, width=width, zero=zero, datapackage=datapackage)
+        if out:
+            for s_ in bundle["specs"]:
+                stem = f"{s_['rank']:02d}-{s_['form']}" + (f"-{s_['variant']}" if s_.get("variant") else "")
+                (out / f"{stem}.vl.json").write_text(_json.dumps(s_["vega_lite"], indent=2, ensure_ascii=False),
+                                                    encoding="utf-8")
+                s_["file"] = str(out / f"{stem}.vl.json")
+        click.echo(_json.dumps(bundle, indent=2, ensure_ascii=False, default=str))
         return
     click.echo(_format_show(r, fmt))
 
@@ -580,6 +592,52 @@ def _format_show(r: dict, fmt: str) -> str:
         for sk in dw.get("skipped") or []:
             lines.append(f"  (skipped {sk['form']}: {sk['why']})")
     return "\n".join(lines)
+
+
+@main.command("review-spec")
+@click.argument("spec", type=click.Path(exists=True, dir_okay=False))
+@click.option("--data", "data", default=None, type=click.Path(exists=True, dir_okay=False),
+              help="CSV/JSON rows the chart draws (default: the spec's inline values or local url).")
+@click.option("--claim", default=None, help="The claim or question the chart should serve.")
+@click.option("--json", "as_json", is_flag=True, default=False, help="Print the vizier/spec-review/v1 JSON.")
+@click.option("--write-fixed", "write_fixed", default=None, type=click.Path(dir_okay=False),
+              help="Write the spec with every patch applied (re-reviewed after each) to this path.")
+def review_spec_cmd(spec, data, claim, as_json, write_fixed):
+    """Review a Vega-Lite spec someone else made, and say how to fix it.
+
+    Deterministic, spec-level checks: wrong form for the data (a line over
+    categories, a pie with too many slices or no whole, stacked segments that
+    can't be compared), bars or areas off a zero baseline, dual axes, missing
+    titles, axis titles and units, unsorted bars, too many colored series,
+    categorical or rainbow color on ordered data, a legend where labels would
+    do, ambiguous aggregation, dates typed as categories, an unlabelled log
+    scale. Each finding carries an RFC 6902 JSON Patch against the spec. No
+    model, no network.
+
+    \b
+        vizier review-spec chart.vl.json
+        vizier review-spec chart.vl.json --data rows.csv --claim "Rents rose fastest downtown"
+        vizier review-spec chart.vl.json --json --write-fixed fixed.vl.json
+    """
+    import json as _json
+    from pathlib import Path
+
+    from .analyze.spec_review import format_review, review_spec
+
+    try:
+        rep = review_spec(spec, data=data, claim=claim)
+    except (ValueError, OSError) as e:
+        click.echo(f"could not review {spec}: {e}", err=True)
+        sys.exit(2)
+    if write_fixed:
+        Path(write_fixed).write_text(_json.dumps(rep.get("fixed_spec") or _json.loads(Path(spec).read_text()),
+                                                 indent=2, ensure_ascii=False), encoding="utf-8")
+    if as_json:
+        click.echo(_json.dumps(rep, indent=2, ensure_ascii=False, default=str))
+    else:
+        click.echo(format_review(rep))
+        if write_fixed:
+            click.echo(f"wrote {write_fixed}")
 
 
 @main.command("explore")
