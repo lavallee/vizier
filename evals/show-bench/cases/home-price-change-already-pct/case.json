@@ -1,0 +1,29 @@
+{
+  "id": "home-price-change-already-pct",
+  "claim_type": "ranking",
+  "claim": "Austin home prices fell the most over the past year",
+  "domain": "housing (FHFA HPI, 1-year % change by metro)",
+  "messy": [
+    "column is already a percent change (do not transform again)",
+    "negative values"
+  ],
+  "gold": {
+    "top1": [
+      "bar-chart",
+      "dot-plot"
+    ],
+    "emphasis": [
+      "Austin"
+    ],
+    "verdict": "true",
+    "transform": [
+      "none"
+    ],
+    "units": [
+      "%"
+    ],
+    "notes": [],
+    "verdict_evidence": "lowest Austin-Round Rock-Georgetown, TX -3.9%"
+  },
+  "args": []
+}

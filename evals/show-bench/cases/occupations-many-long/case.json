@@ -1,0 +1,39 @@
+{
+  "id": "occupations-many-long",
+  "claim_type": "ranking",
+  "claim": "Home health and personal care aides is the fastest-growing occupation through 2033",
+  "domain": "labor (BLS Employment Projections)",
+  "messy": [
+    "40 categories",
+    "very long category names",
+    "percent change already computed",
+    "claim confuses most jobs added with fastest growth"
+  ],
+  "gold": {
+    "top1": [
+      "bar-chart",
+      "bar-chart:top",
+      "dot-plot"
+    ],
+    "emphasis": [
+      "Home health"
+    ],
+    "verdict": "false",
+    "transform": [
+      "none"
+    ],
+    "units": [
+      "%"
+    ],
+    "notes": [
+      [
+        "too-many-categories",
+        "not shown",
+        "top 15",
+        "other"
+      ]
+    ],
+    "verdict_evidence": "fastest by percent: Wind turbine service technicians 60.1%"
+  },
+  "args": []
+}

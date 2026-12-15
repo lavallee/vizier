@@ -1,0 +1,33 @@
+{
+  "id": "temperature-anomaly-record",
+  "claim_type": "trend",
+  "claim": "2023 was the warmest year on record",
+  "domain": "climate (NASA GISTEMP anomaly vs 1951-1980)",
+  "messy": [
+    "negative and positive values around a baseline",
+    "144 years"
+  ],
+  "gold": {
+    "top1": [
+      "line-chart",
+      "bar-chart",
+      "bar-chart:time"
+    ],
+    "emphasis": [
+      "2023"
+    ],
+    "verdict": "true",
+    "transform": [
+      "none"
+    ],
+    "units": [
+      "°c",
+      "°",
+      "celsius",
+      "degrees"
+    ],
+    "notes": [],
+    "verdict_evidence": "max 2023 1.17"
+  },
+  "args": []
+}

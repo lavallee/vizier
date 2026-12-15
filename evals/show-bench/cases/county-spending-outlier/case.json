@@ -1,0 +1,42 @@
+{
+  "id": "county-spending-outlier",
+  "claim_type": "outlier",
+  "claim": "Loving County spends far more per resident than any other county",
+  "domain": "public finance (county expenditures per capita, Texas)",
+  "messy": [
+    "tiny-population outlier (pop 64)",
+    "per-capita rate beside its denominator"
+  ],
+  "gold": {
+    "top1": [
+      "bar-chart",
+      "dot-plot",
+      "strip-plot",
+      "bar-chart:top"
+    ],
+    "emphasis": [
+      "Loving"
+    ],
+    "verdict": "true",
+    "transform": [
+      "none"
+    ],
+    "units": [
+      "$",
+      "usd",
+      "dollar"
+    ],
+    "notes": [
+      [
+        "small-sample",
+        "small population",
+        "denominator",
+        "small numbers",
+        "few residents",
+        "population"
+      ]
+    ],
+    "verdict_evidence": "Loving 14820 vs next 1509"
+  },
+  "args": []
+}

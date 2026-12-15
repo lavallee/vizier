@@ -30,3 +30,10 @@ sharper rubrics should yield critiques that:
 The first test run comes when the critique emitter exists — not
 before. This scaffold just makes sure we don't have to reinvent it
 at that point.
+
+## show-bench
+
+`show-bench/` is a separate, deterministic benchmark for `vizier show` and
+`vizier explore`. It has 35 table+claim cases with gold forms, verdicts,
+emphasis, transforms, units and required honesty notes, and it is scored
+without a model. See [show-bench/README.md](show-bench/README.md).

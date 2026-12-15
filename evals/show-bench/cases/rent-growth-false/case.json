@@ -1,0 +1,34 @@
+{
+  "id": "rent-growth-false",
+  "claim_type": "growth-rate",
+  "claim": "Austin rents grew faster than Boise rents over the decade",
+  "domain": "housing (ACS median gross rent)",
+  "messy": [
+    "currency strings with $ and commas",
+    "higher level is not faster growth"
+  ],
+  "gold": {
+    "top1": [
+      "line-chart",
+      "slope-chart",
+      "small-multiples"
+    ],
+    "emphasis": [
+      "Austin",
+      "Boise"
+    ],
+    "verdict": "false",
+    "transform": [
+      "index",
+      "percent-change"
+    ],
+    "units": [
+      "%",
+      "index",
+      "=100"
+    ],
+    "notes": [],
+    "verdict_evidence": "Austin +54% ($1050->$1617), Boise +96% ($720->$1411)"
+  },
+  "args": []
+}

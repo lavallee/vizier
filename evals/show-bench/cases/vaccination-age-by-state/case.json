@@ -1,0 +1,37 @@
+{
+  "id": "vaccination-age-by-state",
+  "claim_type": "trend",
+  "claim": "Flu vaccination coverage rises with age in every state",
+  "domain": "health (CDC FluVaxView, coverage % by age and state)",
+  "messy": [
+    "two dimensions, 6 x 8 cells",
+    "age groups as ordered strings",
+    "one suppressed cell"
+  ],
+  "gold": {
+    "top1": [
+      "heatmap",
+      "small-multiples",
+      "small-multiples:bar",
+      "bar-chart:grouped",
+      "line-chart",
+      "dot-plot"
+    ],
+    "verdict": "true",
+    "transform": [
+      "none"
+    ],
+    "units": [
+      "%"
+    ],
+    "notes": [
+      [
+        "missing",
+        "suppressed",
+        "not-plotted"
+      ]
+    ],
+    "verdict_evidence": "adult groups increase in all 8 states"
+  },
+  "args": []
+}

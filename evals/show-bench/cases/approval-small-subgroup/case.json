@@ -1,0 +1,38 @@
+{
+  "id": "approval-small-subgroup",
+  "claim_type": "ranking",
+  "claim": "Approval is highest among Asian American respondents",
+  "domain": "polling (crosstab with subgroup n)",
+  "messy": [
+    "percent strings with %",
+    "one subgroup with n=38"
+  ],
+  "gold": {
+    "top1": [
+      "bar-chart",
+      "dot-plot"
+    ],
+    "emphasis": [
+      "Asian American"
+    ],
+    "verdict": "true",
+    "transform": [
+      "none"
+    ],
+    "units": [
+      "%"
+    ],
+    "notes": [
+      [
+        "small-sample",
+        "sample size",
+        "small sample",
+        "margin of error",
+        "n=38",
+        "few respondents"
+      ]
+    ],
+    "verdict_evidence": "highest Asian American 61% (n=38)"
+  },
+  "args": []
+}

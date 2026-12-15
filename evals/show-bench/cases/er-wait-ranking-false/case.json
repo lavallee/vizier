@@ -1,0 +1,35 @@
+{
+  "id": "er-wait-ranking-false",
+  "claim_type": "ranking",
+  "claim": "Riverside General Hospital has the longest median ER wait",
+  "domain": "health (CMS Hospital Compare, OP-18b)",
+  "messy": [
+    "long category names (up to 52 characters)",
+    "one hospital not reporting"
+  ],
+  "gold": {
+    "top1": [
+      "bar-chart",
+      "dot-plot"
+    ],
+    "emphasis": [
+      "Riverside General"
+    ],
+    "verdict": "false",
+    "transform": [
+      "none"
+    ],
+    "units": [
+      "min"
+    ],
+    "notes": [
+      [
+        "missing",
+        "not reported",
+        "not-plotted"
+      ]
+    ],
+    "verdict_evidence": "longest is University of Northern Valley Health Sciences Center (251 min); Riverside General is 238 min"
+  },
+  "args": []
+}

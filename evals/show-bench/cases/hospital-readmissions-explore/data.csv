@@ -1,0 +1,81 @@
+facility_name,setting,staffed_beds,star_rating,excess_readmission_ratio,readmission_rate_pct
+Hospital 001,Rural,395,3,1.0668,17.9
+Hospital 002,Urban,388,3,0.9429,13.3
+Hospital 003,Urban,413,5,1.101,20.3
+Hospital 004,Urban,432,2,1.0799,17.3
+Hospital 005,Urban,308,4,1.0812,18.3
+Hospital 006,Urban,229,1,1.0089,Not Available
+Hospital 007,Rural,410,4,0.9946,15.1
+Hospital 008,Rural,63,4,1.0879,18.8
+Hospital 009,Urban,255,2,1.0233,14.6
+Hospital 010,Urban,342,2,0.9715,13.3
+Hospital 011,Rural,358,3,1.0733,17.7
+Hospital 012,Urban,355,4,1.0628,18.8
+Hospital 013,Urban,124,4,0.9903,15.7
+Hospital 014,Urban,75,2,1.024,16.7
+Hospital 015,Rural,513,5,1.0344,16.4
+Hospital 016,Rural,252,4,0.9485,14.1
+Hospital 017,Urban,286,5,0.9944,16.7
+Hospital 018,Urban,264,2,0.9087,12.0
+Hospital 019,Urban,161,2,1.02,Not Available
+Hospital 020,Urban,453,3,0.949,14.8
+Hospital 021,Urban,29,3,1.0312,17.9
+Hospital 022,Rural,56,5,1.008,14.7
+Hospital 023,Urban,299,4,0.9966,14.0
+Hospital 024,Urban,168,3,1.0682,18.3
+Hospital 025,Urban,275,5,0.9429,11.7
+Hospital 026,Urban,154,2,1.0153,17.7
+Hospital 027,Rural,266,3,0.9584,15.2
+Hospital 028,Urban,406,4,0.9882,12.9
+Hospital 029,Urban,412,4,0.9834,16.2
+Hospital 030,Urban,443,4,1.0288,17.1
+Hospital 031,Urban,432,4,1.0176,14.7
+Hospital 032,Urban,29,4,0.9592,Not Available
+Hospital 033,Rural,253,5,0.8357,10.7
+Hospital 034,Urban,313,3,1.0369,17.2
+Hospital 035,Urban,308,3,1.0291,17.5
+Hospital 036,Rural,489,5,1.0753,19.5
+Hospital 037,Urban,263,1,1.0939,19.4
+Hospital 038,Urban,66,5,0.974,12.9
+Hospital 039,Rural,542,4,1.1163,20.8
+Hospital 040,Urban,379,4,0.9143,12.1
+Hospital 041,Urban,456,4,0.9418,13.0
+Hospital 042,Urban,295,1,1.1613,21.5
+Hospital 043,Urban,194,2,0.9595,14.0
+Hospital 044,Urban,296,3,0.9233,12.1
+Hospital 045,Urban,407,4,0.9877,Not Available
+Hospital 046,Urban,145,2,0.9621,12.8
+Hospital 047,Urban,91,3,1.0538,16.8
+Hospital 048,Rural,123,3,0.9228,12.2
+Hospital 049,Rural,471,4,1.0189,16.6
+Hospital 050,Rural,26,5,1.0732,18.5
+Hospital 051,Urban,171,5,0.9853,16.1
+Hospital 052,Urban,752,4,1.007,16.1
+Hospital 053,Urban,507,4,1.0115,16.0
+Hospital 054,Urban,360,3,0.9679,14.3
+Hospital 055,Urban,161,4,0.9592,14.4
+Hospital 056,Rural,415,4,0.9929,14.0
+Hospital 057,Urban,244,4,1.1444,21.5
+Hospital 058,Urban,543,2,0.9186,Not Available
+Hospital 059,Urban,476,2,1.0237,17.2
+Hospital 060,Urban,253,3,1.0175,16.3
+Hospital 061,Urban,268,3,1.0071,15.7
+Hospital 062,Urban,324,4,1.0474,15.6
+Hospital 063,Urban,142,4,1.0584,18.0
+Hospital 064,Rural,291,4,1.0158,16.0
+Hospital 065,Rural,365,3,1.0361,15.6
+Hospital 066,Urban,183,3,1.0206,15.7
+Hospital 067,Rural,410,3,0.9893,14.3
+Hospital 068,Rural,317,2,1.0086,15.2
+Hospital 069,Urban,393,5,0.984,14.3
+Hospital 070,Rural,440,3,0.9617,14.1
+Hospital 071,Urban,569,2,0.9716,Not Available
+Hospital 072,Urban,185,4,0.9303,12.2
+Hospital 073,Urban,296,4,0.9251,12.5
+Hospital 074,Urban,231,5,1.0285,16.0
+Hospital 075,Rural,296,4,0.9058,11.9
+Hospital 076,Urban,228,3,0.9492,11.9
+Hospital 077,Urban,156,3,1.0526,19.5
+Hospital 078,Rural,284,2,0.9374,12.7
+Hospital 079,Rural,354,4,0.9421,13.4
+Hospital 080,Urban,582,3,0.9184,12.9

@@ -1,0 +1,46 @@
+{
+  "id": "home-values-county-fips",
+  "claim_type": "geographic",
+  "claim": "Santa Clara County has the highest median home value in California",
+  "domain": "housing (ACS B25077 by county)",
+  "messy": [
+    "zero-padded 5-digit county FIPS",
+    "58 counties",
+    "no outlines"
+  ],
+  "gold": {
+    "top1": [
+      "bar-chart",
+      "bar-chart:top",
+      "dot-plot",
+      "strip-plot"
+    ],
+    "emphasis": [
+      "Santa Clara"
+    ],
+    "verdict": "true",
+    "transform": [
+      "none"
+    ],
+    "units": [
+      "$",
+      "usd",
+      "dollar"
+    ],
+    "notes": [
+      [
+        "geometry",
+        "outlines",
+        "--geometry",
+        "geojson"
+      ],
+      [
+        "too-many-categories",
+        "not shown",
+        "other"
+      ]
+    ],
+    "verdict_evidence": "top Santa Clara County 1,560,000"
+  },
+  "args": []
+}

@@ -1,0 +1,52 @@
+state,region,adult_obesity_pct
+Alabama,South,37.6
+Alaska,West,29.2
+Arizona,West,36.7
+Arkansas,South,37.6
+California,West,29.9
+Colorado,West,30.4
+Connecticut,Northeast,28.9
+Delaware,South,35.0
+District of Columbia,South,37.6
+Florida,South,35.6
+Georgia,South,38.2
+Hawaii,West,29.1
+Idaho,West,25.8
+Illinois,Midwest,32.2
+Indiana,Midwest,33.2
+Iowa,Midwest,30.8
+Kansas,Midwest,34.8
+Kentucky,South,35.9
+Louisiana,South,38.5
+Maine,Northeast,28.2
+Maryland,South,36.0
+Massachusetts,Northeast,31.2
+Michigan,Midwest,36.6
+Minnesota,Midwest,32.9
+Mississippi,South,39.7
+Missouri,Midwest,33.7
+Montana,West,32.0
+Nebraska,Midwest,34.4
+Nevada,West,28.6
+New Hampshire,Northeast,27.4
+New Jersey,Northeast,29.7
+New Mexico,West,34.5
+New York,Northeast,28.7
+North Carolina,South,39.7
+North Dakota,Midwest,37.8
+Ohio,Midwest,34.2
+Oklahoma,South,38.8
+Oregon,West,32.4
+Pennsylvania,Northeast,29.4
+Rhode Island,Northeast,28.9
+South Carolina,South,38.8
+South Dakota,Midwest,35.7
+Tennessee,South,41.0
+Texas,South,37.4
+Utah,West,27.1
+Vermont,Northeast,29.9
+Virginia,South,34.0
+Washington,West,31.1
+West Virginia,South,38.0
+Wisconsin,Midwest,34.1
+Wyoming,West,27.6

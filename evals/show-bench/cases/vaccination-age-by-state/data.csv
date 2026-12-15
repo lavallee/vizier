@@ -1,0 +1,49 @@
+state,age_group,flu_vax_coverage_pct
+Ohio,6 months-4 years,43.5
+Ohio,5-12 years,35.7
+Ohio,13-17 years,27.2
+Ohio,18-49 years,27.6
+Ohio,50-64 years,41.6
+Ohio,65+ years,68.7
+Texas,6 months-4 years,47.9
+Texas,5-12 years,43.2
+Texas,13-17 years,33.2
+Texas,18-49 years,33.9
+Texas,50-64 years,51.6
+Texas,65+ years,73.6
+Maine,6 months-4 years,46.2
+Maine,5-12 years,42.4
+Maine,13-17 years,32.8
+Maine,18-49 years,33.2
+Maine,50-64 years,48.9
+Maine,65+ years,70.7
+Utah,6 months-4 years,51.8
+Utah,5-12 years,45.1
+Utah,13-17 years,35.2
+Utah,18-49 years,33.1
+Utah,50-64 years,49.3
+Utah,65+ years,71.8
+Georgia,6 months-4 years,47.5
+Georgia,5-12 years,40.1
+Georgia,13-17 years,33.8
+Georgia,18-49 years,30.0
+Georgia,50-64 years,48.0
+Georgia,65+ years,72.8
+Oregon,6 months-4 years,51.3
+Oregon,5-12 years,44.6
+Oregon,13-17 years,37.8
+Oregon,18-49 years,34.4
+Oregon,50-64 years,50.7
+Oregon,65+ years,75.3
+Iowa,6 months-4 years,43.5
+Iowa,5-12 years,35.1
+Iowa,13-17 years,29.7
+Iowa,18-49 years,30.4
+Iowa,50-64 years,45.8
+Iowa,65+ years,66.7
+Nevada,6 months-4 years,44.6
+Nevada,5-12 years,42.4
+Nevada,13-17 years,
+Nevada,18-49 years,30.7
+Nevada,50-64 years,47.9
+Nevada,65+ years,71.1

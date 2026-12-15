@@ -1,0 +1,29 @@
+{
+  "id": "admissions-dmy-peaks",
+  "claim_type": "trend",
+  "claim": "London's hospital admissions peaked before the North West's",
+  "domain": "health (NHS daily admissions, UK dates)",
+  "messy": [
+    "day-first dates DD/MM/YYYY",
+    "daily noise"
+  ],
+  "gold": {
+    "top1": [
+      "line-chart",
+      "small-multiples"
+    ],
+    "emphasis": [
+      "London"
+    ],
+    "verdict": "true",
+    "transform": [
+      "none"
+    ],
+    "units": [
+      "admission"
+    ],
+    "notes": [],
+    "verdict_evidence": "peaks: London 2020-11-07, North West 2021-01-06, Midlands 2021-01-20"
+  },
+  "args": []
+}

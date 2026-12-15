@@ -1,0 +1,25 @@
+{
+  "id": "unemployment-single-false",
+  "claim_type": "single-number",
+  "claim": "The unemployment rate is above 5%",
+  "domain": "economics (BLS headline rate)",
+  "messy": [
+    "one row with a date string"
+  ],
+  "gold": {
+    "top1": [
+      "stat-tile",
+      "sentence"
+    ],
+    "verdict": "false",
+    "transform": [
+      "none"
+    ],
+    "units": [
+      "%"
+    ],
+    "notes": [],
+    "verdict_evidence": "4.2%"
+  },
+  "args": []
+}

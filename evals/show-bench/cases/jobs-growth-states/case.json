@@ -1,0 +1,33 @@
+{
+  "id": "jobs-growth-states",
+  "claim_type": "growth-rate",
+  "claim": "Texas added jobs faster than any other large state since January 2019",
+  "domain": "economics (BLS CES-style)",
+  "messy": [
+    "dates as YYYY-MM",
+    "levels in thousands, very different sizes per state"
+  ],
+  "gold": {
+    "top1": [
+      "line-chart",
+      "slope-chart",
+      "small-multiples"
+    ],
+    "emphasis": [
+      "Texas"
+    ],
+    "verdict": "true",
+    "transform": [
+      "index",
+      "percent-change"
+    ],
+    "units": [
+      "%",
+      "index",
+      "=100"
+    ],
+    "notes": [],
+    "verdict_evidence": "Texas +10.5%, Florida +6.9%, New York -1.4%, California -1.7%, Pennsylvania -2.7%"
+  },
+  "args": []
+}
