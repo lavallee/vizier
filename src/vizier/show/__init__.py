@@ -138,12 +138,19 @@ def _checks(svg: str, ramp: list[str] | None = None) -> dict[str, Any]:
             out["color_report"] = C.format_report(rep)
     st = St.lint_svg(svg)["findings"]
     out["structure"] = st
+    from ..analyze import honesty as Hn
+    crit = Hn.critique_svg(svg)
+    out["findings"] = [f for f in crit["findings"] if f["severity"] != "info"]
+    out["chart_read_as"] = crit["chart"]["type"]
     bits = [f"{len(ramp)}-step ordinal ramp" if ramp else f"{len(ex.palette)} data color(s)"]
     if "color_ok" in out:
         what = "ramp" if ramp else "palette"
         bits.append(f"{what} passes the {'ordinal' if ramp else 'colorblind/contrast'} checks" if out["color_ok"]
                     else f"{what} has a FAIL in the color checks (see report)")
     bits.append("no structural findings" if not st else f"{len(st)} structural finding(s): " + "; ".join(f["check"] for f in st))
+    fs = out["findings"]
+    bits.append("no honesty/clarity findings" if not fs else
+                f"{len(fs)} honesty/clarity finding(s): " + "; ".join(f"{f['id']} ({f['severity']})" for f in fs))
     try:
         import xml.etree.ElementTree as ET
         ET.fromstring(svg)

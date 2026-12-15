@@ -295,28 +295,31 @@ def validate(colors: str, mode: str, surface: str | None, pairs: str, ordinal: b
 @click.option("--surface", default=None, help="Chart surface hex to exclude (default: per mode).")
 @click.option("--pairs", type=click.Choice(["adjacent", "all"]), default="all",
               help="all (default — extracted order isn't reliable) or adjacent.")
-def analyze(artifact: str, mode: str, surface: str | None, pairs: str):
-    """Extract the palette from an SVG/HTML chart file and run the color checks.
+@click.option("--json", "as_json_out", is_flag=True, default=False,
+              help="Emit the full report as JSON (findings ranked by severity, then the color section).")
+@click.option("--no-info", is_flag=True, default=False,
+              help="Hide info-level notes (e.g. a line chart's non-zero baseline, which is fine).")
+def analyze(artifact: str, mode: str, surface: str | None, pairs: str, as_json_out: bool, no_info: bool):
+    """Critique an SVG/HTML chart file: honesty and clarity first, then color.
 
-    The one path where vizier gets *exact* swatches. Splits chromatic data colors
-    from achromatic chrome (axis/grid/text) via the OKLCH chroma floor.
+    Reads the chart's geometry back out of the SVG (bars, lines, slices, axes,
+    labels) and checks what misleads readers: truncated bar baselines, dual or
+    inverted axes, uneven ticks, missing title/units/source, unlabeled series,
+    spaghetti, pies that don't make a whole, 3D, unsorted bars, steep aspect,
+    overplotting, tiny or colliding text, radius-scaled bubbles, chart junk.
+    Each finding gives the evidence, why it matters and a concrete fix. Then
+    the color section: the exact palette, colorblind separation and contrast.
+    Deterministic: no model, no network.
     """
+    import json as _json
     from pathlib import Path
-    from .analyze import color as C, extract as X, structure as St
+    from .analyze import report as Rp
     text = Path(artifact).read_text(encoding="utf-8", errors="ignore")
-    ex = X.extract(text, surface=surface)
-    click.echo(f"data palette ({len(ex.palette)}): {', '.join(ex.palette) or '—'}")
-    if ex.achromatic:
-        click.echo(f"chrome/gray ({len(ex.achromatic)}): {', '.join(ex.achromatic)}")
-    click.echo()
-    if ex.palette:
-        click.echo(C.format_report(C.validate_categorical(ex.palette, mode=mode, surface=surface, pairs=pairs)))
-    else:
-        click.echo("no chromatic data colors found — is this a chart SVG/HTML?", err=True)
-    struct = St.lint_svg(text, surface=surface)["findings"]
-    if struct:
-        click.echo("\nstructural findings:")
-        click.echo(St.format_findings(struct))
+    rep = Rp.analyze_markup(text, mode=mode, surface=surface, pairs=pairs)
+    if as_json_out:
+        click.echo(_json.dumps(rep, indent=2, ensure_ascii=False, default=str))
+        return
+    click.echo(Rp.format_report(rep, show_info=not no_info))
 
 
 @main.command("suggest-palette")
@@ -806,6 +809,9 @@ def caption(image_path: str, backend: str | None, model: str | None, no_cache: b
               help="Comma-separated hex colors of the chart's series. When given, "
                    "vizier runs the deterministic color checks (colorblind ΔE, "
                    "contrast) and folds the computed findings into the critique.")
+@click.option("--svg", "svg_path", default=None, type=click.Path(exists=True, dir_okay=False),
+              help="The chart's SVG/HTML source, when you have it. vizier runs its deterministic "
+                   "honesty/clarity and color checks on it and folds the findings into the critique.")
 @click.option("--vision-backend", default=None,
               type=click.Choice(["ollama", "minimax_mcp"]),
               help="Captioner backend. Default: minimax_mcp "
@@ -815,7 +821,7 @@ def caption(image_path: str, backend: str | None, model: str | None, no_cache: b
 @click.option("--json", "as_json_out", is_flag=True, default=False,
               help="Emit JSON instead of markdown.")
 def critique(image_path: str, pattern_id: str | None, context: str | None,
-             palette: str | None, vision_backend: str | None, model: str | None,
+             palette: str | None, svg_path: str | None, vision_backend: str | None, model: str | None,
              as_json_out: bool):
     """Critique a chart image — retrieve relevant patterns + prior art, then synthesize a review.
 
@@ -839,6 +845,9 @@ def critique(image_path: str, pattern_id: str | None, context: str | None,
         "palette": palette,
         "vision_backend": vision_backend or V.DEFAULT_BACKEND,
     }
+    if svg_path:
+        from pathlib import Path as _P
+        kwargs["markup"] = _P(svg_path).read_text(encoding="utf-8", errors="ignore")
     if model:
         kwargs["model"] = model
     try:

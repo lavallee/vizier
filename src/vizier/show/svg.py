@@ -159,6 +159,10 @@ def unit_suffix(unit: str | None) -> str:
 def tick_formatter(ticks: list[float], unit: str | None):
     step = abs(ticks[1] - ticks[0]) if len(ticks) > 1 else 1
     d = _digits_for(step)
+    # enough digits that every tick prints its exact value: a 2.5 step needs one
+    # decimal, or 7.5/12.5 print as 8/12 and the axis reads as uneven
+    while d < 6 and any(abs(round(t, d) - t) > 1e-9 * max(1.0, abs(t)) for t in ticks):
+        d += 1
     big = max((abs(t) for t in ticks), default=0) >= 10000
     return lambda v: fmt(v, unit, digits=d, compact=big)
 

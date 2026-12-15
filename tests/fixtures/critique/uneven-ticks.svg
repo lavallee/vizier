@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" width="640" height="400" font-family="Helvetica, Arial, sans-serif">
+<rect width="640" height="400" fill="#ffffff"/>
+<text x="20" y="34" font-size="20" font-weight="700" fill="#1a1a19">Fixture chart title</text>
+<line x1="70" y1="330.0" x2="600" y2="330.0" stroke="#e6e5e0" stroke-width="1"/>
+<text x="62" y="334.0" font-size="11" fill="#5f5e5a" text-anchor="end">0</text>
+<line x1="70" y1="265.0" x2="600" y2="265.0" stroke="#e6e5e0" stroke-width="1"/>
+<text x="62" y="269.0" font-size="11" fill="#5f5e5a" text-anchor="end">10</text>
+<line x1="70" y1="200.0" x2="600" y2="200.0" stroke="#e6e5e0" stroke-width="1"/>
+<text x="62" y="204.0" font-size="11" fill="#5f5e5a" text-anchor="end">20</text>
+<line x1="70" y1="135.0" x2="600" y2="135.0" stroke="#e6e5e0" stroke-width="1"/>
+<text x="62" y="139.0" font-size="11" fill="#5f5e5a" text-anchor="end">50</text>
+<line x1="70" y1="70.0" x2="600" y2="70.0" stroke="#e6e5e0" stroke-width="1"/>
+<text x="62" y="74.0" font-size="11" fill="#5f5e5a" text-anchor="end">100</text>
+<text x="70" y="58.0" font-size="12" fill="#5f5e5a">Deaths per 100k</text>
+<text x="70.0" y="348" font-size="11" fill="#5f5e5a" text-anchor="middle">2015</text>
+<text x="246.7" y="348" font-size="11" fill="#5f5e5a" text-anchor="middle">2018</text>
+<text x="423.3" y="348" font-size="11" fill="#5f5e5a" text-anchor="middle">2021</text>
+<text x="600.0" y="348" font-size="11" fill="#5f5e5a" text-anchor="middle">2024</text>
+<path d="M70.0,297.5 L128.9,278.0 L187.8,252.0 L246.7,213.0 L305.6,189.2 L364.4,156.7 L423.3,128.5 L482.2,119.4 L541.1,96.0 L600.0,83.0" fill="none" stroke="#2a78d6" stroke-width="2.5"/>
+<text x="20" y="386" font-size="11" fill="#5f5e5a">Source: Fixture Bureau, 2026</text>
+</svg>

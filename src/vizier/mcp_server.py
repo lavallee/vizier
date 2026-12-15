@@ -256,11 +256,17 @@ def check_contrast(
 
 @mcp.tool(
     description=(
-        "Extract the color palette from SVG or HTML chart SOURCE and run the color "
-        "checks on it — the one path where vizier can get *exact* swatches (a raster "
-        "image can't). Returns the chromatic data palette, the achromatic chrome "
-        "(axis/grid/text/surface), and the validation report. For a raster image, "
-        "recover the palette another way and call validate_palette."
+        "Critique SVG or HTML chart SOURCE deterministically. `findings` comes first: "
+        "honesty and clarity problems ranked by severity (truncated bar baselines, dual "
+        "or inverted axes, uneven ticks, missing title/units/source, unlabeled series, "
+        "spaghetti, pies that don't sum to a whole, 3D, unsorted bars, steep aspect, "
+        "overplotting, tiny/overlapping text, radius-scaled bubbles, chart junk). Each "
+        "has evidence with numbers, why it matters and a concrete `fix` to apply to the "
+        "spec or SVG. `chart` says what vizier inferred (type, axes) and `checks_skipped` "
+        "what it couldn't check. Color follows as its own section: the exact data "
+        "palette, achromatic chrome, the colorblind/contrast `validation` and `report`, "
+        "and `structure` (text in series colors). For a raster image, recover the "
+        "palette another way and call validate_palette."
     ),
 )
 def analyze_artifact(
@@ -269,15 +275,8 @@ def analyze_artifact(
     surface: Annotated[str | None, Field(description="Chart surface hex to exclude; default per mode")] = None,
     pairs: Annotated[str, Field(description="'all' (default — extracted order isn't reliable) or 'adjacent'")] = "all",
 ) -> dict[str, Any]:
-    from .analyze import color as C, extract as X, structure as St
-    ex = X.extract(markup, surface=surface)
-    out = ex.to_dict()
-    if ex.palette:
-        r = C.validate_categorical(ex.palette, mode=mode, surface=surface, pairs=pairs)
-        out["validation"] = r.to_dict()
-        out["report"] = C.format_report(r)
-    out["structure"] = St.lint_svg(markup, surface=surface)["findings"]  # marks-&-anatomy checks
-    return out
+    from .analyze import report as Rp
+    return Rp.analyze_markup(markup, mode=mode, surface=surface, pairs=pairs)
 
 
 @mcp.tool(

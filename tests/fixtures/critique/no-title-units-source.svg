@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" width="640" height="400" font-family="Helvetica, Arial, sans-serif">
+<rect width="640" height="400" fill="#ffffff"/>
+<line x1="70" y1="330.0" x2="600" y2="330.0" stroke="#e6e5e0" stroke-width="1"/>
+<text x="62" y="334.0" font-size="11" fill="#5f5e5a" text-anchor="end">0</text>
+<line x1="70" y1="265.0" x2="600" y2="265.0" stroke="#e6e5e0" stroke-width="1"/>
+<text x="62" y="269.0" font-size="11" fill="#5f5e5a" text-anchor="end">10</text>
+<line x1="70" y1="200.0" x2="600" y2="200.0" stroke="#e6e5e0" stroke-width="1"/>
+<text x="62" y="204.0" font-size="11" fill="#5f5e5a" text-anchor="end">20</text>
+<line x1="70" y1="135.0" x2="600" y2="135.0" stroke="#e6e5e0" stroke-width="1"/>
+<text x="62" y="139.0" font-size="11" fill="#5f5e5a" text-anchor="end">30</text>
+<line x1="70" y1="70.0" x2="600" y2="70.0" stroke="#e6e5e0" stroke-width="1"/>
+<text x="62" y="74.0" font-size="11" fill="#5f5e5a" text-anchor="end">40</text>
+<rect x="85.9" y="252.0" width="74.2" height="78.0" fill="#2a78d6"><title>Alder: 12</title></rect>
+<text x="123.0" y="346.0" font-size="11" fill="#5f5e5a" text-anchor="middle">Alder</text>
+<rect x="191.9" y="213.0" width="74.2" height="117.0" fill="#2a78d6"><title>Birch: 18</title></rect>
+<text x="229.0" y="346.0" font-size="11" fill="#5f5e5a" text-anchor="middle">Birch</text>
+<rect x="297.9" y="167.5" width="74.2" height="162.5" fill="#2a78d6"><title>Cedar: 25</title></rect>
+<text x="335.0" y="346.0" font-size="11" fill="#5f5e5a" text-anchor="middle">Cedar</text>
+<rect x="403.9" y="128.5" width="74.2" height="201.5" fill="#2a78d6"><title>Dogwood: 31</title></rect>
+<text x="441.0" y="346.0" font-size="11" fill="#5f5e5a" text-anchor="middle">Dogwood</text>
+<rect x="509.9" y="70.0" width="74.2" height="260.0" fill="#2a78d6"><title>Elm: 40</title></rect>
+<text x="547.0" y="346.0" font-size="11" fill="#5f5e5a" text-anchor="middle">Elm</text>
+</svg>
