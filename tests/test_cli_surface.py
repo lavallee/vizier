@@ -87,6 +87,7 @@ def test_mcp_server_version_and_tools():
         "implementation_guide",
         "show",
         "explore",
+        "review_chart_spec",
     }
     assert tool_names == expected_tools
 

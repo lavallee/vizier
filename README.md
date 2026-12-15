@@ -6,34 +6,35 @@ do I show this finding?".
 
 **Show people how to visualize their data — and judge the result.** Hand vizier a table
 and, if you have one, the claim or question the figure should serve. It profiles the
-columns, ranks the ways to show them, and draws the best few from your actual rows as
-self-contained SVG and HTML: the form that fits first, with what each option shows well,
+columns, **checks your claim against the rows** (supported, not supported, or can't tell —
+with the numbers), draws it the way the claim needs (the claimed series highlighted, a growth
+claim as percent change, a gap as a difference), and ranks the other ways to show it —
+all drawn from your actual rows as self-contained SVG and HTML: the form that fits first, with what each option shows well,
 what it hides, and the mistakes people most often make with it. When a sentence, a stat
 tile or a table would serve the reader better, vizier says so *and writes it* — beside the
 charts, never instead of a chart it could draw.
 
 The taste is in the defaults and the notes: sorted bars on a zero baseline, direct labels,
-validated colorblind-safe color, gaps (never zeros) for suppressed values, and honesty
+validated color, gaps (never zeros) for suppressed values, and honesty
 notes for the things a reader could misread — each with its fix, applied where the fix is
 mechanical. The same knowledge runs the other way as critique: vizier checks the SVG it
-just drew, and anyone else's chart, against its pattern library and color math.
+just drew, and anyone else's chart, against its pattern library and honesty checks.
 
 It's built to be **called by a person, an agent or a generator**, works with no model and
 no network, and hands off to Datawrapper or to any renderer through a neutral spec.
 
 [Docs & overview](https://lavallee.github.io/vizier/) · [Critique playground](https://lavallee.github.io/vizier/playground.html) · [Interactive 43-form reader](https://lavallee.github.io/vizier/reader/) · [`llms.txt`](llms.txt) · [`examples/run.sh`](examples/run.sh)
 
-![vizier CLI demo](docs/demo.gif)
+![vizier: a table and a claim in; the ranked options, the best form drawn from the real rows, its honesty notes, and an explore contact sheet out](examples/vizier-hero.svg)
 
-![Before/after vizier critique and repair with Machado-2009 color-vision deficiency comparison](examples/critique-repair-proof.svg)
-
-Reproduce the proof above locally against [`examples/rent-trends.csv`](examples/rent-trends.csv) (zero model, zero network):
+Everything in the figure above is real, unedited output of `vizier show` and `vizier explore`
+on [`examples/rent-trends.csv`](examples/rent-trends.csv) — no model, no network.
+Regenerate it with `python examples/build_hero.py`.
 
 ```bash
-vizier analyze examples/rent-trends-before.svg                          # catches CVD ΔE 6.3 (deutan) + text-wears-series-color
-vizier show examples/rent-trends.csv --for "Rents rose fastest downtown" # repairs with validated palette + ink labels
-vizier analyze examples/rent-trends-line.svg                            # ALL CHECKS PASS (worst CVD ΔE 24.2)
-python examples/build_proof.py                                          # regenerates examples/critique-repair-proof.svg
+vizier explore examples/rent-trends.csv                                  # what is in this table?
+vizier show examples/rent-trends.csv --for "Rents rose fastest downtown" # how do I show this finding?
+vizier analyze some-chart.svg                                            # is this chart honest and clear?
 ```
 
 ## When not to use vizier
@@ -154,6 +155,16 @@ has no scripts and fetches nothing; it opens from `file://`.
   geography — FIPS, ZIP/ZCTA, ISO codes, state names, lat/lon) and given roles. A
   `<field>__state` column marks values as suppressed or not collected: they are drawn as
   hatched gaps or labelled in place, and counted in the notes — never drawn as zero.
+  Inline tokens are read too, and the column stays numeric: `NA`, `N/A`, `Not Available`,
+  `-`, `—` and `..` are missing; `*`, `<5`/`<10` (any `<N`), `(D)`, `(S)` and `suppressed`
+  are suppressed (only in an otherwise-numeric column, so an `<18` age band stays a label).
+  Dates may be ISO, `2020-01`, `January 2020`/`Jan 2020`, `2020Q1`/`Q1 2020`, `FY2021`,
+  or slashed — `15/03/2020` columns are read day-first when any first field is above 12.
+  Place names (countries, states, counties) group and rank like any category when no
+  outlines are supplied; range labels (`18-29`, `65+`, `$50k–$75k`, `<18`) are ordered
+  categories drawn in their natural order. A table with periods as its headers
+  (`2019`,`2020`… or `FY2020`…) is melted to long form, and the reshape is recorded in the
+  spec (`source.reshape`) and the notes.
 - **Ranking** covers bar (grouped, stacked, top-N), line, slope, scatter, dot, strip,
   histogram, small multiples, heatmap, stacked area, choropleth (when outlines are
   supplied, as GeoJSON or an SVG path column — otherwise it says what's needed), and the
@@ -212,8 +223,19 @@ claude mcp add vizier -- vizier mcp
 
 Tools: `explore`, `show`, `recommend_form`, `implementation_guide`, `list_patterns`, `get_pattern`,
 `analyze_artifact`, `validate_palette`, `suggest_palette`, `suggest_ramp`, `ink_on`,
-`check_contrast`, plus corpus query (`search`, `find_similar`, `list_rubrics`, …).
+`check_contrast`, `review_chart_spec`, plus corpus query (`search`, `find_similar`, `list_rubrics`, …).
 Setup + troubleshooting: [docs/mcp-setup.md](docs/mcp-setup.md).
+
+### A graphics desk for agent-made charts (Vega-Lite)
+
+When an agent builds a chart in Vega-Lite or Altair, `review_chart_spec` (CLI:
+`vizier review-spec chart.vl.json [--data rows.csv] [--claim "..."]`) checks the spec
+deterministically — wrong form for the data, bars off zero, dual axes, missing titles and
+units, unsorted bars, too many colored series, rainbow color on ordered data, ambiguous
+aggregation, dates typed as categories — and returns each finding with an RFC 6902 JSON
+Patch, the fully patched spec, and the forms vizier would draw instead (`vizier/spec-review/v1`).
+The other direction: `vizier show TABLE --format vega-lite` emits a Vega-Lite v5 spec per
+drawn chart, carrying vizier's defaults, that reviews clean.
 
 ## Chart pattern library + reader
 

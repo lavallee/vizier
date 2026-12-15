@@ -1,0 +1,32 @@
+{
+  "id": "survey-likert-wide",
+  "claim_type": "composition",
+  "claim": "Most adults under 30 agree that climate change is a serious threat",
+  "domain": "survey (Likert shares by age, wide)",
+  "messy": [
+    "wide layout: one column per response",
+    "percent strings",
+    "rows sum to 100"
+  ],
+  "gold": {
+    "top1": [
+      "stacked-bar",
+      "bar-chart:grouped",
+      "heatmap"
+    ],
+    "emphasis": [
+      "18-29"
+    ],
+    "verdict": "true",
+    "transform": [
+      "none",
+      "share"
+    ],
+    "units": [
+      "%"
+    ],
+    "notes": [],
+    "verdict_evidence": "18-29 agree+strongly agree = 59%"
+  },
+  "args": []
+}

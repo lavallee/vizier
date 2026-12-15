@@ -141,7 +141,10 @@ def honesty_notes(profile: Profile, fields: Fields, option: Option, *, applied: 
             })
             break
 
-    supp = [c for c in used if c.n_suppressed]
+    # a derived column (a change, a share, a gap) inherits its source's withheld cells as gaps
+    derived = [profile.get(x) for v in option.roles.values() for x in (v if isinstance(v, list) else [v])
+               if isinstance(x, str) and x.startswith("__")]
+    supp = [c for c in used + [d for d in derived if d is not None] if c.n_suppressed]
     for c in supp:
         kinds = ", ".join(f"{k} ({v})" for k, v in c.states.items())
         notes.append({
@@ -181,8 +184,10 @@ def honesty_notes(profile: Profile, fields: Fields, option: Option, *, applied: 
 
 def figure_notes(notes: list[dict[str, Any]], caveats: list[dict[str, str]]) -> list[str]:
     """The short lines printed on the figure: caveats, then what was applied."""
-    out = [caveat_line(c) for c in caveats if c.get("effect")]
+    out = [n["figure"] for n in notes if n["check"] == "claim-support" and n.get("figure")]
+    out += [caveat_line(c) for c in caveats if c.get("effect")]
     for n in notes:
-        if n.get("applied") and n.get("detail") and n["check"] not in ("truncated-axis", "small-sample"):
+        if n.get("applied") and n.get("detail") and n["check"] not in ("truncated-axis", "small-sample",
+                                                                       "claim-support", "claim-view"):
             out.append(n["detail"])
     return out

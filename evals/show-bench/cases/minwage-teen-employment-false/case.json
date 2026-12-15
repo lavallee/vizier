@@ -1,0 +1,33 @@
+{
+  "id": "minwage-teen-employment-false",
+  "claim_type": "relationship",
+  "claim": "States with higher minimum wages have lower teen employment",
+  "domain": "labor (state minimum wage and teen employment-population ratio)",
+  "messy": [
+    "state names",
+    "dollars with cents"
+  ],
+  "gold": {
+    "top1": [
+      "scatterplot"
+    ],
+    "verdict": "false",
+    "transform": [
+      "none"
+    ],
+    "units": [
+      "%",
+      "$"
+    ],
+    "notes": [
+      [
+        "correlation-not-cause",
+        "not cause",
+        "causal",
+        "correlation"
+      ]
+    ],
+    "verdict_evidence": "spearman rho +0.04"
+  },
+  "args": []
+}

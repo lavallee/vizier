@@ -11,15 +11,15 @@
 </script>
 <meta name="color-scheme" content="light dark">
 <title>Methodology &amp; Thresholds · vizier</title>
-<meta name="description" content="Exact Machado-2009 CVD simulation matrices, CIE76 ΔE pairwise thresholds, structural SVG heuristics, the 43-form FT Visual Vocabulary taxonomy, and where vizier loses to Observable Plot, Vega-Lite, Datawrapper, and Matplotlib.">
+<meta name="description" content="The 43-form FT Visual Vocabulary taxonomy, structural SVG heuristics, color thresholds, and where vizier loses to Observable Plot, Vega-Lite, Datawrapper, and Matplotlib.">
 <meta property="og:title" content="Methodology &amp; Thresholds · vizier">
-<meta property="og:description" content="Answer-first technical reference for vizier: Machado-2009 CVD matrices, CIE ΔE thresholds, structural SVG rules, 43-form FT Visual Vocabulary taxonomy, and explicit tool boundaries.">
+<meta property="og:description" content="Answer-first technical reference for vizier: the 43-form FT Visual Vocabulary taxonomy, structural SVG rules, color thresholds, and explicit tool boundaries.">
 <meta property="og:type" content="article">
 <meta property="og:url" content="https://lavallee.github.io/vizier/methodology.html">
 <meta property="og:site_name" content="vizier">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Methodology &amp; Thresholds · vizier">
-<meta name="twitter:description" content="Exact Machado-2009 CVD matrices, CIE76 ΔE thresholds, structural SVG heuristics, 43-form FT taxonomy, and where to use Observable Plot, Vega-Lite, Datawrapper, or Matplotlib instead.">
+<meta name="twitter:description" content="The 43-form FT taxonomy, structural SVG heuristics, color thresholds, and where to use Observable Plot, Vega-Lite, Datawrapper, or Matplotlib instead.">
 <link rel="canonical" href="https://lavallee.github.io/vizier/methodology.html">
 <link rel="alternate" type="text/markdown" href="llms.txt" title="vizier LLM documentation">
 <link rel="icon" type="image/svg+xml" href="lyra-forge-favicon.svg">
@@ -154,15 +154,15 @@ try { if (localStorage.getItem("adm-theme") === "dark") document.documentElement
       <h1>How vizier checks charts — and where it loses</h1>
       <p>
         Every deterministic check in <code>vizier analyze</code>, <code>vizier validate</code>,
-        and <code>vizier recommend-form</code> is grounded in published color-vision math,
-        high-precision SVG markup rules, and the 43-form Financial Times Visual Vocabulary taxonomy.
+        and <code>vizier recommend-form</code> is grounded in the 43-form Financial Times Visual Vocabulary taxonomy,
+        structural SVG rules, and published color math.
         This page documents the exact matrices, thresholds, heuristics, and the tools you should
         choose instead of vizier.
       </p>
       <nav class="meth-toc" aria-label="On this page">
-        <a href="#machado-cvd">1. Machado-2009 CVD &amp; &Delta;E</a>
+        <a href="#ft-taxonomy">1. 43-Form FT Taxonomy</a>
         <a href="#svg-heuristics">2. Structural SVG Heuristics</a>
-        <a href="#ft-taxonomy">3. 43-Form FT Taxonomy</a>
+        <a href="#machado-cvd">3. Color: CVD &amp; &Delta;E</a>
         <a href="#where-vizier-loses">4. Where Vizier Loses</a>
       </nav>
     </section>
@@ -171,10 +171,159 @@ try { if (localStorage.getItem("adm-theme") === "dark") document.documentElement
 
 <main class="adm-main">
 
+  <!-- 3. The 43-Form FT Visual Vocabulary Taxonomy -->
+  <section id="ft-taxonomy" class="adm-section">
+    <div class="adm-wrap">
+      <h2>1. The 43-form FT Visual Vocabulary taxonomy</h2>
+      <div class="meth-answer">
+        <strong>Short answer:</strong> <code>vizier</code> ships <strong>43 documented chart-form
+        patterns</strong> organized across the <strong>9 Financial Times Visual Vocabulary purpose
+        families</strong> inside <code>corpus/chart-forms/</code>. Each pattern encodes
+        <code>when_to_use</code>, <code>when_not_to_use</code>, common practitioner mistakes, a
+        reading checklist, and explicit alternatives. Forms may belong to more than one family when
+        they serve multiple analytical jobs.
+      </div>
+
+      <div class="adm-table-wrap" role="region" tabindex="0" aria-label="43-form FT Visual Vocabulary taxonomy">
+        <table class="adm-table">
+          <thead>
+            <tr>
+              <th scope="col">FT Purpose Family</th>
+              <th scope="col">Forms</th>
+              <th scope="col">Documented pattern IDs in <code>corpus/chart-forms/</code></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Magnitude</strong></td>
+              <td>15</td>
+              <td class="meth-forms-list">bar-chart, cartogram, choropleth, diverging-bar, dot-plot, heatmap, hex-bin-map, lollipop-chart, marimekko, proportional-symbol-map, radar-chart, small-multiples, stacked-bar, treemap, waffle-chart</td>
+            </tr>
+            <tr>
+              <td><strong>Distribution</strong></td>
+              <td>14</td>
+              <td class="meth-forms-list">box-and-jitter-strip, boxplot, calendar-heatmap, dot-map, dot-plot, heatmap, histogram, mosaic, parallel-sets, ridgeline, scatterplot, small-multiples, strip-plot, violin</td>
+            </tr>
+            <tr>
+              <td><strong>Part-to-whole</strong></td>
+              <td>14</td>
+              <td class="meth-forms-list">dendrogram, gantt-chart, icicle-plot, marimekko, mosaic, parallel-sets, pie-chart, sankey, stacked-area, stacked-bar, streamgraph, sunburst, treemap, waffle-chart</td>
+            </tr>
+            <tr>
+              <td><strong>Correlation</strong></td>
+              <td>10</td>
+              <td class="meth-forms-list">arc-diagram, chord-diagram, connected-scatter, dendrogram, heatmap, line-chart, matrix-plot, network-diagram, radar-chart, scatterplot</td>
+            </tr>
+            <tr>
+              <td><strong>Change over time</strong></td>
+              <td>9</td>
+              <td class="meth-forms-list">bump-chart, calendar-heatmap, connected-scatter, gantt-chart, line-chart, slope-chart, small-multiples, stacked-area, streamgraph</td>
+            </tr>
+            <tr>
+              <td><strong>Flow</strong></td>
+              <td>6</td>
+              <td class="meth-forms-list">arc-diagram, chord-diagram, flow-map, matrix-plot, network-diagram, sankey</td>
+            </tr>
+            <tr>
+              <td><strong>Spatial</strong></td>
+              <td>6</td>
+              <td class="meth-forms-list">cartogram, choropleth, dot-map, flow-map, hex-bin-map, proportional-symbol-map</td>
+            </tr>
+            <tr>
+              <td><strong>Ranking</strong></td>
+              <td>5</td>
+              <td class="meth-forms-list">bar-chart, bump-chart, dot-plot, lollipop-chart, slope-chart</td>
+            </tr>
+            <tr>
+              <td><strong>Deviation</strong></td>
+              <td>1</td>
+              <td class="meth-forms-list">diverging-bar</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="adm-source">
+        <strong>Browse &amp; query directly:</strong> Explore all 43 forms with live demos in the
+        <a href="reader/">Interactive Chart-Forms Reader</a>, or query via CLI with
+        <code>vizier recommend-form "&lt;reader question&gt;" --n-series N</code> and
+        <code>vizier patterns show &lt;pattern-id&gt;</code>.
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. Structural SVG Heuristics -->
+  <section id="svg-heuristics" class="adm-section">
+    <div class="adm-wrap">
+      <h2>2. Structural SVG heuristics</h2>
+      <div class="meth-answer">
+        <strong>Short answer:</strong> <code>vizier</code> favors <strong>high-precision, low-false-positive</strong>
+        markup checks over brittle DOM guessing. From raw SVG/HTML it deterministically extracts exact
+        fill/stroke colors, flags <code>&lt;text&gt;</code> painted in saturated series hues, and
+        enforces baseline and series-cardinality honesty rules during chart generation and critique.
+      </div>
+
+      <ul class="adm-rows">
+        <li class="adm-row">
+          <h3>Text wearing series color (<code>text-wears-series-color</code>)</h3>
+          <p>
+            <span class="meth-pill fail">High · Deterministic in SVG</span><br>
+            Implemented in <code>src/vizier/analyze/structure.py</code>. After extracting the chart's
+            chromatic data palette (<code>oklch(h)[1] &ge; 0.10</code> from <code>fill</code>,
+            <code>stroke</code>, <code>stop-color</code>, and inline styles), vizier inspects every
+            <code>&lt;text&gt;</code> element's fill. If a text fill matches an extracted data-series
+            color, it emits a high-severity <code>text-wears-series-color</code> failure: mid-tone
+            categorical hues fail small-text WCAG legibility (4.5:1) and blur under CVD. The repair is
+            always primary ink text (<code>#1a1a19</code> on light) paired with a colored swatch or
+            endpoint marker. A chromatic text fill outside the data palette triggers a medium-severity
+            <code>colored-text</code> warning.
+          </p>
+        </li>
+        <li class="adm-row">
+          <h3>Truncated baseline on length-encoded marks</h3>
+          <p>
+            <span class="meth-pill fail">Honesty · Zero-baseline rule</span><br>
+            Bar charts, stacked bars, and area charts encode magnitude by <em>length or area from a
+            baseline</em>. Starting a bar axis at <code>b &gt; 0</code> inflates the apparent ratio
+            between two values <code>v1 &gt; v2</code> by a visual distortion factor of
+            <code>((v1 - b) / (v2 - b)) / (v1 / v2)</code>. For example, rents of $2,640 vs. $1,540
+            (true ratio 1.71&times;) look <strong>4.24&times;</strong> taller when truncated at $1,200
+            (2.47&times; distortion). Vizier enforces <code>--zero</code> baselines on bars and warns on
+            non-zero line baselines lacking an explicit range callout.
+          </p>
+        </li>
+        <li class="adm-row">
+          <h3>Spaghetti overplotting &amp; series cardinality ceiling</h3>
+          <p>
+            <span class="meth-pill warn">Form guard · n-series &gt; 5</span><br>
+            Once a line chart exceeds 5–6 simultaneous categorical series, no 2D categorical palette can
+            simultaneously clear OKLCH lightness-band equality and Machado-2009 &Delta;E &ge; 12 across
+            all pairs — and end-of-line direct labels collide. <code>vizier recommend-form</code> and
+            <code>vizier show</code> flag high-cardinality multi-line requests and steer toward
+            <code>small-multiples</code> (shared scale + ghost context lines, 1 accent hue) or
+            <strong>highlight-top-N + muted gray context</strong>.
+          </p>
+        </li>
+        <li class="adm-row">
+          <h3>Honest scope boundary: what markup analysis cannot see</h3>
+          <p>
+            <span class="meth-pill">Scope note</span><br>
+            Static SVG parsing cannot resolve external CSS stylesheets or rasterized PNG/JPEG pixels
+            into exact hexes, nor can it judge whether a headline matches the data claim. Where markup
+            is silent, <code>vizier analyze</code> reports only what it observed rather than guessing.
+            For raster images or editorial copy review, <code>vizier critique &lt;image&gt;</code>
+            optionally pairs computed findings with retrieval-augmented LLM critique against the
+            critique corpus.
+          </p>
+        </li>
+      </ul>
+    </div>
+  </section>
+
   <!-- 1. Machado-2009 CVD Simulation Matrices & CIE ΔE Pairwise Thresholds -->
   <section id="machado-cvd" class="adm-section">
     <div class="adm-wrap">
-      <h2>1. Machado-2009 CVD simulation matrices &amp; CIE &Delta;E thresholds</h2>
+      <h2>3. Color: Machado-2009 CVD simulation &amp; CIE &Delta;E thresholds</h2>
       <div class="meth-answer">
         <strong>Short answer:</strong> <code>vizier</code> converts hex sRGB colors to linear RGB,
         applies the <strong>Machado, Oliveira &amp; Fernandes (2009)</strong> severity-1.0 dichromacy
@@ -281,155 +430,6 @@ try { if (localStorage.getItem("adm-theme") === "dark") document.documentElement
             </tr>
           </tbody>
         </table>
-      </div>
-    </div>
-  </section>
-
-  <!-- 2. Structural SVG Heuristics -->
-  <section id="svg-heuristics" class="adm-section">
-    <div class="adm-wrap">
-      <h2>2. Structural SVG heuristics</h2>
-      <div class="meth-answer">
-        <strong>Short answer:</strong> <code>vizier</code> favors <strong>high-precision, low-false-positive</strong>
-        markup checks over brittle DOM guessing. From raw SVG/HTML it deterministically extracts exact
-        fill/stroke colors, flags <code>&lt;text&gt;</code> painted in saturated series hues, and
-        enforces baseline and series-cardinality honesty rules during chart generation and critique.
-      </div>
-
-      <ul class="adm-rows">
-        <li class="adm-row">
-          <h3>Text wearing series color (<code>text-wears-series-color</code>)</h3>
-          <p>
-            <span class="meth-pill fail">High · Deterministic in SVG</span><br>
-            Implemented in <code>src/vizier/analyze/structure.py</code>. After extracting the chart's
-            chromatic data palette (<code>oklch(h)[1] &ge; 0.10</code> from <code>fill</code>,
-            <code>stroke</code>, <code>stop-color</code>, and inline styles), vizier inspects every
-            <code>&lt;text&gt;</code> element's fill. If a text fill matches an extracted data-series
-            color, it emits a high-severity <code>text-wears-series-color</code> failure: mid-tone
-            categorical hues fail small-text WCAG legibility (4.5:1) and blur under CVD. The repair is
-            always primary ink text (<code>#1a1a19</code> on light) paired with a colored swatch or
-            endpoint marker. A chromatic text fill outside the data palette triggers a medium-severity
-            <code>colored-text</code> warning.
-          </p>
-        </li>
-        <li class="adm-row">
-          <h3>Truncated baseline on length-encoded marks</h3>
-          <p>
-            <span class="meth-pill fail">Honesty · Zero-baseline rule</span><br>
-            Bar charts, stacked bars, and area charts encode magnitude by <em>length or area from a
-            baseline</em>. Starting a bar axis at <code>b &gt; 0</code> inflates the apparent ratio
-            between two values <code>v1 &gt; v2</code> by a visual distortion factor of
-            <code>((v1 - b) / (v2 - b)) / (v1 / v2)</code>. For example, rents of $2,640 vs. $1,540
-            (true ratio 1.71&times;) look <strong>4.24&times;</strong> taller when truncated at $1,200
-            (2.47&times; distortion). Vizier enforces <code>--zero</code> baselines on bars and warns on
-            non-zero line baselines lacking an explicit range callout.
-          </p>
-        </li>
-        <li class="adm-row">
-          <h3>Spaghetti overplotting &amp; series cardinality ceiling</h3>
-          <p>
-            <span class="meth-pill warn">Form guard · n-series &gt; 5</span><br>
-            Once a line chart exceeds 5–6 simultaneous categorical series, no 2D categorical palette can
-            simultaneously clear OKLCH lightness-band equality and Machado-2009 &Delta;E &ge; 12 across
-            all pairs — and end-of-line direct labels collide. <code>vizier recommend-form</code> and
-            <code>vizier show</code> flag high-cardinality multi-line requests and steer toward
-            <code>small-multiples</code> (shared scale + ghost context lines, 1 accent hue) or
-            <strong>highlight-top-N + muted gray context</strong>.
-          </p>
-        </li>
-        <li class="adm-row">
-          <h3>Honest scope boundary: what markup analysis cannot see</h3>
-          <p>
-            <span class="meth-pill">Scope note</span><br>
-            Static SVG parsing cannot resolve external CSS stylesheets or rasterized PNG/JPEG pixels
-            into exact hexes, nor can it judge whether a headline matches the data claim. Where markup
-            is silent, <code>vizier analyze</code> reports only what it observed rather than guessing.
-            For raster images or editorial copy review, <code>vizier critique &lt;image&gt;</code>
-            optionally pairs computed findings with retrieval-augmented LLM critique against the
-            critique corpus.
-          </p>
-        </li>
-      </ul>
-    </div>
-  </section>
-
-  <!-- 3. The 43-Form FT Visual Vocabulary Taxonomy -->
-  <section id="ft-taxonomy" class="adm-section">
-    <div class="adm-wrap">
-      <h2>3. The 43-form FT Visual Vocabulary taxonomy</h2>
-      <div class="meth-answer">
-        <strong>Short answer:</strong> <code>vizier</code> ships <strong>43 documented chart-form
-        patterns</strong> organized across the <strong>9 Financial Times Visual Vocabulary purpose
-        families</strong> inside <code>corpus/chart-forms/</code>. Each pattern encodes
-        <code>when_to_use</code>, <code>when_not_to_use</code>, common practitioner mistakes, a
-        reading checklist, and explicit alternatives. Forms may belong to more than one family when
-        they serve multiple analytical jobs.
-      </div>
-
-      <div class="adm-table-wrap" role="region" tabindex="0" aria-label="43-form FT Visual Vocabulary taxonomy">
-        <table class="adm-table">
-          <thead>
-            <tr>
-              <th scope="col">FT Purpose Family</th>
-              <th scope="col">Forms</th>
-              <th scope="col">Documented pattern IDs in <code>corpus/chart-forms/</code></th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td><strong>Magnitude</strong></td>
-              <td>15</td>
-              <td class="meth-forms-list">bar-chart, cartogram, choropleth, diverging-bar, dot-plot, heatmap, hex-bin-map, lollipop-chart, marimekko, proportional-symbol-map, radar-chart, small-multiples, stacked-bar, treemap, waffle-chart</td>
-            </tr>
-            <tr>
-              <td><strong>Distribution</strong></td>
-              <td>14</td>
-              <td class="meth-forms-list">box-and-jitter-strip, boxplot, calendar-heatmap, dot-map, dot-plot, heatmap, histogram, mosaic, parallel-sets, ridgeline, scatterplot, small-multiples, strip-plot, violin</td>
-            </tr>
-            <tr>
-              <td><strong>Part-to-whole</strong></td>
-              <td>14</td>
-              <td class="meth-forms-list">dendrogram, gantt-chart, icicle-plot, marimekko, mosaic, parallel-sets, pie-chart, sankey, stacked-area, stacked-bar, streamgraph, sunburst, treemap, waffle-chart</td>
-            </tr>
-            <tr>
-              <td><strong>Correlation</strong></td>
-              <td>10</td>
-              <td class="meth-forms-list">arc-diagram, chord-diagram, connected-scatter, dendrogram, heatmap, line-chart, matrix-plot, network-diagram, radar-chart, scatterplot</td>
-            </tr>
-            <tr>
-              <td><strong>Change over time</strong></td>
-              <td>9</td>
-              <td class="meth-forms-list">bump-chart, calendar-heatmap, connected-scatter, gantt-chart, line-chart, slope-chart, small-multiples, stacked-area, streamgraph</td>
-            </tr>
-            <tr>
-              <td><strong>Flow</strong></td>
-              <td>6</td>
-              <td class="meth-forms-list">arc-diagram, chord-diagram, flow-map, matrix-plot, network-diagram, sankey</td>
-            </tr>
-            <tr>
-              <td><strong>Spatial</strong></td>
-              <td>6</td>
-              <td class="meth-forms-list">cartogram, choropleth, dot-map, flow-map, hex-bin-map, proportional-symbol-map</td>
-            </tr>
-            <tr>
-              <td><strong>Ranking</strong></td>
-              <td>5</td>
-              <td class="meth-forms-list">bar-chart, bump-chart, dot-plot, lollipop-chart, slope-chart</td>
-            </tr>
-            <tr>
-              <td><strong>Deviation</strong></td>
-              <td>1</td>
-              <td class="meth-forms-list">diverging-bar</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-
-      <div class="adm-source">
-        <strong>Browse &amp; query directly:</strong> Explore all 43 forms with live demos in the
-        <a href="reader/">Interactive Chart-Forms Reader</a>, or query via CLI with
-        <code>vizier recommend-form "&lt;reader question&gt;" --n-series N</code> and
-        <code>vizier patterns show &lt;pattern-id&gt;</code>.
       </div>
     </div>
   </section>

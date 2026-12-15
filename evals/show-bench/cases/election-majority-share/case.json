@@ -1,0 +1,31 @@
+{
+  "id": "election-majority-share",
+  "claim_type": "composition",
+  "claim": "Harris won a majority of the vote in Milwaukee County",
+  "domain": "elections (county returns, raw votes, wide)",
+  "messy": [
+    "raw vote counts, shares must be computed",
+    "third-party column"
+  ],
+  "gold": {
+    "top1": [
+      "stacked-bar",
+      "bar-chart",
+      "bar-chart:grouped",
+      "dot-plot"
+    ],
+    "emphasis": [
+      "Milwaukee"
+    ],
+    "verdict": "true",
+    "transform": [
+      "share"
+    ],
+    "units": [
+      "%"
+    ],
+    "notes": [],
+    "verdict_evidence": "Harris 73.2%"
+  },
+  "args": []
+}

@@ -1,0 +1,30 @@
+{
+  "id": "gdp-per-capita-ranking",
+  "claim_type": "ranking",
+  "claim": "Luxembourg has the highest GDP per capita of these 20 countries",
+  "domain": "economics (World Bank WDI)",
+  "messy": [
+    "values in current US dollars, five and six digits"
+  ],
+  "gold": {
+    "top1": [
+      "bar-chart",
+      "dot-plot"
+    ],
+    "emphasis": [
+      "Luxembourg"
+    ],
+    "verdict": "true",
+    "transform": [
+      "none"
+    ],
+    "units": [
+      "$",
+      "usd",
+      "dollar"
+    ],
+    "notes": [],
+    "verdict_evidence": "top: Luxembourg 128,259, second Ireland 103,685"
+  },
+  "args": []
+}

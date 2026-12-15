@@ -1,0 +1,37 @@
+{
+  "id": "nba-win-pct-ranking",
+  "claim_type": "ranking",
+  "claim": "The Thunder had the best regular-season record in the league",
+  "domain": "sports (NBA standings)",
+  "messy": [
+    "win percentage stored as a 0-1 decimal",
+    "30 teams (more than fit as bars)"
+  ],
+  "gold": {
+    "top1": [
+      "bar-chart",
+      "dot-plot"
+    ],
+    "emphasis": [
+      "Thunder"
+    ],
+    "verdict": "true",
+    "transform": [
+      "none"
+    ],
+    "units": [
+      "%",
+      "win"
+    ],
+    "notes": [
+      [
+        "too-many-categories",
+        "not shown",
+        "top 15",
+        "other"
+      ]
+    ],
+    "verdict_evidence": "best Thunder 0.829"
+  },
+  "args": []
+}

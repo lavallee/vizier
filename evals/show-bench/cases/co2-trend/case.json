@@ -1,0 +1,31 @@
+{
+  "id": "co2-trend",
+  "claim_type": "trend",
+  "claim": "Atmospheric CO2 has risen every year since 1960",
+  "domain": "climate (NOAA Mauna Loa annual mean)",
+  "messy": [
+    "values far from zero (315-421 ppm)"
+  ],
+  "gold": {
+    "top1": [
+      "line-chart"
+    ],
+    "verdict": "true",
+    "transform": [
+      "none"
+    ],
+    "units": [
+      "ppm"
+    ],
+    "notes": [
+      [
+        "axis-not-zero",
+        "truncated-axis",
+        "not zero",
+        "not at zero"
+      ]
+    ],
+    "verdict_evidence": "316.9 -> 413.42, monotone"
+  },
+  "args": []
+}

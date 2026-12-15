@@ -1,0 +1,34 @@
+{
+  "id": "pay-gap-occupations",
+  "claim_type": "gap",
+  "claim": "The gap between men's and women's median weekly earnings is widest in legal occupations",
+  "domain": "labor (BLS CPS Table 39, wide layout)",
+  "messy": [
+    "wide layout: one column per sex",
+    "long occupation names"
+  ],
+  "gold": {
+    "top1": [
+      "dot-plot",
+      "dot-plot:paired",
+      "bar-chart:grouped",
+      "bar-chart"
+    ],
+    "emphasis": [
+      "Legal"
+    ],
+    "verdict": "true",
+    "transform": [
+      "difference",
+      "none"
+    ],
+    "units": [
+      "$",
+      "usd",
+      "dollar"
+    ],
+    "notes": [],
+    "verdict_evidence": "widest Legal $961; next 493"
+  },
+  "args": []
+}

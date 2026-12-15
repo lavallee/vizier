@@ -3,7 +3,7 @@
 [app]
 name = "vizier"
 version = "0.1.0"
-description = "Look first, then show: `explore` draws a contact sheet of honest small views of what is in a table; `show` profiles a table, ranks the ways to show it (charts, and a sentence / stat tile / table when one serves better) and draws the best from the real rows as offline SVG/HTML or a Datawrapper chart, with honesty notes attached; plus chart-form recommendation, colorblind-safe palette/ramp generation, computable color checks, corpus-backed chart critique, and the keep-or-show-instead gate. Supersedes `malo` (deprecated 2026-07-10) — malo's roster forwards its needs_charts and critique_chart capabilities here. PyPI dist is `datavizier`; the import package and CLI are both `vizier`. Reachable as a CLI, a 19-tool MCP server (stdio), and direct Python entry points."
+description = "Look first, then show: `explore` draws a contact sheet of honest small views of what is in a table; `show` profiles a table, ranks the ways to show it (charts, and a sentence / stat tile / table when one serves better) and draws the best from the real rows as offline SVG/HTML or a Datawrapper chart, with honesty notes attached; plus chart-form recommendation, validated palette/ramp generation, computable color checks, corpus-backed chart critique, and the keep-or-show-instead gate. Supersedes `malo` (deprecated 2026-07-10) — malo's roster forwards its needs_charts and critique_chart capabilities here. PyPI dist is `datavizier`; the import package and CLI are both `vizier`. Reachable as a CLI, a 20-tool MCP server (stdio), and direct Python entry points. `review_chart_spec` / `vizier review-spec` review a Vega-Lite spec an agent made and return JSON-Patch fixes; `vizier show --format vega-lite` emits Vega-Lite v5."
 
 [[capabilities]]
 id = "explore"
@@ -245,3 +245,22 @@ tags = ["corpus", "rag", "search", "prior-art", "patterns"]
 quality_tier = "high"
 status = "live"
 notes = "src/vizier/cli.py:177-208 (db search/similar); src/vizier/mcp_server.py:53-190. `find_similar` / db similar need the `search` extra (fastembed) or a prebuilt embed pass (`vizier db embed`)."
+
+[[capabilities]]
+id = "review_chart_spec"
+description = "Review a Vega-Lite chart spec another agent (or a person) made, at spec level — deterministic, no LLM, no network. Checks: wrong form for the data (line over nominal categories, pie with >5 slices or no whole, stacked segments that can't be compared), bar/area scale off zero, dual axes, missing title / axis titles / units, unsorted bars, too many colored series, categorical or rainbow schemes on ordered data, legend where direct labels would do, ambiguous aggregation over repeated keys, dates typed nominal, unlabelled log scales. Each finding: id, severity, evidence, why it matters, a prose fix and an RFC 6902 JSON Patch against the input; plus the fully patched spec (re-reviewed after each patch) and vizier's ranked alternative forms when the form is wrong. The host model applies the fixes."
+entry_cli = "vizier review-spec {spec} --data {data} --claim {claim} --json"
+entry_python = "vizier.analyze.spec_review:review_spec"
+entry_mcp = "vizier mcp → review_chart_spec"
+inputs = [
+  { name = "spec", type = "path", schema = "vega-lite/v5" },
+  { name = "data", type = "path", schema = "csv-or-json-table", optional = true },
+  { name = "claim", type = "str", schema = "text", optional = true },
+]
+outputs = [
+  { name = "review", type = "object", schema = "vizier/spec-review/v1" },
+]
+tags = ["critique", "vega-lite", "altair", "json-patch", "agent-gate", "computable", "no-llm"]
+quality_tier = "high"
+status = "live"
+notes = "src/vizier/analyze/spec_review.py; src/vizier/jsonpatch.py; src/vizier/cli.py (review-spec); src/vizier/mcp_server.py (review_chart_spec). The reverse direction is `vizier show {table} --format vega-lite` (src/vizier/show/vegalite.py), whose output reviews clean. A remote data.url is never fetched: pass --data."

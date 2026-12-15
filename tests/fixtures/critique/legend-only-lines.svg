@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" width="640" height="400" font-family="Helvetica, Arial, sans-serif">
+<rect width="640" height="400" fill="#ffffff"/>
+<text x="20" y="34" font-size="20" font-weight="700" fill="#1a1a19">Fixture chart title</text>
+<line x1="70" y1="330.0" x2="600" y2="330.0" stroke="#e6e5e0" stroke-width="1"/>
+<text x="62" y="334.0" font-size="11" fill="#5f5e5a" text-anchor="end">0</text>
+<line x1="70" y1="243.3" x2="600" y2="243.3" stroke="#e6e5e0" stroke-width="1"/>
+<text x="62" y="247.3" font-size="11" fill="#5f5e5a" text-anchor="end">10</text>
+<line x1="70" y1="156.7" x2="600" y2="156.7" stroke="#e6e5e0" stroke-width="1"/>
+<text x="62" y="160.7" font-size="11" fill="#5f5e5a" text-anchor="end">20</text>
+<line x1="70" y1="70.0" x2="600" y2="70.0" stroke="#e6e5e0" stroke-width="1"/>
+<text x="62" y="74.0" font-size="11" fill="#5f5e5a" text-anchor="end">30</text>
+<text x="70" y="58.0" font-size="12" fill="#5f5e5a">Rent ($ per month)</text>
+<text x="70.0" y="348" font-size="11" fill="#5f5e5a" text-anchor="middle">2016</text>
+<text x="202.5" y="348" font-size="11" fill="#5f5e5a" text-anchor="middle">2018</text>
+<text x="335.0" y="348" font-size="11" fill="#5f5e5a" text-anchor="middle">2020</text>
+<text x="467.5" y="348" font-size="11" fill="#5f5e5a" text-anchor="middle">2022</text>
+<text x="600.0" y="348" font-size="11" fill="#5f5e5a" text-anchor="middle">2024</text>
+<path d="M70.0,243.3 L202.5,226.0 L335.0,208.7 L467.5,191.3 L600.0,174.0" fill="none" stroke="#2a78d6" stroke-width="2.5"/>
+<path d="M70.0,234.7 L202.5,208.7 L335.0,182.7 L467.5,182.7 L600.0,156.7" fill="none" stroke="#1baf7a" stroke-width="2.5"/>
+<path d="M70.0,226.0 L202.5,191.3 L335.0,182.7 L467.5,174.0 L600.0,139.3" fill="none" stroke="#eda100" stroke-width="2.5"/>
+<path d="M70.0,217.3 L202.5,200.0 L335.0,182.7 L467.5,165.3 L600.0,148.0" fill="none" stroke="#008300" stroke-width="2.5"/>
+<path d="M70.0,208.7 L202.5,182.7 L335.0,156.7 L467.5,156.7 L600.0,130.7" fill="none" stroke="#4a3aa7" stroke-width="2.5"/>
+<rect x="210" y="43" width="12" height="10" fill="#2a78d6"/>
+<text x="226" y="52" font-size="11" fill="#5f5e5a">Region 0</text>
+<rect x="285" y="43" width="12" height="10" fill="#1baf7a"/>
+<text x="301" y="52" font-size="11" fill="#5f5e5a">Region 1</text>
+<rect x="360" y="43" width="12" height="10" fill="#eda100"/>
+<text x="376" y="52" font-size="11" fill="#5f5e5a">Region 2</text>
+<rect x="435" y="43" width="12" height="10" fill="#008300"/>
+<text x="451" y="52" font-size="11" fill="#5f5e5a">Region 3</text>
+<rect x="510" y="43" width="12" height="10" fill="#4a3aa7"/>
+<text x="526" y="52" font-size="11" fill="#5f5e5a">Region 4</text>
+<text x="20" y="386" font-size="11" fill="#5f5e5a">Source: Fixture Bureau, 2026</text>
+</svg>

@@ -1,0 +1,33 @@
+{
+  "id": "energy-mix-share",
+  "claim_type": "composition",
+  "claim": "Wind and solar's share of US electricity generation grew since 2005 while coal's share collapsed",
+  "domain": "energy (EIA net generation by source, TWh, long)",
+  "messy": [
+    "shares must be computed from TWh",
+    "six sources"
+  ],
+  "gold": {
+    "top1": [
+      "stacked-area",
+      "line-chart",
+      "small-multiples",
+      "small-multiples:line"
+    ],
+    "emphasis": [
+      "Wind",
+      "Solar",
+      "Coal"
+    ],
+    "verdict": "true",
+    "transform": [
+      "share"
+    ],
+    "units": [
+      "%"
+    ],
+    "notes": [],
+    "verdict_evidence": "wind+solar 0.5% -> 12.7%; coal 52.4% -> 21.6%"
+  },
+  "args": []
+}

@@ -1,0 +1,29 @@
+{
+  "id": "scores-by-school-spread",
+  "claim_type": "distribution",
+  "claim": "Math scores at Lincoln High vary far more than at any other school",
+  "domain": "education (student-level scale scores)",
+  "messy": [
+    "several rows per category",
+    "unequal group sizes"
+  ],
+  "gold": {
+    "top1": [
+      "strip-plot"
+    ],
+    "emphasis": [
+      "Lincoln"
+    ],
+    "verdict": "true",
+    "transform": [
+      "none"
+    ],
+    "units": [
+      "score",
+      "point"
+    ],
+    "notes": [],
+    "verdict_evidence": "Lincoln High sd 81, Roosevelt High sd 26, Jefferson High sd 35, Washington High sd 33, Madison High sd 50, Adams High sd 31"
+  },
+  "args": []
+}

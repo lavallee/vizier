@@ -1,0 +1,334 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 760" width="1200" height="760" role="img" aria-label="vizier takes a table and a claim, ranks the ways to show it, draws the best from the real rows with honesty notes, and explores the table before there is a claim.">
+<rect width="1200" height="760" fill="#fcfcfb"/>
+<text x="28" y="40" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="22" font-weight="700" fill="#1a1a19" text-anchor="start">vizier — a table in, honest figures out</text>
+<text x="28" y="62" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="11.5" font-weight="400" fill="#5f5e5a" text-anchor="start">Real output of `vizier show` and `vizier explore` on examples/rent-trends.csv · no model, no network · regenerate with examples/build_hero.py</text>
+<rect x="20" y="82" width="300" height="440" rx="8" fill="#ffffff" stroke="#d6d5d0"/>
+<text x="36" y="108" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="13" font-weight="700" fill="#1a1a19" text-anchor="start">1 · Your table</text>
+<text x="36" y="132" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="700" fill="#5f5e5a" text-anchor="start">year</text>
+<text x="128" y="132" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="700" fill="#5f5e5a" text-anchor="start">district</text>
+<text x="220" y="132" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="700" fill="#5f5e5a" text-anchor="start">median_ren</text>
+<text x="36" y="151" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="400" fill="#1a1a19" text-anchor="start">2019</text>
+<text x="128" y="151" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="400" fill="#1a1a19" text-anchor="start">Downtown</text>
+<text x="220" y="151" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="400" fill="#1a1a19" text-anchor="start">1850</text>
+<text x="36" y="170" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="400" fill="#1a1a19" text-anchor="start">2019</text>
+<text x="128" y="170" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="400" fill="#1a1a19" text-anchor="start">Midtown</text>
+<text x="220" y="170" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="400" fill="#1a1a19" text-anchor="start">1620</text>
+<text x="36" y="189" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="400" fill="#1a1a19" text-anchor="start">2019</text>
+<text x="128" y="189" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="400" fill="#1a1a19" text-anchor="start">Westside</text>
+<text x="220" y="189" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="400" fill="#1a1a19" text-anchor="start">1410</text>
+<text x="36" y="208" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="400" fill="#1a1a19" text-anchor="start">2019</text>
+<text x="128" y="208" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="400" fill="#1a1a19" text-anchor="start">Northside</text>
+<text x="220" y="208" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="400" fill="#1a1a19" text-anchor="start">1290</text>
+<text x="36" y="227" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="400" fill="#1a1a19" text-anchor="start">2020</text>
+<text x="128" y="227" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="400" fill="#1a1a19" text-anchor="start">Downtown</text>
+<text x="220" y="227" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="400" fill="#1a1a19" text-anchor="start">1910</text>
+<text x="36" y="246" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="400" fill="#1a1a19" text-anchor="start">2020</text>
+<text x="128" y="246" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="400" fill="#1a1a19" text-anchor="start">Midtown</text>
+<text x="220" y="246" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="400" fill="#1a1a19" text-anchor="start">1650</text>
+<text x="36" y="265" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="400" fill="#1a1a19" text-anchor="start">2020</text>
+<text x="128" y="265" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="400" fill="#1a1a19" text-anchor="start">Westside</text>
+<text x="220" y="265" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="400" fill="#1a1a19" text-anchor="start">1445</text>
+<text x="36" y="284" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="400" fill="#1a1a19" text-anchor="start">2020</text>
+<text x="128" y="284" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="400" fill="#1a1a19" text-anchor="start">Northside</text>
+<text x="220" y="284" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="400" fill="#1a1a19" text-anchor="start">1310</text>
+<text x="36" y="303" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="400" fill="#1a1a19" text-anchor="start">2021</text>
+<text x="128" y="303" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="400" fill="#1a1a19" text-anchor="start">Downtown</text>
+<text x="220" y="303" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="400" fill="#1a1a19" text-anchor="start">2080</text>
+<text x="36" y="322" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="400" fill="#1a1a19" text-anchor="start">2021</text>
+<text x="128" y="322" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="400" fill="#1a1a19" text-anchor="start">Midtown</text>
+<text x="220" y="322" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="400" fill="#1a1a19" text-anchor="start">1740</text>
+<text x="36" y="341" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="400" fill="#1a1a19" text-anchor="start">2021</text>
+<text x="128" y="341" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="400" fill="#1a1a19" text-anchor="start">Westside</text>
+<text x="220" y="341" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="400" fill="#1a1a19" text-anchor="start">1510</text>
+<text x="36" y="360" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="400" fill="#1a1a19" text-anchor="start">2021</text>
+<text x="128" y="360" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="400" fill="#1a1a19" text-anchor="start">Northside</text>
+<text x="220" y="360" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="400" fill="#1a1a19" text-anchor="start">1360</text>
+<text x="36" y="379" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="11" font-weight="400" fill="#8a8984" text-anchor="start">… 24 rows, 5 columns</text>
+<text x="36" y="410" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="13" font-weight="700" fill="#1a1a19" text-anchor="start">2 · What you want to say</text>
+<rect x="36" y="422" width="268" height="58" rx="6" fill="#f3f2ee"/>
+<text x="46" y="442" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="400" fill="#1a1a19" text-anchor="start">$ vizier show rent-trends.csv \</text>
+<text x="46" y="460" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="400" fill="#1f5fbf" text-anchor="start">    --for &quot;Rents rose fastest downtown&quot;</text>
+<text x="36" y="504" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="11" font-weight="400" fill="#5f5e5a" text-anchor="start">Or, before there is a claim:</text>
+<text x="36" y="516" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="400" fill="#1a1a19" text-anchor="start">$ vizier explore rent-trends.csv</text>
+<rect x="336" y="82" width="560" height="440" rx="8" fill="#ffffff" stroke="#d6d5d0"/>
+<text x="352" y="108" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="13" font-weight="700" fill="#1a1a19" text-anchor="start">3 · The best form, drawn from your rows: Line chart</text>
+<svg x="346" y="118" width="540" height="398" viewBox="0 0 680 489" preserveAspectRatio="xMidYMin meet"><title>Rents rose fastest downtown</title><desc>Line chart. Rents rose fastest downtown. x: Year, series: District.</desc><defs><pattern id="lead-vz-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#f1f0ec"/><line x1="0" y1="0" x2="0" y2="6" stroke="#b9b8b2" stroke-width="2"/></pattern></defs><rect width="100%" height="100%" fill="#fcfcfb"/><text x="16.0" y="40.0" font-size="20" fill="#1a1a19" text-anchor="start" font-weight="600" class="vz-title">Rents rose fastest downtown</text>
+<text x="16.0" y="62.0" font-size="14" fill="#5f5e5a" text-anchor="start" class="vz-subtitle">Percent change since 2019; every line starts at zero, so slopes compare growth, not size.</text>
+<g class="vz-plot" transform="translate(0,76.0)"><line x1="48.8" y1="296.0" x2="536.3" y2="296.0" stroke="#b9b8b2" stroke-width="1.0"/>
+<text x="42.8" y="300.0" font-size="11" fill="#8a8984" text-anchor="end">0%</text>
+<line x1="48.8" y1="242.4" x2="536.3" y2="242.4" stroke="#e6e5e0" stroke-width="1.0"/>
+<text x="42.8" y="246.4" font-size="11" fill="#8a8984" text-anchor="end">+10%</text>
+<line x1="48.8" y1="188.8" x2="536.3" y2="188.8" stroke="#e6e5e0" stroke-width="1.0"/>
+<text x="42.8" y="192.8" font-size="11" fill="#8a8984" text-anchor="end">+20%</text>
+<line x1="48.8" y1="135.2" x2="536.3" y2="135.2" stroke="#e6e5e0" stroke-width="1.0"/>
+<text x="42.8" y="139.2" font-size="11" fill="#8a8984" text-anchor="end">+30%</text>
+<line x1="48.8" y1="81.6" x2="536.3" y2="81.6" stroke="#e6e5e0" stroke-width="1.0"/>
+<text x="42.8" y="85.6" font-size="11" fill="#8a8984" text-anchor="end">+40%</text>
+<line x1="48.8" y1="28.0" x2="536.3" y2="28.0" stroke="#e6e5e0" stroke-width="1.0"/>
+<text x="42.8" y="32.0" font-size="11" fill="#8a8984" text-anchor="end">+50%</text>
+<text x="48.8" y="18.0" font-size="12" fill="#5f5e5a" text-anchor="start" class="vz-axis-label">Change in median rent since 2019 (%)</text>
+<line x1="48.8" y1="296.0" x2="48.8" y2="300.0" stroke="#b9b8b2" stroke-width="1.0"/>
+<text x="48.8" y="313.0" font-size="11" fill="#8a8984" text-anchor="middle">2019</text>
+<line x1="146.3" y1="296.0" x2="146.3" y2="300.0" stroke="#b9b8b2" stroke-width="1.0"/>
+<text x="146.3" y="313.0" font-size="11" fill="#8a8984" text-anchor="middle">2020</text>
+<line x1="243.8" y1="296.0" x2="243.8" y2="300.0" stroke="#b9b8b2" stroke-width="1.0"/>
+<text x="243.8" y="313.0" font-size="11" fill="#8a8984" text-anchor="middle">2021</text>
+<line x1="341.3" y1="296.0" x2="341.3" y2="300.0" stroke="#b9b8b2" stroke-width="1.0"/>
+<text x="341.3" y="313.0" font-size="11" fill="#8a8984" text-anchor="middle">2022</text>
+<line x1="438.8" y1="296.0" x2="438.8" y2="300.0" stroke="#b9b8b2" stroke-width="1.0"/>
+<text x="438.8" y="313.0" font-size="11" fill="#8a8984" text-anchor="middle">2023</text>
+<line x1="536.3" y1="296.0" x2="536.3" y2="300.0" stroke="#b9b8b2" stroke-width="1.0"/>
+<text x="536.3" y="313.0" font-size="11" fill="#8a8984" text-anchor="middle">2024</text>
+<path d="M48.8,296.0 L146.3,286.1 L243.8,256.3 L341.3,216.6 L438.8,186.8 L536.3,160.3" fill="none" stroke="#bdbcb6" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" class="vz-mark"/>
+<path d="M48.8,296.0 L146.3,282.7 L243.8,258.0 L341.3,221.9 L438.8,193.4 L536.3,168.7" fill="none" stroke="#bdbcb6" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" class="vz-mark"/>
+<path d="M48.8,296.0 L146.3,287.7 L243.8,266.9 L341.3,237.8 L438.8,215.0 L536.3,192.1" fill="none" stroke="#bdbcb6" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" class="vz-mark"/>
+<path d="M48.8,296.0 L146.3,278.6 L243.8,229.4 L341.3,168.5 L438.8,116.4 L536.3,67.1" fill="none" stroke="#2a78d6" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" class="vz-mark vz-emph"/>
+<circle cx="48.8" cy="296.0" r="3" fill="#2a78d6" stroke="#fcfcfb" stroke-width="1"><title>Downtown · 2019: 0.0%</title></circle>
+<circle cx="146.3" cy="278.6" r="3" fill="#2a78d6" stroke="#fcfcfb" stroke-width="1"><title>Downtown · 2020: +3.2%</title></circle>
+<circle cx="243.8" cy="229.4" r="3" fill="#2a78d6" stroke="#fcfcfb" stroke-width="1"><title>Downtown · 2021: +12%</title></circle>
+<circle cx="341.3" cy="168.5" r="3" fill="#2a78d6" stroke="#fcfcfb" stroke-width="1"><title>Downtown · 2022: +24%</title></circle>
+<circle cx="438.8" cy="116.4" r="3" fill="#2a78d6" stroke="#fcfcfb" stroke-width="1"><title>Downtown · 2023: +34%</title></circle>
+<circle cx="536.3" cy="67.1" r="3" fill="#2a78d6" stroke="#fcfcfb" stroke-width="1"><title>Downtown · 2024: +43%</title></circle>
+<line x1="544.3" y1="64.1" x2="554.3" y2="64.1" stroke="#2a78d6" stroke-width="3"/>
+<text x="558.3" y="68.1" font-size="11" fill="#1a1a19" text-anchor="start" font-weight="600">Downtown +43%</text>
+<text x="558.3" y="81.1" font-size="11" fill="#5f5e5a" text-anchor="start" class="vz-callout">Fastest of 4</text>
+<line x1="544.3" y1="157.3" x2="554.3" y2="157.3" stroke="#bdbcb6" stroke-width="3"/>
+<text x="558.3" y="161.3" font-size="11" fill="#5f5e5a" text-anchor="start">Midtown +25%</text>
+<line x1="544.3" y1="170.3" x2="554.3" y2="170.3" stroke="#bdbcb6" stroke-width="3"/>
+<text x="558.3" y="174.3" font-size="11" fill="#5f5e5a" text-anchor="start">Westside +24%</text>
+<line x1="544.3" y1="189.1" x2="554.3" y2="189.1" stroke="#bdbcb6" stroke-width="3"/>
+<text x="558.3" y="193.1" font-size="11" fill="#5f5e5a" text-anchor="start">Northside +19%</text>
+<g class="vz-annotations">
+</g></g>
+<text x="16.0" y="438.0" font-size="12" fill="#5f5e5a" text-anchor="start" class="vz-note">Note: Supported by these rows: Downtown&#x27;s median rent rose 43% from 2019 to 2024, the fastest of 4</text>
+<text x="16.0" y="454.0" font-size="12" fill="#5f5e5a" text-anchor="start" class="vz-note">districts (next: Midtown, +25%).</text>
+<text x="16.0" y="473.0" font-size="11" fill="#8a8984" text-anchor="start" class="vz-source">Source: rent-trends.csv</text></svg>
+<rect x="912" y="82" width="268" height="440" rx="8" fill="#ffffff" stroke="#d6d5d0"/>
+<text x="928" y="108" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="13" font-weight="700" fill="#1a1a19" text-anchor="start">4 · Ranked, with reasons</text>
+<text x="928" y="132" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="12" font-weight="600" fill="#1f5fbf" text-anchor="start">1. Line chart</text>
+<text x="940" y="148" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="10.5" font-weight="400" fill="#5f5e5a" text-anchor="start">The claim is about a rate of change</text>
+<text x="940" y="162" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="10.5" font-weight="400" fill="#5f5e5a" text-anchor="start">(“rose fastest”), so every district</text>
+<text x="940" y="176" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="10.5" font-weight="400" fill="#5f5e5a" text-anchor="start">starts at zero in 2019 and the lines</text>
+<text x="928" y="196" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="12" font-weight="600" fill="#1a1a19" text-anchor="start">2. Line chart</text>
+<text x="940" y="212" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="10.5" font-weight="400" fill="#5f5e5a" text-anchor="start">Change over 6 year points for 4 series:</text>
+<text x="940" y="226" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="10.5" font-weight="400" fill="#5f5e5a" text-anchor="start">a line is the default and it reads at a</text>
+<text x="940" y="240" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="10.5" font-weight="400" fill="#5f5e5a" text-anchor="start">glance.</text>
+<text x="928" y="260" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="12" font-weight="600" fill="#1a1a19" text-anchor="start">3. Small multiples</text>
+<text x="940" y="276" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="10.5" font-weight="400" fill="#5f5e5a" text-anchor="start">One panel per series avoids crossing</text>
+<text x="940" y="290" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="10.5" font-weight="400" fill="#5f5e5a" text-anchor="start">lines and lets each be read alone.</text>
+<text x="928" y="310" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="12" font-weight="600" fill="#1a1a19" text-anchor="start">4. Heatmap</text>
+<text x="940" y="326" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="10.5" font-weight="400" fill="#5f5e5a" text-anchor="start">A heatmap shows every value at once, at</text>
+<text x="940" y="340" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="10.5" font-weight="400" fill="#5f5e5a" text-anchor="start">the cost of precise reading.</text>
+<text x="928" y="364" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="13" font-weight="700" fill="#1a1a19" text-anchor="start">5 · Honesty notes, fixes applied</text>
+<text x="928" y="384" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="10.5" font-weight="400" fill="#1a1a19" text-anchor="start">[applied] Supported by these rows:</text>
+<text x="928" y="398" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="10.5" font-weight="400" fill="#1a1a19" text-anchor="start">Downtown&#x27;s median rent rose 43% from 2019</text>
+<text x="928" y="412" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="10.5" font-weight="400" fill="#1a1a19" text-anchor="start">to 2024, the fastest of 4 districts (next:</text>
+<text x="928" y="426" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="10.5" font-weight="400" fill="#1a1a19" text-anchor="start">Midtown, +25%).</text>
+<text x="928" y="446" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="10.5" font-weight="400" fill="#1a1a19" text-anchor="start">[applied] Drawn as percent change since</text>
+<text x="928" y="460" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="10.5" font-weight="400" fill="#1a1a19" text-anchor="start">2019 (each series indexed to its own</text>
+<text x="928" y="474" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="10.5" font-weight="400" fill="#1a1a19" text-anchor="start">start), because of what the claim says.</text>
+<rect x="20" y="538" width="1160" height="206" rx="8" fill="#ffffff" stroke="#d6d5d0"/>
+<text x="36" y="562" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="12" font-weight="600" fill="#1a1a19" text-anchor="start">Look first: `vizier explore` drew 18 small honest views of the same table — distributions and oddities, relationships with leverage checks, breakdowns, trends — each one step from a finished figure.</text>
+<svg x="36.0" y="572" width="270.0" height="166" viewBox="0 0 360 247" preserveAspectRatio="xMidYMin meet"><title>Median rent</title><desc>Median rent</desc><defs><pattern id="ex0-vz-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#f1f0ec"/><line x1="0" y1="0" x2="0" y2="6" stroke="#b9b8b2" stroke-width="2"/></pattern></defs><rect width="100%" height="100%" fill="#fcfcfb"/><text x="12.0" y="31.0" font-size="15" fill="#1a1a19" text-anchor="start" font-weight="600" class="vz-title">Median rent</text>
+<text x="12.0" y="51.0" font-size="12" fill="#5f5e5a" text-anchor="start" class="vz-subtitle">n=24 of 24 · $1,290–$2,640, median $1,665</text>
+<g class="vz-plot" transform="translate(0,65.0)"><line x1="48.0" y1="122.0" x2="340.0" y2="122.0" stroke="#b9b8b2" stroke-width="1.0"/>
+<text x="42.0" y="126.0" font-size="11" fill="#8a8984" text-anchor="end">0</text>
+<line x1="48.0" y1="90.0" x2="340.0" y2="90.0" stroke="#e6e5e0" stroke-width="1.0"/>
+<text x="42.0" y="94.0" font-size="11" fill="#8a8984" text-anchor="end">2</text>
+<line x1="48.0" y1="58.0" x2="340.0" y2="58.0" stroke="#e6e5e0" stroke-width="1.0"/>
+<text x="42.0" y="62.0" font-size="11" fill="#8a8984" text-anchor="end">4</text>
+<line x1="48.0" y1="26.0" x2="340.0" y2="26.0" stroke="#e6e5e0" stroke-width="1.0"/>
+<text x="42.0" y="30.0" font-size="11" fill="#8a8984" text-anchor="end">6</text>
+<text x="48.0" y="16.0" font-size="12" fill="#5f5e5a" text-anchor="start" class="vz-axis-label">Number of rows</text>
+<rect x="48.5" y="74.0" width="35.5" height="48.0" fill="#2a78d6" class="vz-mark"><title>$1,200–$1,400: 3 row(s)</title></rect>
+<rect x="85.0" y="26.0" width="35.5" height="96.0" fill="#2a78d6" class="vz-mark"><title>$1,400–$1,600: 6 row(s)</title></rect>
+<rect x="121.5" y="26.0" width="35.5" height="96.0" fill="#2a78d6" class="vz-mark"><title>$1,600–$1,800: 6 row(s)</title></rect>
+<rect x="158.0" y="58.0" width="35.5" height="64.0" fill="#2a78d6" class="vz-mark"><title>$1,800–$2,000: 4 row(s)</title></rect>
+<rect x="194.5" y="90.0" width="35.5" height="32.0" fill="#2a78d6" class="vz-mark"><title>$2,000–$2,200: 2 row(s)</title></rect>
+<rect x="231.0" y="106.0" width="35.5" height="16.0" fill="#2a78d6" class="vz-mark"><title>$2,200–$2,400: 1 row(s)</title></rect>
+<rect x="267.5" y="106.0" width="35.5" height="16.0" fill="#2a78d6" class="vz-mark"><title>$2,400–$2,600: 1 row(s)</title></rect>
+<rect x="304.0" y="106.0" width="35.5" height="16.0" fill="#2a78d6" class="vz-mark"><title>$2,600–$2,800: 1 row(s)</title></rect>
+<line x1="48.0" y1="122.0" x2="48.0" y2="126.0" stroke="#b9b8b2" stroke-width="1.0"/>
+<text x="48.0" y="139.0" font-size="11" fill="#8a8984" text-anchor="middle">$1,200</text>
+<line x1="121.0" y1="122.0" x2="121.0" y2="126.0" stroke="#b9b8b2" stroke-width="1.0"/>
+<text x="121.0" y="139.0" font-size="11" fill="#8a8984" text-anchor="middle">$1,600</text>
+<line x1="194.0" y1="122.0" x2="194.0" y2="126.0" stroke="#b9b8b2" stroke-width="1.0"/>
+<text x="194.0" y="139.0" font-size="11" fill="#8a8984" text-anchor="middle">$2,000</text>
+<line x1="267.0" y1="122.0" x2="267.0" y2="126.0" stroke="#b9b8b2" stroke-width="1.0"/>
+<text x="267.0" y="139.0" font-size="11" fill="#8a8984" text-anchor="middle">$2,400</text>
+<line x1="340.0" y1="122.0" x2="340.0" y2="126.0" stroke="#b9b8b2" stroke-width="1.0"/>
+<text x="340.0" y="139.0" font-size="11" fill="#8a8984" text-anchor="middle">$2,800</text>
+<text x="340.0" y="156.0" font-size="12" fill="#5f5e5a" text-anchor="end" class="vz-axis-label">Median rent ($)</text>
+<line x1="132.9" y1="22.0" x2="132.9" y2="122.0" stroke="#1a1a19" stroke-width="1.5" stroke-dasharray="4 3" class="vz-median"/>
+<text x="136.9" y="32.0" font-size="11" fill="#1a1a19" text-anchor="start" stroke="#fcfcfb" stroke-width="3" paint-order="stroke">median $1,665</text></g></svg>
+<svg x="318.0" y="572" width="270.0" height="166" viewBox="0 0 360 394" preserveAspectRatio="xMidYMin meet"><title>Median income vs median rent</title><desc>Median income vs median rent</desc><defs><pattern id="ex1-vz-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#f1f0ec"/><line x1="0" y1="0" x2="0" y2="6" stroke="#b9b8b2" stroke-width="2"/></pattern></defs><rect width="100%" height="100%" fill="#fcfcfb"/><text x="12.0" y="31.0" font-size="15" fill="#1a1a19" text-anchor="start" font-weight="600" class="vz-title">Median income vs median rent</text>
+<text x="12.0" y="51.0" font-size="12" fill="#5f5e5a" text-anchor="start" class="vz-subtitle">Spearman ρ +0.99, n=24; without 5 top-leverage rows ρ</text>
+<text x="12.0" y="68.0" font-size="12" fill="#5f5e5a" text-anchor="start" class="vz-subtitle">+0.98</text>
+<g class="vz-plot" transform="translate(0,82.0)"><line x1="45.3" y1="250.0" x2="336.0" y2="250.0" stroke="#e6e5e0" stroke-width="1.0"/>
+<text x="39.3" y="254.0" font-size="11" fill="#8a8984" text-anchor="end">$50k</text>
+<line x1="45.3" y1="193.5" x2="336.0" y2="193.5" stroke="#e6e5e0" stroke-width="1.0"/>
+<text x="39.3" y="197.5" font-size="11" fill="#8a8984" text-anchor="end">$60k</text>
+<line x1="45.3" y1="137.0" x2="336.0" y2="137.0" stroke="#e6e5e0" stroke-width="1.0"/>
+<text x="39.3" y="141.0" font-size="11" fill="#8a8984" text-anchor="end">$70k</text>
+<line x1="45.3" y1="80.5" x2="336.0" y2="80.5" stroke="#e6e5e0" stroke-width="1.0"/>
+<text x="39.3" y="84.5" font-size="11" fill="#8a8984" text-anchor="end">$80k</text>
+<line x1="45.3" y1="24.0" x2="336.0" y2="24.0" stroke="#e6e5e0" stroke-width="1.0"/>
+<text x="39.3" y="28.0" font-size="11" fill="#8a8984" text-anchor="end">$90k</text>
+<text x="45.3" y="14.0" font-size="12" fill="#5f5e5a" text-anchor="start" class="vz-axis-label">Median income ($)</text>
+<line x1="45.3" y1="24.0" x2="45.3" y2="250.0" stroke="#e6e5e0" stroke-width="1.0"/>
+<line x1="45.3" y1="250.0" x2="45.3" y2="254.0" stroke="#b9b8b2" stroke-width="1.0"/>
+<text x="45.3" y="267.0" font-size="11" fill="#8a8984" text-anchor="middle">$1,000</text>
+<line x1="118.0" y1="24.0" x2="118.0" y2="250.0" stroke="#e6e5e0" stroke-width="1.0"/>
+<line x1="118.0" y1="250.0" x2="118.0" y2="254.0" stroke="#b9b8b2" stroke-width="1.0"/>
+<text x="118.0" y="267.0" font-size="11" fill="#8a8984" text-anchor="middle">$1,500</text>
+<line x1="190.6" y1="24.0" x2="190.6" y2="250.0" stroke="#e6e5e0" stroke-width="1.0"/>
+<line x1="190.6" y1="250.0" x2="190.6" y2="254.0" stroke="#b9b8b2" stroke-width="1.0"/>
+<text x="190.6" y="267.0" font-size="11" fill="#8a8984" text-anchor="middle">$2,000</text>
+<line x1="263.3" y1="24.0" x2="263.3" y2="250.0" stroke="#e6e5e0" stroke-width="1.0"/>
+<line x1="263.3" y1="250.0" x2="263.3" y2="254.0" stroke="#b9b8b2" stroke-width="1.0"/>
+<text x="263.3" y="267.0" font-size="11" fill="#8a8984" text-anchor="middle">$2,500</text>
+<line x1="336.0" y1="24.0" x2="336.0" y2="250.0" stroke="#e6e5e0" stroke-width="1.0"/>
+<line x1="336.0" y1="250.0" x2="336.0" y2="254.0" stroke="#b9b8b2" stroke-width="1.0"/>
+<text x="336.0" y="267.0" font-size="11" fill="#8a8984" text-anchor="middle">$3,000</text>
+<text x="336.0" y="284.0" font-size="12" fill="#5f5e5a" text-anchor="end" class="vz-axis-label">Median rent ($)</text>
+<circle cx="168.8" cy="114.4" r="3.5" fill="#2a78d6" class="vz-mark" fill-opacity="0.72" stroke="#fcfcfb" stroke-width="0.8"><title>Median rent $1,850, Median income $74,000</title></circle>
+<circle cx="135.4" cy="145.5" r="3.5" fill="#2a78d6" class="vz-mark" fill-opacity="0.72" stroke="#fcfcfb" stroke-width="0.8"><title>Median rent $1,620, Median income $68,500</title></circle>
+<circle cx="104.9" cy="186.7" r="3.5" fill="#2a78d6" class="vz-mark" fill-opacity="0.72" stroke="#fcfcfb" stroke-width="0.8"><title>Median rent $1,410, Median income $61,200</title></circle>
+<circle cx="87.5" cy="222.9" r="3.5" fill="#2a78d6" class="vz-mark" fill-opacity="0.72" stroke="#fcfcfb" stroke-width="0.8"><title>Median rent $1,290, Median income $54,800</title></circle>
+<circle cx="177.6" cy="107.6" r="3.5" fill="#2a78d6" class="vz-mark" fill-opacity="0.72" stroke="#fcfcfb" stroke-width="0.8"><title>Median rent $1,910, Median income $75,200</title></circle>
+<circle cx="139.8" cy="142.1" r="3.5" fill="#2a78d6" class="vz-mark" fill-opacity="0.72" stroke="#fcfcfb" stroke-width="0.8"><title>Median rent $1,650, Median income $69,100</title></circle>
+<circle cx="110.0" cy="182.2" r="3.5" fill="#2a78d6" class="vz-mark" fill-opacity="0.72" stroke="#fcfcfb" stroke-width="0.8"><title>Median rent $1,445, Median income $62,000</title></circle>
+<circle cx="90.4" cy="219.5" r="3.5" fill="#2a78d6" class="vz-mark" fill-opacity="0.72" stroke="#fcfcfb" stroke-width="0.8"><title>Median rent $1,310, Median income $55,400</title></circle>
+<circle cx="202.3" cy="91.2" r="3.5" fill="#2a78d6" class="vz-mark" fill-opacity="0.72" stroke="#fcfcfb" stroke-width="0.8"><title>Median rent $2,080, Median income $78,100</title></circle>
+<circle cx="152.9" cy="131.3" r="3.5" fill="#2a78d6" class="vz-mark" fill-opacity="0.72" stroke="#fcfcfb" stroke-width="0.8"><title>Median rent $1,740, Median income $71,000</title></circle>
+<circle cx="119.4" cy="172.0" r="3.5" fill="#2a78d6" class="vz-mark" fill-opacity="0.72" stroke="#fcfcfb" stroke-width="0.8"><title>Median rent $1,510, Median income $63,800</title></circle>
+<circle cx="97.6" cy="209.9" r="3.5" fill="#2a78d6" class="vz-mark" fill-opacity="0.72" stroke="#fcfcfb" stroke-width="0.8"><title>Median rent $1,360, Median income $57,100</title></circle>
+<circle cx="232.8" cy="72.6" r="3.5" fill="#2a78d6" class="vz-mark" fill-opacity="0.72" stroke="#fcfcfb" stroke-width="0.8"><title>Median rent $2,290, Median income $81,400</title></circle>
+<circle cx="170.3" cy="117.2" r="3.5" fill="#2a78d6" class="vz-mark" fill-opacity="0.72" stroke="#fcfcfb" stroke-width="0.8"><title>Median rent $1,860, Median income $73,500</title></circle>
+<circle cx="133.2" cy="159.0" r="3.5" fill="#2a78d6" class="vz-mark" fill-opacity="0.72" stroke="#fcfcfb" stroke-width="0.8"><title>Median rent $1,605, Median income $66,100</title></circle>
+<circle cx="107.8" cy="199.2" r="3.5" fill="#2a78d6" class="vz-mark" fill-opacity="0.72" stroke="#fcfcfb" stroke-width="0.8"><title>Median rent $1,430, Median income $59,000</title></circle>
+<circle cx="259.0" cy="56.8" r="3.5" fill="#2a78d6" class="vz-mark" fill-opacity="0.72" stroke="#fcfcfb" stroke-width="0.8"><title>Median rent $2,470, Median income $84,200</title></circle>
+<circle cx="183.4" cy="105.4" r="3.5" fill="#2a78d6" class="vz-mark" fill-opacity="0.72" stroke="#fcfcfb" stroke-width="0.8"><title>Median rent $1,950, Median income $75,600</title></circle>
+<circle cx="144.1" cy="147.2" r="3.5" fill="#2a78d6" class="vz-mark" fill-opacity="0.72" stroke="#fcfcfb" stroke-width="0.8"><title>Median rent $1,680, Median income $68,200</title></circle>
+<circle cx="115.8" cy="188.4" r="3.5" fill="#2a78d6" class="vz-mark" fill-opacity="0.72" stroke="#fcfcfb" stroke-width="0.8"><title>Median rent $1,485, Median income $60,900</title></circle>
+<circle cx="283.7" cy="42.1" r="3.5" fill="#2a78d6" class="vz-mark" fill-opacity="0.72" stroke="#fcfcfb" stroke-width="0.8"><title>Median rent $2,640, Median income $86,800</title></circle>
+<circle cx="195.0" cy="92.4" r="3.5" fill="#2a78d6" class="vz-mark" fill-opacity="0.72" stroke="#fcfcfb" stroke-width="0.8"><title>Median rent $2,030, Median income $77,900</title></circle>
+<circle cx="153.6" cy="136.4" r="3.5" fill="#2a78d6" class="vz-mark" fill-opacity="0.72" stroke="#fcfcfb" stroke-width="0.8"><title>Median rent $1,745, Median income $70,100</title></circle>
+<circle cx="123.8" cy="179.4" r="3.5" fill="#2a78d6" class="vz-mark" fill-opacity="0.72" stroke="#fcfcfb" stroke-width="0.8"><title>Median rent $1,540, Median income $62,500</title></circle>
+<g class="vz-annotations">
+</g></g></svg>
+<svg x="600.0" y="572" width="270.0" height="166" viewBox="0 0 360 288" preserveAspectRatio="xMidYMin meet"><title>Median rent by district</title><desc>Median rent by district</desc><defs><pattern id="ex2-vz-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#f1f0ec"/><line x1="0" y1="0" x2="0" y2="6" stroke="#b9b8b2" stroke-width="2"/></pattern></defs><rect width="100%" height="100%" fill="#fcfcfb"/><text x="12.0" y="31.0" font-size="15" fill="#1a1a19" text-anchor="start" font-weight="600" class="vz-title">Median rent by district</text>
+<text x="12.0" y="51.0" font-size="12" fill="#5f5e5a" text-anchor="start" class="vz-subtitle">ε² 0.78 (groups differ by a lot relative to the spread</text>
+<text x="12.0" y="68.0" font-size="12" fill="#5f5e5a" text-anchor="start" class="vz-subtitle">within them), n=24 in 4 groups. Line = group median.</text>
+<g class="vz-plot" transform="translate(0,82.0)"><line x1="108.1" y1="14.0" x2="108.1" y2="150.0" stroke="#e6e5e0" stroke-width="1.0"/>
+<text x="108.1" y="166.0" font-size="11" fill="#8a8984" text-anchor="middle">$1,000</text>
+<line x1="165.1" y1="14.0" x2="165.1" y2="150.0" stroke="#e6e5e0" stroke-width="1.0"/>
+<text x="165.1" y="166.0" font-size="11" fill="#8a8984" text-anchor="middle">$1,500</text>
+<line x1="222.1" y1="14.0" x2="222.1" y2="150.0" stroke="#e6e5e0" stroke-width="1.0"/>
+<text x="222.1" y="166.0" font-size="11" fill="#8a8984" text-anchor="middle">$2,000</text>
+<line x1="279.0" y1="14.0" x2="279.0" y2="150.0" stroke="#e6e5e0" stroke-width="1.0"/>
+<text x="279.0" y="166.0" font-size="11" fill="#8a8984" text-anchor="middle">$2,500</text>
+<line x1="336.0" y1="14.0" x2="336.0" y2="150.0" stroke="#e6e5e0" stroke-width="1.0"/>
+<text x="336.0" y="166.0" font-size="11" fill="#8a8984" text-anchor="middle">$3,000</text>
+<text x="336.0" y="182.0" font-size="12" fill="#5f5e5a" text-anchor="end" class="vz-axis-label">Median rent ($)</text>
+<text x="100.1" y="35.0" font-size="11" fill="#1a1a19" text-anchor="end">Downtown (n=6)</text>
+<circle cx="205.0" cy="20.1" r="3" fill="#2a78d6" class="vz-mark" fill-opacity="0.55"><title>$1,850</title></circle>
+<circle cx="211.8" cy="33.6" r="3" fill="#2a78d6" class="vz-mark" fill-opacity="0.55"><title>$1,910</title></circle>
+<circle cx="231.2" cy="25.3" r="3" fill="#2a78d6" class="vz-mark" fill-opacity="0.55"><title>$2,080</title></circle>
+<circle cx="255.1" cy="38.7" r="3" fill="#2a78d6" class="vz-mark" fill-opacity="0.55"><title>$2,290</title></circle>
+<circle cx="275.6" cy="30.4" r="3" fill="#2a78d6" class="vz-mark" fill-opacity="0.55"><title>$2,470</title></circle>
+<circle cx="295.0" cy="22.1" r="3" fill="#2a78d6" class="vz-mark" fill-opacity="0.55"><title>$2,640</title></circle>
+<line x1="243.1" y1="16.7" x2="243.1" y2="45.3" stroke="#1a1a19" stroke-width="2" class="vz-median"/>
+<text x="247.1" y="18.7" font-size="11" fill="#1a1a19" text-anchor="start" stroke="#fcfcfb" stroke-width="3" paint-order="stroke">median $2,185</text>
+<text x="100.1" y="69.0" font-size="11" fill="#1a1a19" text-anchor="end">Midtown (n=6)</text>
+<circle cx="178.8" cy="54.1" r="3" fill="#2a78d6" class="vz-mark" fill-opacity="0.55"><title>$1,620</title></circle>
+<circle cx="182.2" cy="67.6" r="3" fill="#2a78d6" class="vz-mark" fill-opacity="0.55"><title>$1,650</title></circle>
+<circle cx="192.4" cy="59.3" r="3" fill="#2a78d6" class="vz-mark" fill-opacity="0.55"><title>$1,740</title></circle>
+<circle cx="206.1" cy="72.7" r="3" fill="#2a78d6" class="vz-mark" fill-opacity="0.55"><title>$1,860</title></circle>
+<circle cx="216.4" cy="64.4" r="3" fill="#2a78d6" class="vz-mark" fill-opacity="0.55"><title>$1,950</title></circle>
+<circle cx="225.5" cy="56.1" r="3" fill="#2a78d6" class="vz-mark" fill-opacity="0.55"><title>$2,030</title></circle>
+<line x1="199.3" y1="50.7" x2="199.3" y2="79.3" stroke="#1a1a19" stroke-width="2" class="vz-median"/>
+<text x="100.1" y="103.0" font-size="11" fill="#1a1a19" text-anchor="end">Westside (n=6)</text>
+<circle cx="154.8" cy="88.1" r="3" fill="#2a78d6" class="vz-mark" fill-opacity="0.55"><title>$1,410</title></circle>
+<circle cx="158.8" cy="101.6" r="3" fill="#2a78d6" class="vz-mark" fill-opacity="0.55"><title>$1,445</title></circle>
+<circle cx="166.2" cy="93.3" r="3" fill="#2a78d6" class="vz-mark" fill-opacity="0.55"><title>$1,510</title></circle>
+<circle cx="177.0" cy="106.7" r="3" fill="#2a78d6" class="vz-mark" fill-opacity="0.55"><title>$1,605</title></circle>
+<circle cx="185.6" cy="98.4" r="3" fill="#2a78d6" class="vz-mark" fill-opacity="0.55"><title>$1,680</title></circle>
+<circle cx="193.0" cy="90.1" r="3" fill="#2a78d6" class="vz-mark" fill-opacity="0.55"><title>$1,745</title></circle>
+<line x1="171.6" y1="84.7" x2="171.6" y2="113.3" stroke="#1a1a19" stroke-width="2" class="vz-median"/>
+<text x="100.1" y="137.0" font-size="11" fill="#1a1a19" text-anchor="end">Northside (n=6)</text>
+<circle cx="141.2" cy="122.1" r="3" fill="#2a78d6" class="vz-mark" fill-opacity="0.55"><title>$1,290</title></circle>
+<circle cx="143.4" cy="135.6" r="3" fill="#2a78d6" class="vz-mark" fill-opacity="0.55"><title>$1,310</title></circle>
+<circle cx="149.1" cy="127.3" r="3" fill="#2a78d6" class="vz-mark" fill-opacity="0.55"><title>$1,360</title></circle>
+<circle cx="157.1" cy="140.7" r="3" fill="#2a78d6" class="vz-mark" fill-opacity="0.55"><title>$1,430</title></circle>
+<circle cx="163.4" cy="132.4" r="3" fill="#2a78d6" class="vz-mark" fill-opacity="0.55"><title>$1,485</title></circle>
+<circle cx="169.6" cy="124.1" r="3" fill="#2a78d6" class="vz-mark" fill-opacity="0.55"><title>$1,540</title></circle>
+<line x1="153.1" y1="118.7" x2="153.1" y2="147.3" stroke="#1a1a19" stroke-width="2" class="vz-median"/>
+<g class="vz-annotations">
+</g></g></svg>
+<svg x="882.0" y="572" width="270.0" height="166" viewBox="0 0 360 335" preserveAspectRatio="xMidYMin meet"><title>Median rent over year</title><desc>Median rent over year</desc><defs><pattern id="ex3-vz-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#f1f0ec"/><line x1="0" y1="0" x2="0" y2="6" stroke="#b9b8b2" stroke-width="2"/></pattern></defs><rect width="100%" height="100%" fill="#fcfcfb"/><text x="12.0" y="31.0" font-size="15" fill="#1a1a19" text-anchor="start" font-weight="600" class="vz-title">Median rent over year</text>
+<text x="12.0" y="51.0" font-size="12" fill="#5f5e5a" text-anchor="start" class="vz-subtitle">n=24 rows; one line per district</text>
+<g class="vz-plot" transform="translate(0,65.0)"><line x1="56.4" y1="176.0" x2="215.6" y2="176.0" stroke="#e6e5e0" stroke-width="1.0"/>
+<text x="50.4" y="180.0" font-size="11" fill="#8a8984" text-anchor="end">$1,000</text>
+<line x1="56.4" y1="139.0" x2="215.6" y2="139.0" stroke="#e6e5e0" stroke-width="1.0"/>
+<text x="50.4" y="143.0" font-size="11" fill="#8a8984" text-anchor="end">$1,500</text>
+<line x1="56.4" y1="102.0" x2="215.6" y2="102.0" stroke="#e6e5e0" stroke-width="1.0"/>
+<text x="50.4" y="106.0" font-size="11" fill="#8a8984" text-anchor="end">$2,000</text>
+<line x1="56.4" y1="65.0" x2="215.6" y2="65.0" stroke="#e6e5e0" stroke-width="1.0"/>
+<text x="50.4" y="69.0" font-size="11" fill="#8a8984" text-anchor="end">$2,500</text>
+<line x1="56.4" y1="28.0" x2="215.6" y2="28.0" stroke="#e6e5e0" stroke-width="1.0"/>
+<text x="50.4" y="32.0" font-size="11" fill="#8a8984" text-anchor="end">$3,000</text>
+<text x="56.4" y="18.0" font-size="12" fill="#5f5e5a" text-anchor="start" class="vz-axis-label">Median rent ($)</text>
+<line x1="56.4" y1="176.0" x2="56.4" y2="180.0" stroke="#b9b8b2" stroke-width="1.0"/>
+<text x="56.4" y="193.0" font-size="11" fill="#8a8984" text-anchor="middle">2019</text>
+<line x1="88.3" y1="176.0" x2="88.3" y2="180.0" stroke="#b9b8b2" stroke-width="1.0"/>
+<text x="88.3" y="193.0" font-size="11" fill="#8a8984" text-anchor="middle">2020</text>
+<line x1="120.1" y1="176.0" x2="120.1" y2="180.0" stroke="#b9b8b2" stroke-width="1.0"/>
+<text x="120.1" y="193.0" font-size="11" fill="#8a8984" text-anchor="middle">2021</text>
+<line x1="151.9" y1="176.0" x2="151.9" y2="180.0" stroke="#b9b8b2" stroke-width="1.0"/>
+<text x="151.9" y="193.0" font-size="11" fill="#8a8984" text-anchor="middle">2022</text>
+<line x1="183.8" y1="176.0" x2="183.8" y2="180.0" stroke="#b9b8b2" stroke-width="1.0"/>
+<text x="183.8" y="193.0" font-size="11" fill="#8a8984" text-anchor="middle">2023</text>
+<line x1="215.6" y1="176.0" x2="215.6" y2="180.0" stroke="#b9b8b2" stroke-width="1.0"/>
+<text x="215.6" y="193.0" font-size="11" fill="#8a8984" text-anchor="middle">2024</text>
+<path d="M56.4,113.1 L88.3,108.7 L120.1,96.1 L151.9,80.5 L183.8,67.2 L215.6,54.6" fill="none" stroke="#2a78d6" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" class="vz-mark"/>
+<circle cx="56.4" cy="113.1" r="3" fill="#2a78d6" stroke="#fcfcfb" stroke-width="1"><title>Downtown · 2019: $1,850</title></circle>
+<circle cx="88.3" cy="108.7" r="3" fill="#2a78d6" stroke="#fcfcfb" stroke-width="1"><title>Downtown · 2020: $1,910</title></circle>
+<circle cx="120.1" cy="96.1" r="3" fill="#2a78d6" stroke="#fcfcfb" stroke-width="1"><title>Downtown · 2021: $2,080</title></circle>
+<circle cx="151.9" cy="80.5" r="3" fill="#2a78d6" stroke="#fcfcfb" stroke-width="1"><title>Downtown · 2022: $2,290</title></circle>
+<circle cx="183.8" cy="67.2" r="3" fill="#2a78d6" stroke="#fcfcfb" stroke-width="1"><title>Downtown · 2023: $2,470</title></circle>
+<circle cx="215.6" cy="54.6" r="3" fill="#2a78d6" stroke="#fcfcfb" stroke-width="1"><title>Downtown · 2024: $2,640</title></circle>
+<path d="M56.4,130.1 L88.3,127.9 L120.1,121.2 L151.9,112.4 L183.8,105.7 L215.6,99.8" fill="none" stroke="#1baf7a" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" class="vz-mark"/>
+<circle cx="56.4" cy="130.1" r="3" fill="#1baf7a" stroke="#fcfcfb" stroke-width="1"><title>Midtown · 2019: $1,620</title></circle>
+<circle cx="88.3" cy="127.9" r="3" fill="#1baf7a" stroke="#fcfcfb" stroke-width="1"><title>Midtown · 2020: $1,650</title></circle>
+<circle cx="120.1" cy="121.2" r="3" fill="#1baf7a" stroke="#fcfcfb" stroke-width="1"><title>Midtown · 2021: $1,740</title></circle>
+<circle cx="151.9" cy="112.4" r="3" fill="#1baf7a" stroke="#fcfcfb" stroke-width="1"><title>Midtown · 2022: $1,860</title></circle>
+<circle cx="183.8" cy="105.7" r="3" fill="#1baf7a" stroke="#fcfcfb" stroke-width="1"><title>Midtown · 2023: $1,950</title></circle>
+<circle cx="215.6" cy="99.8" r="3" fill="#1baf7a" stroke="#fcfcfb" stroke-width="1"><title>Midtown · 2024: $2,030</title></circle>
+<path d="M56.4,154.5 L88.3,153.1 L120.1,149.4 L151.9,144.2 L183.8,140.1 L215.6,136.0" fill="none" stroke="#eda100" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" class="vz-mark"/>
+<circle cx="56.4" cy="154.5" r="3" fill="#eda100" stroke="#fcfcfb" stroke-width="1"><title>Northside · 2019: $1,290</title></circle>
+<circle cx="88.3" cy="153.1" r="3" fill="#eda100" stroke="#fcfcfb" stroke-width="1"><title>Northside · 2020: $1,310</title></circle>
+<circle cx="120.1" cy="149.4" r="3" fill="#eda100" stroke="#fcfcfb" stroke-width="1"><title>Northside · 2021: $1,360</title></circle>
+<circle cx="151.9" cy="144.2" r="3" fill="#eda100" stroke="#fcfcfb" stroke-width="1"><title>Northside · 2022: $1,430</title></circle>
+<circle cx="183.8" cy="140.1" r="3" fill="#eda100" stroke="#fcfcfb" stroke-width="1"><title>Northside · 2023: $1,485</title></circle>
+<circle cx="215.6" cy="136.0" r="3" fill="#eda100" stroke="#fcfcfb" stroke-width="1"><title>Northside · 2024: $1,540</title></circle>
+<path d="M56.4,145.7 L88.3,143.1 L120.1,138.3 L151.9,131.2 L183.8,125.7 L215.6,120.9" fill="none" stroke="#008300" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" class="vz-mark"/>
+<circle cx="56.4" cy="145.7" r="3" fill="#008300" stroke="#fcfcfb" stroke-width="1"><title>Westside · 2019: $1,410</title></circle>
+<circle cx="88.3" cy="143.1" r="3" fill="#008300" stroke="#fcfcfb" stroke-width="1"><title>Westside · 2020: $1,445</title></circle>
+<circle cx="120.1" cy="138.3" r="3" fill="#008300" stroke="#fcfcfb" stroke-width="1"><title>Westside · 2021: $1,510</title></circle>
+<circle cx="151.9" cy="131.2" r="3" fill="#008300" stroke="#fcfcfb" stroke-width="1"><title>Westside · 2022: $1,605</title></circle>
+<circle cx="183.8" cy="125.7" r="3" fill="#008300" stroke="#fcfcfb" stroke-width="1"><title>Westside · 2023: $1,680</title></circle>
+<circle cx="215.6" cy="120.9" r="3" fill="#008300" stroke="#fcfcfb" stroke-width="1"><title>Westside · 2024: $1,745</title></circle>
+<line x1="223.6" y1="51.6" x2="233.6" y2="51.6" stroke="#2a78d6" stroke-width="3"/>
+<text x="237.6" y="55.6" font-size="11" fill="#1a1a19" text-anchor="start">Downtown $2,640</text>
+<line x1="223.6" y1="96.8" x2="233.6" y2="96.8" stroke="#1baf7a" stroke-width="3"/>
+<text x="237.6" y="100.8" font-size="11" fill="#1a1a19" text-anchor="start">Midtown $2,030</text>
+<line x1="223.6" y1="117.9" x2="233.6" y2="117.9" stroke="#008300" stroke-width="3"/>
+<text x="237.6" y="121.9" font-size="11" fill="#1a1a19" text-anchor="start">Westside $1,745</text>
+<line x1="223.6" y1="133.0" x2="233.6" y2="133.0" stroke="#eda100" stroke-width="3"/>
+<text x="237.6" y="137.0" font-size="11" fill="#1a1a19" text-anchor="start">Northside $1,540</text>
+<g class="vz-annotations">
+</g></g>
+<text x="12.0" y="307.0" font-size="12" fill="#5f5e5a" text-anchor="start" class="vz-note">Note: The value axis starts at $1,000, not zero, and says</text>
+<text x="12.0" y="323.0" font-size="12" fill="#5f5e5a" text-anchor="start" class="vz-note">so; pass --zero to draw it from zero.</text></svg>
+</svg>

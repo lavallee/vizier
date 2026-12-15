@@ -1,0 +1,25 @@
+month,county,deaths,rate
+2023-01,Franklin,40,4.0
+2023-02,Franklin,41,4.1
+2023-03,Franklin,42,4.2
+2023-04,Franklin,43,4.3
+2023-05,Franklin,44,4.4
+2023-06,Franklin,45,4.5
+2023-07,Franklin,46,4.6
+2023-08,Franklin,47,4.7
+2023-09,Franklin,48,4.8
+2023-10,Franklin,49,4.9
+2023-11,Franklin,50,5.0
+2023-12,Franklin,51,5.1
+2023-01,Pike,n/a,n/a
+2023-02,Pike,*,*
+2023-03,Pike,<10,<10
+2023-04,Pike,(D),(D)
+2023-05,Pike,(S),(S)
+2023-06,Pike,suppressed,suppressed
+2023-07,Pike,<5,<5
+2023-08,Pike,Not Available,Not Available
+2023-09,Pike,N/A,N/A
+2023-10,Pike,NA,NA
+2023-11,Pike,-,-
+2023-12,Pike,—,—

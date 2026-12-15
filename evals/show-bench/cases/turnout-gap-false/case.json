@@ -1,0 +1,33 @@
+{
+  "id": "turnout-gap-false",
+  "claim_type": "gap",
+  "claim": "Dane County turnout was higher than Waukesha County turnout in every presidential election since 2008",
+  "domain": "elections (county turnout, % of registered voters)",
+  "messy": [
+    "two series only",
+    "one reversal hidden in the middle"
+  ],
+  "gold": {
+    "top1": [
+      "line-chart",
+      "slope-chart",
+      "bar-chart:grouped",
+      "dot-plot"
+    ],
+    "emphasis": [
+      "Dane",
+      "Waukesha"
+    ],
+    "verdict": "false",
+    "transform": [
+      "difference",
+      "none"
+    ],
+    "units": [
+      "%"
+    ],
+    "notes": [],
+    "verdict_evidence": "Waukesha higher in 2012 (86.3 vs 85.0)"
+  },
+  "args": []
+}

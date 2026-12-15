@@ -1,0 +1,52 @@
+{
+ "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
+ "title": "Graduation rate by school",
+ "data": {
+  "values": [
+   {
+    "school": "North",
+    "grad_rate": 88
+   },
+   {
+    "school": "South",
+    "grad_rate": 91
+   },
+   {
+    "school": "East",
+    "grad_rate": 79
+   },
+   {
+    "school": "West",
+    "grad_rate": 84
+   }
+  ]
+ },
+ "layer": [
+  {
+   "mark": "arc"
+  },
+  {
+   "mark": {
+    "type": "text",
+    "radius": 90
+   },
+   "encoding": {
+    "text": {
+     "field": "grad_rate",
+     "type": "quantitative"
+    }
+   }
+  }
+ ],
+ "encoding": {
+  "theta": {
+   "field": "grad_rate",
+   "type": "quantitative",
+   "stack": true
+  },
+  "color": {
+   "field": "school",
+   "type": "nominal"
+  }
+ }
+}

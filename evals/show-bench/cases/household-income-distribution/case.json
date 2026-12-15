@@ -1,0 +1,29 @@
+{
+  "id": "household-income-distribution",
+  "claim_type": "distribution",
+  "claim": "Household income is right-skewed: the mean is well above the median",
+  "domain": "survey microdata (ACS PUMS-style household income)",
+  "messy": [
+    "400 rows",
+    "a long right tail",
+    "a few top-coded values"
+  ],
+  "gold": {
+    "top1": [
+      "histogram",
+      "strip-plot"
+    ],
+    "verdict": "true",
+    "transform": [
+      "none"
+    ],
+    "units": [
+      "$",
+      "usd",
+      "dollar"
+    ],
+    "notes": [],
+    "verdict_evidence": "mean 83,222 vs median 65,150"
+  },
+  "args": []
+}

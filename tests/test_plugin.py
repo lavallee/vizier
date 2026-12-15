@@ -105,6 +105,7 @@ def test_both_skills_are_present_and_shaped():
         "vizier suggest-palette",
         "vizier validate",
         "vizier critique",
+        "vizier review-spec",
     ],
 )
 def test_skills_only_reference_real_commands(command):

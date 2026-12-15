@@ -5,6 +5,54 @@ All notable changes to vizier are recorded here. The format follows
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html). See
 [RELEASING.md](RELEASING.md) for the release process.
 
+## [Unreleased]
+
+### Added
+- **`vizier review-spec` / MCP `review_chart_spec`: a graphics desk for
+  agent-made charts.** Deterministic, spec-level review of a Vega-Lite spec
+  (Altair's `to_dict()` included): wrong form for the data, bars/areas off
+  zero, dual axes, missing titles/axis titles/units, unsorted bars, too many
+  colored series, categorical or rainbow color on ordered data, legend where
+  direct labels would do, ambiguous aggregation, dates typed nominal,
+  unlabelled log scales. Each finding carries an RFC 6902 JSON Patch; the
+  result (`vizier/spec-review/v1`) also has the fully patched spec and, when
+  the form is wrong, the forms vizier's ranker would draw instead. A
+  stdlib JSON Patch applier ships as `vizier.jsonpatch`.
+- **`vizier show --format vega-lite`** emits a Vega-Lite v5 spec per drawn
+  chart (inline data; titles, units, zero-baseline policy, end-of-line
+  labels, muted grid, validated colors, source and notes as a caption). The
+  test suite validates the output against the vendored Vega-Lite v5 schema
+  and checks it reviews clean. MCP `show` takes `include_vega_lite`.
+
+### Fixed — `vizier show` profiling (found by `evals/show-bench`)
+- Inline missing and suppressed tokens (`*`, `<5`, `(D)`, `Not Available`, `—` …) no
+  longer turn a numeric column into a label: missing tokens become gaps, suppression
+  tokens become gaps with a `suppressed` state, so the suppressed-values note fires and
+  lines break instead of dropping to zero. `..` is read as missing (World Bank, UN,
+  OECD, Eurostat, ABS and StatCan use it for "not available").
+- Dates `January 2020`, `Jan 2020`, `2020Q1`, `Q1 2020`, `FY2021`, `15 March 2020` and
+  day-first `15/03/2020` columns (disambiguated from the column's values) are time.
+- Country, state and county name columns are categories (geography role kept), so with
+  no outlines a one-row-per-place table ranks as sorted bars, not a histogram.
+- Range labels (`18-29`, `65+`, `$50k–$75k`, `<18`) are ordered categories, kept in
+  their natural order on bars, dots, strips and heatmaps.
+- Period-named columns (`2019`…, `FY2020`…, `2020Q1`…) are melted to long form; the
+  reshape is in `spec.source.reshape` and the profile notes. Headers with one
+  measure stem (`homicides_2022`, `homicides_2023`) melt too, and the values take the
+  stem's name; fiscal periods stay `FY2020` on axes, sentences and verdicts. When nothing
+  names the melted values, a claim's word for them ("Defense *spending* grew") becomes the
+  label, and a note says so. This is the only wide-layout path: claim checks and claim
+  views read the melted table (the separate year-column verifier and years view are gone).
+- Claim views derived from the rows (percent change, gap over time, share over time) keep
+  suppressed and missing periods as gaps instead of joining the line across them, and
+  carry the suppressed-values note; stacked areas break at a withheld layer instead of
+  stacking it as zero.
+- Small multiples: panel titles count as series labels for the `unlabeled-series` check
+  (panels are `<g class="vz-panel">` with a `vz-panel-title`), so an accent-plus-grey
+  claim emphasis isn't reported as unlabeled series.
+- 26–60 named rows with one number each rank sorted top-15 bars (with the
+  "top 15 of N; full list in the table" note) and a dot plot above the histogram.
+
 ## [0.4.1] — 2026-12-12
 
 ### Added

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+
 from html import escape
 from statistics import median
 from typing import Any
@@ -37,6 +38,15 @@ def _diff_phrase(a: float, b: float, unit: str | None) -> str:
     return head
 
 
+def _change_phrase(a: float, b: float, unit: str | None) -> str:
+    """"down 74 (18%)", "up 2.5 percentage points": the change between two levels."""
+    d = b - a
+    head = f"{'up' if d > 0 else 'down'} {S.fmt(abs(d), unit if unit != '%' else None)}"
+    if unit == "%":
+        return head + " percentage points"
+    return head + (f" ({abs(d) / abs(a) * 100:.0f}%)" if a else "")
+
+
 def sentence(table: Table, profile: Profile, option: Option) -> str:
     """Write the sentence the ranking offered. Plain, exact, with units."""
     s = _sentence(table, profile, option)
@@ -58,7 +68,7 @@ def _sentence(table: Table, profile: Profile, option: Option) -> str:
     if r.get("time") and vals:
         col, tcol = vals[0], r["time"]
         unit = _unit(profile, col)
-        gran = profile.get(tcol).granularity if profile.get(tcol) else None
+        gran = profile.get(tcol).display_granularity if profile.get(tcol) else None
         pts = []
         for i in range(n):
             t = parse_time(table.rows[i].get(tcol), year_ok=True)
@@ -73,7 +83,7 @@ def _sentence(table: Table, profile: Profile, option: Option) -> str:
             s = (f"{_label(profile, col)} {verb} from {S.fmt(a, unit)} in {S.fmt_time(t0, gran)} "
                  f"to {S.fmt(b, unit)} in {S.fmt_time(t1, gran)}")
             if verb != "held":
-                s += f" ({_diff_phrase(a, b, unit)})"
+                s += f", {_change_phrase(a, b, unit)}"
             if len(pts) > 2:
                 tm, vm = max(pts, key=lambda p: p[1])
                 if tm not in (t0, t1):
@@ -141,6 +151,7 @@ figure{margin:12px 0 8px}figure svg{max-width:100%;height:auto;display:block}
 .why{margin:4px 0 8px}.tradeoffs{display:grid;grid-template-columns:7em 1fr;gap:2px 12px;font-size:14px;color:var(--ink2);margin:6px 0}
 .tradeoffs dt{color:var(--muted)}.tradeoffs dd{margin:0}
 .sentence{font-size:20px;line-height:1.4;padding:16px 20px;background:var(--tint);border-radius:6px;margin:10px 0}
+.verdict{font-size:15px;padding:10px 14px;border-left:4px solid #2a78d6;background:#f3f6fb}.verdict.not-supported{border-color:#c2410c;background:#fbf3ee}.verdict.cant-tell{border-color:#8a8984;background:#f4f4f1}
 .notes{font-size:14px;padding-left:18px}.notes li{margin:4px 0}.tag{font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin-right:4px}
 .applied{color:#1d6b3f}.files{font-size:13px;color:var(--muted)}.files a{color:var(--ink2)}
 .tbl{overflow-x:auto;max-height:480px;overflow-y:auto;border:1px solid var(--rule);border-radius:4px}
@@ -183,6 +194,12 @@ def page(result: dict[str, Any], *, svgs: dict[int, str], sentences: dict[int, s
            f"<h1>How to show {escape(result['source']['name'])}</h1>",
            f"<p class=lede>{result['source']['rows']} rows · {len(profile.columns)} columns"
            + (f" · for: <em>{escape(claim)}</em>" if claim else "") + "</p>"]
+    ver = result.get("verification")
+    if ver:
+        label = {"supported": "Supported", "not-supported": "Not supported", "cant-tell": "Can't tell",
+                 "question": "Answer"}.get(ver["status"], ver["status"])
+        out.append(f"<p class='verdict {escape(ver['status'])}'><strong>Claim check — {escape(label)}.</strong> "
+                   f"{escape(' '.join([ver['summary']] + list(ver.get('detail') or [])))}</p>")
     rendered = [o for o in opts if o.get("rendered")]
     for k, o in enumerate(rendered):
         i = o["rank"] - 1

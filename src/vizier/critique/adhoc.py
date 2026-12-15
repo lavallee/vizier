@@ -159,10 +159,10 @@ def _build_user_prompt(
 
     if computed:
         parts.append(
-            "# Computed color findings (deterministic ground truth)\n"
-            "_Measured from the chart's exact colors — correct by construction, not "
-            "the vision model's guess. Fold any failures into your critique and cite "
-            "the numbers._\n\n" + computed
+            "# Computed findings (deterministic ground truth)\n"
+            "_Measured from the chart's source (geometry and exact colors), not the "
+            "vision model's guess. Fold them into your critique, cite the numbers, and "
+            "check the honesty findings first._\n\n" + computed
         )
 
     parts.append(f"# Documented form: {pat.get('title', pat.get('id'))}")
@@ -249,6 +249,7 @@ def critique(
     pattern_id: str | None = None,
     context: str | None = None,
     palette: str | None = None,
+    markup: str | None = None,
     model: str = MODEL,
     provider: str | None = DEFAULT_PROVIDER,
     vision_backend: str = V.DEFAULT_BACKEND,
@@ -259,7 +260,9 @@ def critique(
     `image_path` may be a local file path or a direct http(s) image
     URL (not an HTML page — download that manually). If `pattern_id`
     is omitted, runs a quick classifier pass to pick the closest
-    documented pattern.
+    documented pattern. `markup` (the chart's SVG/HTML source, when there is
+    one) folds vizier's deterministic honesty/clarity and color findings into
+    the prompt as ground truth.
     """
     img = _resolve_input(image_path)
     if img.suffix.lower() not in _SUPPORTED_SUFFIXES:
@@ -282,7 +285,7 @@ def critique(
 
     snippets = _related_snippets(pattern_id, k=snippets_k) if pat.get("id") != "unknown" else []
 
-    computed = computed_color_findings(palette=palette) if palette else None
+    computed = computed_color_findings(palette=palette, markup=markup) if (palette or markup) else None
     user_prompt = _build_user_prompt(cap.text, context, pat, snippets, computed=computed)
     result = llm.generate(
         prompt=user_prompt,

@@ -93,7 +93,7 @@ Vizier's tools appear in the tool list.
 
 ## What the tools expose
 
-`vizier mcp` exposes 19 tools across data exploration/charting, computable color/form checks, and corpus retrieval:
+`vizier mcp` exposes 20 tools across data exploration/charting, computable color/form checks, and corpus retrieval:
 
 | Tool | Category | Use for |
 |---|---|---|
@@ -109,6 +109,7 @@ Vizier's tools appear in the tool list.
 | `suggest_ramp` | Color | Generate a validated one-hue ordinal/sequential ramp |
 | `ink_on` | Color | Pick the legible dark or light text color for a background fill |
 | `check_contrast` | Color | WCAG contrast ratio + AA/AAA pass flags for two hex colors |
+| `review_chart_spec` | Critique & checks | Spec-level review of a Vega-Lite/Altair spec: findings with RFC 6902 JSON Patches, the patched spec, and vizier's alternative forms (`vizier/spec-review/v1`) |
 | `search` | Corpus | BM25 full-text search across titles and bodies |
 | `find_similar` | Corpus | Embedding cosine retrieval (needs `[search]` extra + `vizier db embed`) |
 | `lookup` | Corpus | Fetch one corpus item in full by `(source, item_id)` |

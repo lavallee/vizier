@@ -2,7 +2,7 @@
 
 The bridge between the deterministic analysis (`color`, `structure`) and the LLM
 critique. Given an artifact's SVG/HTML source or an explicit palette, it runs the
-checks and renders a block that (a) shows the raw report and (b) translates each
+checks (for markup: the honesty/clarity checks first, then color) and renders a block that (a) shows the raw report and (b) translates each
 hard finding into vizier's structural-risk language — because "color-only encoding"
 and "text wearing the series color" are exactly the kind of structural risk vizier's
 own principles prize, and a measured ΔE (or a matched hex) is the sharpest
@@ -33,6 +33,10 @@ def computed_color_findings(
     achromatic: list[str] = []
     source = ""
     struct: list[dict] = []
+    honesty: list[dict] = []
+    if markup and X.looks_like_markup(markup):
+        from . import honesty as H
+        honesty = [f for f in H.critique_svg(markup)["findings"] if f["severity"] != "info"]
     if palette:
         items = palette.split(",") if isinstance(palette, str) else palette
         pal = [c.strip() for c in items if c and c.strip()]
@@ -50,13 +54,21 @@ def computed_color_findings(
         # confuse ANY two legend swatches, not just adjacent bands.
         report = C.validate_categorical(pal, mode=mode, surface=surface, pairs=pairs or "all")
 
-    if report is None and not struct:
+    if report is None and not struct and not honesty:
         return None
-    return _render(report, source or "the artifact", achromatic, struct)
+    return _render(report, source or "the artifact", achromatic, struct, honesty)
 
 
-def _render(report: C.Report | None, source: str, achromatic: list[str], struct: list[dict]) -> str:
+def _render(report: C.Report | None, source: str, achromatic: list[str], struct: list[dict],
+            honesty: list[dict] | None = None) -> str:
     lines: list[str] = []
+    if honesty:
+        # what misleads a reader leads; color is one section after it
+        lines += ["## Computed honesty & clarity findings (deterministic — read from the SVG geometry)", ""]
+        for f in honesty:
+            lines.append(f"- [{f['severity'].upper()}] {f['id']}: {f['title']}. {f['evidence']} "
+                         f"Fix: {f['fix']} (confidence {f['confidence']})")
+        lines.append("")
     if report is not None:
         lines += [
             f"## Computed color findings (deterministic — measured from {source}, "

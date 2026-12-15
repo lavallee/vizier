@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" width="640" height="400" font-family="Helvetica, Arial, sans-serif">
+<rect width="640" height="400" fill="#ffffff"/>
+<text x="20" y="34" font-size="20" font-weight="700" fill="#1a1a19">Fixture chart title</text>
+<path d="M320,210 L320.00,100.00 A110,110 0 0 1 428.05,189.39 Z" fill="#2a78d6" stroke="#ffffff" stroke-width="1"/>
+<text x="406.7" y="105.2" font-size="11" fill="#1a1a19" text-anchor="middle">Ash</text>
+<text x="406.7" y="118.2" font-size="11" fill="#5f5e5a" text-anchor="middle">22%</text>
+<path d="M320,210 L428.05,189.39 A110,110 0 0 1 384.66,298.99 Z" fill="#1baf7a" stroke="#ffffff" stroke-width="1"/>
+<text x="446.4" y="260.1" font-size="11" fill="#1a1a19" text-anchor="middle">Box</text>
+<text x="446.4" y="273.1" font-size="11" fill="#5f5e5a" text-anchor="middle">18%</text>
+<path d="M320,210 L384.66,298.99 A110,110 0 0 1 292.64,316.54 Z" fill="#eda100" stroke="#ffffff" stroke-width="1"/>
+<text x="345.5" y="343.6" font-size="11" fill="#1a1a19" text-anchor="middle">Fir</text>
+<text x="345.5" y="356.6" font-size="11" fill="#5f5e5a" text-anchor="middle">14%</text>
+<path d="M320,210 L292.64,316.54 A110,110 0 0 1 227.12,268.94 Z" fill="#008300" stroke="#ffffff" stroke-width="1"/>
+<text x="240.1" y="320.0" font-size="11" fill="#1a1a19" text-anchor="middle">Oak</text>
+<text x="240.1" y="333.0" font-size="11" fill="#5f5e5a" text-anchor="middle">12%</text>
+<path d="M320,210 L227.12,268.94 A110,110 0 0 1 210.22,203.09 Z" fill="#4a3aa7" stroke="#ffffff" stroke-width="1"/>
+<text x="188.3" y="243.8" font-size="11" fill="#1a1a19" text-anchor="middle">Yew</text>
+<text x="188.3" y="256.8" font-size="11" fill="#5f5e5a" text-anchor="middle">10%</text>
+<path d="M320,210 L210.22,203.09 A110,110 0 0 1 227.12,151.06 Z" fill="#e34948" stroke="#ffffff" stroke-width="1"/>
+<text x="190.7" y="168.0" font-size="11" fill="#1a1a19" text-anchor="middle">Elm</text>
+<text x="190.7" y="181.0" font-size="11" fill="#5f5e5a" text-anchor="middle">8%</text>
+<path d="M320,210 L227.12,151.06 A110,110 0 0 1 261.06,117.12 Z" fill="#e87ba4" stroke="#ffffff" stroke-width="1"/>
+<text x="223.8" y="113.8" font-size="11" fill="#1a1a19" text-anchor="middle">Bay</text>
+<text x="223.8" y="126.8" font-size="11" fill="#5f5e5a" text-anchor="middle">7%</text>
+<path d="M320,210 L261.06,117.12 A110,110 0 0 1 292.64,103.46 Z" fill="#eb6834" stroke="#ffffff" stroke-width="1"/>
+<text x="266.0" y="85.2" font-size="11" fill="#1a1a19" text-anchor="middle">Fig</text>
+<text x="266.0" y="98.2" font-size="11" fill="#5f5e5a" text-anchor="middle">5%</text>
+<path d="M320,210 L292.64,103.46 A110,110 0 0 1 320.00,100.00 Z" fill="#2a78d6" stroke="#ffffff" stroke-width="1"/>
+<text x="303.0" y="75.1" font-size="11" fill="#1a1a19" text-anchor="middle">Ivy</text>
+<text x="303.0" y="88.1" font-size="11" fill="#5f5e5a" text-anchor="middle">4%</text>
+<text x="20" y="386" font-size="11" fill="#5f5e5a">Source: Fixture Bureau, 2026</text>
+</svg>

@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" width="640" height="400" font-family="Helvetica, Arial, sans-serif">
+<rect width="640" height="400" fill="#ffffff"/>
+<text x="20" y="34" font-size="20" font-weight="700" fill="#1a1a19">Fixture chart title</text>
+<line x1="70" y1="330.0" x2="600" y2="330.0" stroke="#e6e5e0" stroke-width="1"/>
+<text x="62" y="334.0" font-size="11" fill="#5f5e5a" text-anchor="end">0</text>
+<line x1="70" y1="265.0" x2="600" y2="265.0" stroke="#e6e5e0" stroke-width="1"/>
+<text x="62" y="269.0" font-size="11" fill="#5f5e5a" text-anchor="end">10</text>
+<line x1="70" y1="200.0" x2="600" y2="200.0" stroke="#e6e5e0" stroke-width="1"/>
+<text x="62" y="204.0" font-size="11" fill="#5f5e5a" text-anchor="end">20</text>
+<line x1="70" y1="135.0" x2="600" y2="135.0" stroke="#e6e5e0" stroke-width="1"/>
+<text x="62" y="139.0" font-size="11" fill="#5f5e5a" text-anchor="end">30</text>
+<line x1="70" y1="70.0" x2="600" y2="70.0" stroke="#e6e5e0" stroke-width="1"/>
+<text x="62" y="74.0" font-size="11" fill="#5f5e5a" text-anchor="end">40</text>
+<text x="70" y="58.0" font-size="12" fill="#5f5e5a">Spend ($m)</text>
+<rect x="89.9" y="200.0" width="92.8" height="130.0" fill="#2a78d6"><title>Q1 fund: 20</title></rect>
+<text x="136.2" y="346.0" font-size="11" fill="#5f5e5a" text-anchor="middle">Q1 fund</text>
+<rect x="222.4" y="102.5" width="92.8" height="227.5" fill="#2a78d6"><title>Q2 fund: 35</title></rect>
+<text x="268.8" y="346.0" font-size="11" fill="#5f5e5a" text-anchor="middle">Q2 fund</text>
+<rect x="354.9" y="-580.0" width="92.8" height="910.0" fill="#2a78d6"><title>Q3 fund: 140</title></rect>
+<text x="401.2" y="346.0" font-size="11" fill="#5f5e5a" text-anchor="middle">Q3 fund</text>
+<rect x="487.4" y="135.0" width="92.8" height="195.0" fill="#2a78d6"><title>Q4 fund: 30</title></rect>
+<text x="533.8" y="346.0" font-size="11" fill="#5f5e5a" text-anchor="middle">Q4 fund</text>
+<text x="20" y="386" font-size="11" fill="#5f5e5a">Source: Fixture Bureau, 2026</text>
+</svg>

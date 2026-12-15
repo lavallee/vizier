@@ -105,6 +105,8 @@ class Option:
     needs: str | None = None
     variant: str | None = None
     rank: int = 0
+    #: a claim view drawn from a derived table (percent change, difference, latest, share)
+    transform: dict[str, Any] | None = None
 
     @property
     def is_chart(self) -> bool:
@@ -141,6 +143,17 @@ def claim_score(col: ColumnProfile, claim: str | None) -> int:
     ct = _tokens(claim)
     words = _tokens(" ".join(filter(None, [col.name.replace("_", " "), col.label, col.description or ""])))
     return len(ct & words)
+
+
+#: Columns that count who or how many were measured — the denominator, not the finding.
+_DENOM = re.compile(r"(^n$|^n_|_n$|^count$|_count$|^num_|^number_of_|sample_size|^sample$|_sample$|respondents|"
+                    r"^population$|_population$|^pop$|^pop_|_pop$|denominator|universe|^base$|_base$|^weight$|"
+                    r"_weight$|^obs$|observations)", re.I)
+
+
+def is_denominator(col: ColumnProfile) -> bool:
+    """A sample size or population column: drawn only when nothing else can be."""
+    return bool(_DENOM.search(col.name))
 
 
 _RELATE = re.compile(r"\b(relates?|related|vary|varies|depends?|changes?|scales?|tracks?|moves?)\s+(to|with|on|against|by)\b", re.I)
@@ -194,7 +207,14 @@ class Fields:
         }
 
 
-def choose_fields(profile: Profile, claim: str | None = None, overrides: dict[str, Any] | None = None) -> Fields:
+#: A one-per-row place-name column becomes the category axis (when nothing else
+#: groups the rows and there is no map to draw) up to this many places.
+MAX_GEO_DIM = 60
+
+
+def choose_fields(profile: Profile, claim: str | None = None, overrides: dict[str, Any] | None = None,
+                  prefer_dims: list[str] | None = None, prefer_measures: list[str] | None = None,
+                  *, geometry_available: bool | None = None) -> Fields:
     """Pick the time axis, measures, dimensions and label column — claim words first."""
     ov = {k: v for k, v in (overrides or {}).items() if v}
 
@@ -205,16 +225,29 @@ def choose_fields(profile: Profile, claim: str | None = None, overrides: dict[st
         return c
 
     # Claim-named measures first, in the order the claim names them; then the rest.
-    measures = sorted(profile.measures, key=lambda c: (claim_score(c, claim) == 0,
+    # A denominator (n, sample size, population) is never the measure while a rate or amount is there.
+    pm = prefer_measures or []
+    has_real = any(not is_denominator(c) and c.n_present for c in profile.measures)
+    measures = sorted(profile.measures, key=lambda c: (c.name not in pm, pm.index(c.name) if c.name in pm else 0,
+                                                      has_real and is_denominator(c),
+                                                      claim_score(c, claim) == 0,
                                                       mention_position(c, claim), profile.columns.index(c)))
     # Measures with no usable values can't be drawn; keep them last so notes can name them.
     measures.sort(key=lambda c: c.n_present == 0)
     times = sorted(profile.times, key=lambda c: (-claim_score(c, claim), -(c.n_distinct)))
     # Low-cardinality geography names (county, state) work as dimensions too.
-    dim_pool = profile.dimensions + [g for g in profile.geographies
-                                     if g.kind == "category" and g.n_distinct < max(2, profile.n_rows)]
-    dims = sorted(dim_pool, key=lambda c: (-claim_score(c, claim), c.n_distinct))
-    labels = profile.by_role("label") + [g for g in profile.geographies if g.kind == "identifier"] + profile.by_role("identifier")
+    geo_names = [g for g in profile.geographies if g.kind == "category"]
+    dim_pool = profile.dimensions + [g for g in geo_names if g.n_distinct < max(2, profile.n_rows)]
+    has_geom = geometry_available if geometry_available is not None else profile.geometry is not None
+    if not dim_pool and not has_geom:
+        # One row per place and nothing else to group by: with no outlines to map,
+        # the place names are the categories to rank and compare.
+        dim_pool = [g for g in geo_names if 2 <= g.n_distinct <= MAX_GEO_DIM]
+    # A column whose values the claim names ("downtown" → district) leads.
+    pref = prefer_dims or []
+    dims = sorted(dim_pool, key=lambda c: (c.name not in pref, -claim_score(c, claim), c.n_distinct))
+    labels = (profile.by_role("label") + [g for g in profile.geographies if g.kind == "identifier"]
+              + [g for g in geo_names if g.n_distinct >= profile.n_rows] + profile.by_role("identifier"))
     label = None
     for c in labels:
         if c.kind in ("text", "category") or c.role == "label":
@@ -254,7 +287,7 @@ def choose_fields(profile: Profile, claim: str | None = None, overrides: dict[st
         xy = (ov["x"], str(ov["y"]).split(",")[0].strip())
     elif "y" in ov:
         xy = None if len(measures) < 2 else (measures[1].name, measures[0].name)
-    mentioned = [m.name for m in measures if claim_score(m, claim) > 0]
+    mentioned = [m.name for m in measures if claim_score(m, claim) > 0 and not (has_real and is_denominator(m))]
     if xy is None and claim and len(mentioned) >= 2:
         # "How does A relate to / vary with / depend on B": A is the outcome (y), B is x.
         m = _RELATE.search(claim)
@@ -295,10 +328,18 @@ def _opt(form: str, score: float, reason: str, roles: dict[str, Any], **kw) -> O
 
 
 def rank_forms(profile: Profile, claim: str | None = None, *,
-               overrides: dict[str, Any] | None = None, geometry_available: bool | None = None) -> tuple[list[Option], Fields]:
-    """Rank the ways to show this table. Returns (options best-first, chosen fields)."""
-    f = choose_fields(profile, claim, overrides)
-    fams = set(_infer_families(claim)) if claim else set()
+               overrides: dict[str, Any] | None = None, geometry_available: bool | None = None,
+               prefer_dims: list[str] | None = None,
+               prefer_measures: list[str] | None = None,
+               claim_kind: str | None = None) -> tuple[list[Option], Fields]:
+    """Rank the ways to show this table. Returns (options best-first, chosen fields).
+
+    `claim_kind` is the parsed claim type (vizier.show.claim); when given it
+    decides the chart families, instead of matching words in the claim text."""
+    f = choose_fields(profile, claim, overrides, prefer_dims, prefer_measures,
+                      geometry_available=geometry_available)
+    fams = claim_families(claim_kind, f.time is not None) if claim_kind else \
+        (set(_infer_families(claim)) if claim else set())
     n = profile.n_rows
     usable = [m for m in f.measures if m.n_present > 0]
     M = len(usable)
@@ -349,7 +390,11 @@ def rank_forms(profile: Profile, claim: str | None = None, *,
         nt = T.n_distinct
         series = D[0] if D else None
         s = series.n_distinct if series else (M if M > 1 and _same_unit(usable) else 1)
-        ys = [m.name for m in usable] if (not series and M > 1 and _same_unit(usable)) else [m0.name]
+        named_same = [m for m in usable if m.name in f.mentioned]
+        if not series and len(named_same) >= 2 and _same_unit(named_same):
+            ys = [m.name for m in named_same]       # the measures the claim compares, on one axis
+        else:
+            ys = [m.name for m in usable] if (not series and M > 1 and _same_unit(usable)) else [m0.name]
         roles = {"x": T.name, "y": ys[0] if len(ys) == 1 else ys, "series": series.name if series else None}
         if nt == 2:
             if s >= 2:
@@ -481,8 +526,19 @@ def rank_forms(profile: Profile, claim: str | None = None, *,
     if n >= 20:
         add("histogram", 92 if (M == 1 or one_named) else 75, f"The distribution of {m0.label} across {n} rows.", {"x": m0.name})
     add("strip-plot", 85 if M == 1 else 68, f"Every row as a dot on one {m0.label} axis.", {"x": m0.name, "label": lab})
+    named = f.label is not None and f.label.kind in ("text", "category") and f.label.n_distinct >= n
     if n <= 25 and lab:
-        add("bar-chart", 88, f"{n} labelled rows, one number each: sorted bars.", {"x": lab, "y": m0.name})
+        # Named rows, one number each, are categories to rank: bars beat a histogram of 20 values.
+        add("bar-chart", 95 if named else 88, f"{n} labelled rows, one number each: sorted bars.", {"x": lab, "y": m0.name})
+        if named:
+            add("dot-plot", 80, "Dots on a shared axis are tidier than many bars when values are close.",
+                {"x": lab, "y": m0.name})
+    elif named and n <= MAX_GEO_DIM:
+        add("bar-chart", 93, f"{n} named rows are too many for every bar to be read; sorted bars of the top 15, "
+            "with the count not shown said on the figure, and the table for the full list.",
+            {"x": lab, "y": m0.name}, variant="top")
+        add("dot-plot", 84, f"All {n} as dots on one sorted axis: long names read better on rows than under bars.",
+            {"x": lab, "y": m0.name})
     if has_geom:
         add("choropleth", 80 + (25 if "Spatial" in fams else 0),
             "Outlines are supplied, so the values can be mapped.",
@@ -504,6 +560,33 @@ def _map_needs(add, f: Fields, fams: set[str]) -> None:
         drawable=False,
         needs=(f"Outlines to draw: pass --geometry FILE.geojson (with a property matching {g.name}), "
                "or include an SVG path column. Without them the ranking falls back to the forms above."))
+
+
+_KIND_FAMILIES: dict[str, tuple[str, ...]] = {
+    "growth": ("Change over time", "Ranking"),
+    "trend": ("Change over time",),
+    "peak": ("Change over time",),
+    "ranking": ("Ranking",),
+    "gap": ("Deviation", "Magnitude"),
+    "share": ("Part-to-whole",),
+    "relationship": ("Correlation",),
+    "outlier": ("Distribution", "Ranking"),
+    "spread": ("Distribution",),
+    "distribution": ("Distribution",),
+    "level": ("Magnitude",),
+}
+
+
+def claim_families(kind: str | None, has_time: bool = True) -> set[str]:
+    """The chart families a parsed claim type asks for.
+
+    Growth without a time axis is a ranking of change columns; a time-free
+    trend reads as magnitude."""
+    fams = set(_KIND_FAMILIES.get(kind or "", ()))
+    if not has_time and "Change over time" in fams:
+        fams.discard("Change over time")
+        fams.add("Ranking" if kind == "growth" else "Magnitude")
+    return fams
 
 
 _FAMILY_BOOST = {

@@ -26,7 +26,14 @@ MUTED = "#8a8984"
 GRID = "#e6e5e0"
 AXIS = "#b9b8b2"
 OTHER = "#a3a29c"
+#: context marks when a claim singles some out: lines, bars, small-multiple panels
+MUTE = "#bdbcb6"
+MUTE_BAR = "#d3d2cc"
+MUTE_PANEL = "#b0afa9"
 MISSING_FILL = "url(#vz-hatch)"
+#: the flag over a claim the rows don't support: ink, not a hue — a hue would read as a data
+#: color to vizier's own critic, and colored text fails its structure check
+FLAG = INK
 
 
 def esc(s) -> str:
@@ -108,9 +115,13 @@ def nice_domain(lo: float, hi: float, count: int = 5, *, zero: bool = False) -> 
 
 
 def _digits_for(step: float) -> int:
-    if step >= 1 or step <= 0:
+    """Decimals a tick step needs to print exactly: 2.5 → 1, 0.25 → 2, 50 → 0."""
+    if step <= 0 or not math.isfinite(step):
         return 0
-    return min(6, max(0, -math.floor(math.log10(step) + 1e-9)))
+    for d in range(7):
+        if abs(step * 10 ** d - round(step * 10 ** d)) < 1e-6 * max(1.0, step * 10 ** d):
+            return d
+    return 6
 
 
 def fmt(v: float | None, unit: str | None = None, *, digits: int | None = None, compact: bool = False) -> str:
@@ -159,12 +170,18 @@ def unit_suffix(unit: str | None) -> str:
 def tick_formatter(ticks: list[float], unit: str | None):
     step = abs(ticks[1] - ticks[0]) if len(ticks) > 1 else 1
     d = _digits_for(step)
+    # enough digits that every tick prints its exact value: a 2.5 step needs one
+    # decimal, or 7.5/12.5 print as 8/12 and the axis reads as uneven
+    while d < 6 and any(abs(round(t, d) - t) > 1e-9 * max(1.0, abs(t)) for t in ticks):
+        d += 1
     big = max((abs(t) for t in ticks), default=0) >= 10000
     return lambda v: fmt(v, unit, digits=d, compact=big)
 
 
 def fmt_time(v: float, granularity: str | None) -> str:
     year = int(math.floor(v + 1e-9))
+    if granularity == "fiscal-year":
+        return f"FY{int(round(v))}"
     if granularity in (None, "year"):
         return str(int(round(v)))
     frac = v - year
@@ -173,14 +190,15 @@ def fmt_time(v: float, granularity: str | None) -> str:
     if granularity == "month":
         months = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split()
         return f"{months[min(11, int(round(frac * 12)))]} {year}"
-    day = int(round(frac * 365.25))
     import datetime as _dt
-    d = _dt.date(year, 1, 1) + _dt.timedelta(days=min(day, 364))
+    days = (_dt.date(year + 1, 1, 1) - _dt.date(year, 1, 1)).days   # the inverse of profile._decimal_year
+    day = int(round(frac * days))
+    d = _dt.date(year, 1, 1) + _dt.timedelta(days=min(day, days - 1))
     return d.isoformat()
 
 
 def time_ticks(lo: float, hi: float, granularity: str | None, count: int = 6) -> list[float]:
-    if granularity in (None, "year") or hi - lo >= 3:
+    if granularity in (None, "year", "fiscal-year") or hi - lo >= 3:
         step = max(1.0, nice_step(hi - lo, count))
         step = max(1.0, round(step))
         start = math.ceil(lo - 1e-9)
@@ -277,6 +295,7 @@ class Words:
 
     title: str = ""
     subtitle: str = ""
+    flag: str = ""          # a short warning line above the title (a claim the rows don't support)
     x_label: str = ""
     y_label: str = ""
     source: str = ""
@@ -315,6 +334,12 @@ def frame(body: str, body_height: float, words: Words, *, width: float, aria: st
     ts, ss = (15, 12) if compact else (20, 14)
     parts: list[str] = []
     y = pad
+    if words.flag:
+        y += 13
+        parts.append(f'<rect x="{pad}" y="{y - 10:.1f}" width="4" height="12" fill="{FLAG}"/>')
+        parts.append(text(pad + 10, y, words.flag.upper(), size=11, fill=FLAG, weight="700",
+                          extra='class="vz-flag" letter-spacing="0.06em"'))
+        y += 6
     title_lines = wrap(words.title, ts, inner) if words.title else []
     for ln in title_lines:
         y += ts + 4

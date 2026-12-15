@@ -1,0 +1,131 @@
+{
+  "axis-range-too-wide.svg": [
+    "axis-range-too-wide"
+  ],
+  "bar-off-canvas.svg": [
+    "marks-outside-canvas"
+  ],
+  "bars-3d.svg": [
+    "three-d-effect"
+  ],
+  "bars-log-scale.svg": [
+    "bars-on-log-scale"
+  ],
+  "bubble-radius.svg": [
+    "radius-encodes-value"
+  ],
+  "chart-junk.svg": [
+    "decorative-effects",
+    "heavy-gridlines",
+    "plot-border"
+  ],
+  "clean-bar.svg": [],
+  "clean-bubble-area.svg": [],
+  "clean-d3-bars.svg": [],
+  "clean-grouped-bars.svg": [],
+  "clean-hbar-labels.svg": [],
+  "clean-histogram.svg": [],
+  "clean-line.svg": [],
+  "clean-pie.svg": [],
+  "clean-scatter.svg": [],
+  "clean-time-columns.svg": [],
+  "clean-vega-bars.svg": [],
+  "colored-background.svg": [
+    "colored-background"
+  ],
+  "dual-axes.svg": [
+    "dual-axes"
+  ],
+  "flat-aspect.svg": [
+    "aspect-flat"
+  ],
+  "inverted-y.svg": [
+    "inverted-axis"
+  ],
+  "irregular-tick-steps.svg": [
+    "irregular-tick-steps"
+  ],
+  "legend-only-lines.svg": [
+    "legend-lookup"
+  ],
+  "line-on-categories.svg": [
+    "line-on-categories"
+  ],
+  "no-title-units-source.svg": [
+    "missing-axis-title",
+    "missing-source",
+    "missing-title"
+  ],
+  "no-value-scale.svg": [
+    "no-value-scale"
+  ],
+  "overlapping-labels.svg": [
+    "overlapping-labels"
+  ],
+  "overplotted-scatter.svg": [
+    "overplotting"
+  ],
+  "pie-3d.svg": [
+    "three-d-effect"
+  ],
+  "pie-gap.svg": [
+    "pie-not-whole"
+  ],
+  "pie-labels-not-100.svg": [
+    "pie-not-whole"
+  ],
+  "pie-many-slices.svg": [
+    "too-many-slices"
+  ],
+  "reversed-x.svg": [
+    "inverted-axis"
+  ],
+  "rounded-ticks.svg": [
+    "rounded-tick-labels"
+  ],
+  "spaghetti.svg": [
+    "overlapping-labels",
+    "too-many-series"
+  ],
+  "steep-aspect.svg": [
+    "aspect-steep"
+  ],
+  "text-as-outlines.svg": [],
+  "tiny-text.svg": [
+    "text-too-small"
+  ],
+  "truncated-area.svg": [
+    "truncated-baseline"
+  ],
+  "truncated-bar.svg": [
+    "truncated-baseline"
+  ],
+  "truncated-hbar-labels.svg": [
+    "truncated-baseline"
+  ],
+  "unequal-bins.svg": [
+    "inconsistent-binning"
+  ],
+  "uneven-ticks.svg": [
+    "inconsistent-tick-intervals"
+  ],
+  "uneven-years.svg": [
+    "uneven-time-categories"
+  ],
+  "unlabeled-series.svg": [
+    "unlabeled-series"
+  ],
+  "unsorted-bars.svg": [
+    "unsorted-bars"
+  ],
+  "value-size-mismatch.svg": [
+    "unsorted-bars",
+    "value-size-mismatch"
+  ],
+  "vega-truncated-bars.svg": [
+    "truncated-baseline"
+  ],
+  "years-out-of-order.svg": [
+    "item-order"
+  ]
+}

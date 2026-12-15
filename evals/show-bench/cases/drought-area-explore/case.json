@@ -1,0 +1,36 @@
+{
+  "id": "drought-area-explore",
+  "claim_type": "explore",
+  "claim": null,
+  "domain": "climate (US Drought Monitor, % area by category, weekly)",
+  "messy": [
+    "weekly ISO dates",
+    "five overlapping category columns",
+    "wide layout"
+  ],
+  "gold": {
+    "top1": [
+      "line-chart",
+      "stacked-area",
+      "small-multiples",
+      "small-multiples:line"
+    ],
+    "transform": [
+      "none"
+    ],
+    "notes": [],
+    "explore": {
+      "kinds": [
+        "distribution",
+        "trend"
+      ],
+      "notes": [
+        [
+          "comparison",
+          "looked at"
+        ]
+      ]
+    }
+  },
+  "args": []
+}

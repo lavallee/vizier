@@ -1,0 +1,20 @@
+{
+ "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
+ "data": {
+  "url": "url-data.csv"
+ },
+ "mark": "bar",
+ "encoding": {
+  "x": {
+   "field": "neighborhood",
+   "type": "nominal"
+  },
+  "y": {
+   "field": "median_income",
+   "type": "quantitative",
+   "scale": {
+    "zero": false
+   }
+  }
+ }
+}

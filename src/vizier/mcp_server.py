@@ -40,13 +40,14 @@ mcp = _Server(
         "ways to show it (including a sentence or table when those serve better), "
         "draws the best ones, and attaches honesty notes. Before there is a claim, "
         "`explore` shows what is in the table as a contact sheet of small views. "
-        "COMPUTABLE color/form decisions (deterministic, no LLM): when building a "
-        "chart, `suggest_palette` for CVD-safe series colors, `suggest_ramp` for a "
-        "one-hue ordinal ramp, `ink_on` for a legible label color, and "
-        "`implementation_guide` for form + journalism checks; to check an "
-        "existing chart, `validate_palette`, `analyze_artifact` (SVG/HTML), or "
-        "`check_contrast`. What these suggest is what they would pass — call them "
-        "instead of rolling your own color math. "
+        "COMPUTABLE decisions (deterministic, no LLM): when building a chart by "
+        "hand, `implementation_guide` for the form and the journalism checks (what a "
+        "reader could misread, and the fix); to judge an existing chart, "
+        "`analyze_artifact` (SVG/HTML); for a Vega-Lite/Altair chart you built, "
+        "`review_chart_spec` before showing it, then apply its JSON patches. Color is the last step and is handled: "
+        "`suggest_palette`, `suggest_ramp`, `ink_on`, `validate_palette` and "
+        "`check_contrast` return only what vizier would pass — call them instead of "
+        "rolling your own color math. "
         "CORPUS (for judgment/prior art): `search` for keyword/BM25 lookup, "
         "`find_similar` for semantically close prior art, `lookup` for a known "
         "(source, item_id); `list_principles` / `list_rubrics` for canonical "
@@ -256,11 +257,17 @@ def check_contrast(
 
 @mcp.tool(
     description=(
-        "Extract the color palette from SVG or HTML chart SOURCE and run the color "
-        "checks on it — the one path where vizier can get *exact* swatches (a raster "
-        "image can't). Returns the chromatic data palette, the achromatic chrome "
-        "(axis/grid/text/surface), and the validation report. For a raster image, "
-        "recover the palette another way and call validate_palette."
+        "Critique SVG or HTML chart SOURCE deterministically. `findings` comes first: "
+        "honesty and clarity problems ranked by severity (truncated bar baselines, dual "
+        "or inverted axes, uneven ticks, missing title/units/source, unlabeled series, "
+        "spaghetti, pies that don't sum to a whole, 3D, unsorted bars, steep aspect, "
+        "overplotting, tiny/overlapping text, radius-scaled bubbles, chart junk). Each "
+        "has evidence with numbers, why it matters and a concrete `fix` to apply to the "
+        "spec or SVG. `chart` says what vizier inferred (type, axes) and `checks_skipped` "
+        "what it couldn't check. Color follows as its own section: the exact data "
+        "palette, achromatic chrome, the colorblind/contrast `validation` and `report`, "
+        "and `structure` (text in series colors). For a raster image, recover the "
+        "palette another way and call validate_palette."
     ),
 )
 def analyze_artifact(
@@ -269,15 +276,8 @@ def analyze_artifact(
     surface: Annotated[str | None, Field(description="Chart surface hex to exclude; default per mode")] = None,
     pairs: Annotated[str, Field(description="'all' (default — extracted order isn't reliable) or 'adjacent'")] = "all",
 ) -> dict[str, Any]:
-    from .analyze import color as C, extract as X, structure as St
-    ex = X.extract(markup, surface=surface)
-    out = ex.to_dict()
-    if ex.palette:
-        r = C.validate_categorical(ex.palette, mode=mode, surface=surface, pairs=pairs)
-        out["validation"] = r.to_dict()
-        out["report"] = C.format_report(r)
-    out["structure"] = St.lint_svg(markup, surface=surface)["findings"]  # marks-&-anatomy checks
-    return out
+    from .analyze import report as Rp
+    return Rp.analyze_markup(markup, mode=mode, surface=surface, pairs=pairs)
 
 
 @mcp.tool(
@@ -413,8 +413,12 @@ def implementation_guide(
         "title, axis units, source and honesty notes (truncated axis, too many series, "
         "small sample, rate without denominator, suppressed values) attached, applying "
         "mechanical fixes itself. Never refuses. No model, no network. Pass `out_dir` "
-        "to write files; `include_svg` to get the SVG text back. Returns the "
-        "vizier/show-spec/v1 result (chosen form, field roles, colors, words, notes)."
+        "to write files; `include_svg` to get the SVG text back. With a `claim`, it is "
+        "parsed (`claim_parse`), checked against the rows (`verification`: supported / "
+        "not-supported / cant-tell / question, with the numbers), and drawn with the claimed "
+        "marks emphasized (`emphasis`) and, for growth / gap / ranking / share claims, a "
+        "transformed view ranked first. Returns the vizier/show-spec/v1 result (chosen form, "
+        "field roles, colors, words, notes)."
     ),
 )
 def show(
@@ -430,6 +434,7 @@ def show(
     caveats: Annotated[list[dict[str, str]] | None, Field(description="Dataset caveats: [{effect, misuse, instead}]")] = None,
     zero: Annotated[bool, Field(description="Start every value axis at zero")] = False,
     include_svg: Annotated[bool, Field(description="Return each drawn SVG's text in the result")] = False,
+    include_vega_lite: Annotated[bool, Field(description="Attach a Vega-Lite v5 spec (`vega_lite`) to each drawn chart option")] = False,
 ) -> dict[str, Any]:
     from .show import show as _show
     from .show.table import table_from_records
@@ -450,6 +455,13 @@ def show(
                     o["svg"] = (Path(out_dir) / f).read_text(encoding="utf-8")
         else:
             r["note"] = "include_svg needs out_dir (SVGs are returned from the written files)."
+    if include_vega_lite:
+        from .show import vegalite as VL
+        bundle = VL.from_show(r, path if path else source, zero=zero)
+        by_rank = {b["rank"]: b["vega_lite"] for b in bundle["specs"]}
+        for o in r["options"]:
+            if o["rank"] in by_rank:
+                o["vega_lite"] = by_rank[o["rank"]]
     if not include_svg:
         r.pop("profile", None)  # keep the default reply small; the spec carries the fields chosen
     return r
@@ -483,6 +495,39 @@ def explore(
         return _explore(path, out_dir=out_dir, max_views=max_views, focus=focus, by=by, where=where or [], view=view)
     except (ValueError, OSError) as e:
         return {"error": str(e)}
+
+
+@mcp.tool(
+    description=(
+        "REVIEW a Vega-Lite chart spec you (or another agent) made — run this BEFORE showing a chart "
+        "built in Vega-Lite or Altair (`chart.to_dict()`), then apply the patches. Deterministic, "
+        "spec-level checks, no model, no network: wrong form for the data (line over categories, pie "
+        "with >5 slices or no whole, stacked segments that can't be compared), bars/areas off a zero "
+        "baseline, dual axes, missing title / axis titles / units, unsorted bars, too many colored "
+        "series, categorical or rainbow color on ordered data, legend where direct labels would do, "
+        "ambiguous aggregation over repeated keys, dates typed nominal, unlabelled log scales. Each "
+        "finding has id, severity, evidence, why it matters to a reader, a prose fix and an RFC 6902 "
+        "JSON Patch against your spec. `fixed_spec` is the spec with every patch applied (re-reviewed "
+        "after each); `alternatives` are the forms vizier's ranker would draw when the form is wrong. "
+        "Data: the spec's inline values or a local url, or pass `data_path` / `rows`. Returns "
+        "vizier/spec-review/v1."
+    ),
+)
+def review_chart_spec(
+    spec: Annotated[dict[str, Any] | str, Field(description="The Vega-Lite spec (object or JSON text), or a path to a .json file")],
+    data_path: Annotated[str | None, Field(description="CSV/JSON file of the rows the chart draws")] = None,
+    rows: Annotated[list[dict[str, Any]] | None, Field(description="Inline records the chart draws, instead of data_path")] = None,
+    claim: Annotated[str | None, Field(description="The claim or question the chart should serve")] = None,
+    include_fixed_spec: Annotated[bool, Field(description="Return fixed_spec (the spec with every patch applied)")] = True,
+) -> dict[str, Any]:
+    from .analyze.spec_review import review_spec
+    try:
+        r = review_spec(spec, data=data_path, rows=rows, claim=claim)
+    except (ValueError, OSError) as e:
+        return {"error": str(e)}
+    if not include_fixed_spec:
+        r.pop("fixed_spec", None)
+    return r
 
 
 def main() -> None:

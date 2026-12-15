@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" width="640" height="400" font-family="Helvetica, Arial, sans-serif">
+<rect width="640" height="400" fill="#ffffff"/>
+<text x="20" y="34" font-size="20" font-weight="700" fill="#1a1a19">Fixture chart title</text>
+<line x1="70" y1="330.0" x2="600" y2="330.0" stroke="#e6e5e0" stroke-width="1"/>
+<text x="62" y="334.0" font-size="11" fill="#5f5e5a" text-anchor="end">0</text>
+<line x1="70" y1="265.0" x2="600" y2="265.0" stroke="#e6e5e0" stroke-width="1"/>
+<text x="62" y="269.0" font-size="11" fill="#5f5e5a" text-anchor="end">250</text>
+<line x1="70" y1="200.0" x2="600" y2="200.0" stroke="#e6e5e0" stroke-width="1"/>
+<text x="62" y="204.0" font-size="11" fill="#5f5e5a" text-anchor="end">500</text>
+<line x1="70" y1="135.0" x2="600" y2="135.0" stroke="#e6e5e0" stroke-width="1"/>
+<text x="62" y="139.0" font-size="11" fill="#5f5e5a" text-anchor="end">750</text>
+<line x1="70" y1="70.0" x2="600" y2="70.0" stroke="#e6e5e0" stroke-width="1"/>
+<text x="62" y="74.0" font-size="11" fill="#5f5e5a" text-anchor="end">1,000</text>
+<text x="70" y="58.0" font-size="12" fill="#5f5e5a">Index (points)</text>
+<text x="70.0" y="348" font-size="11" fill="#5f5e5a" text-anchor="middle">2000</text>
+<text x="202.5" y="348" font-size="11" fill="#5f5e5a" text-anchor="middle">2005</text>
+<text x="335.0" y="348" font-size="11" fill="#5f5e5a" text-anchor="middle">2010</text>
+<text x="467.5" y="348" font-size="11" fill="#5f5e5a" text-anchor="middle">2015</text>
+<text x="600.0" y="348" font-size="11" fill="#5f5e5a" text-anchor="middle">2020</text>
+<path d="M70.0,205.2 L96.5,203.1 L123.0,201.4 L149.5,200.5 L176.0,200.6 L202.5,201.6 L229.0,203.1 L255.5,204.7 L282.0,206.1 L308.5,206.7 L335.0,206.3 L361.5,205.1 L388.0,203.2 L414.5,201.0 L441.0,199.0 L467.5,197.6 L494.0,197.2 L520.5,197.7 L547.0,198.9 L573.5,200.6 L600.0,202.1" fill="none" stroke="#2a78d6" stroke-width="2.5"/>
+<text x="20" y="386" font-size="11" fill="#5f5e5a">Source: Fixture Bureau, 2026</text>
+</svg>

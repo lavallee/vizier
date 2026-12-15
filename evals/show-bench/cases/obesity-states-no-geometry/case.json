@@ -1,0 +1,37 @@
+{
+  "id": "obesity-states-no-geometry",
+  "claim_type": "geographic",
+  "claim": "Adult obesity is highest in the South",
+  "domain": "health (CDC BRFSS state prevalence)",
+  "messy": [
+    "51 rows (50 states + DC)",
+    "no outlines supplied",
+    "region column available"
+  ],
+  "gold": {
+    "top1": [
+      "strip-plot",
+      "dot-plot",
+      "bar-chart:median",
+      "bar-chart",
+      "bar-chart:top"
+    ],
+    "verdict": "true",
+    "transform": [
+      "none"
+    ],
+    "units": [
+      "%"
+    ],
+    "notes": [
+      [
+        "geometry",
+        "outlines",
+        "--geometry",
+        "geojson"
+      ]
+    ],
+    "verdict_evidence": "South 37.6, Midwest 34.2, West 30.3, Northeast 29.1"
+  },
+  "args": []
+}

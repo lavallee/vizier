@@ -13,13 +13,13 @@
 <title>vizier · chart judgment for people and agents</title>
 <meta name="description" content="Give your coding agent a graphics desk. vizier picks the chart form from the question your reader is asking — out of 43 documented forms — runs the checks a newsroom applies before publishing, and judges the result. A Claude Code plugin and an MCP server.">
 <meta property="og:title" content="vizier · chart judgment for people and agents">
-<meta property="og:description" content="Give your coding agent a graphics desk — form choice from 43 documented forms, newsroom honesty checks, Machado-2009 CVD validation, and corpus-backed critique.">
+<meta property="og:description" content="Give your coding agent a graphics desk — explore a table, then show a finding: ranked chart forms drawn from your rows with newsroom honesty notes, and a critic for the result.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://lavallee.github.io/vizier/">
 <meta property="og:site_name" content="vizier">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="vizier · chart judgment for people and agents">
-<meta name="twitter:description" content="Give your coding agent a graphics desk. 43 chart forms, deterministic Machado-2009 CVD + structural checks, and an interactive critique playground.">
+<meta name="twitter:description" content="Give your coding agent a graphics desk. A table and a claim in; the right chart, drawn from your rows, with honesty notes out. Offline, no key.">
 <link rel="canonical" href="https://lavallee.github.io/vizier/">
 <link rel="alternate" type="text/markdown" href="llms.txt" title="vizier LLM documentation">
 <link rel="icon" type="image/svg+xml" href="lyra-forge-favicon.svg">
@@ -186,15 +186,15 @@ try { if (localStorage.getItem("adm-theme") === "dark") document.documentElement
 
       <figure class="adm-panel" style="margin: 0;">
         <div class="adm-panel-bar">
-          <span class="vz-proof-meta"><strong>Before / After Critique &amp; Repair</strong> · Machado-2009 CVD Strip</span>
-          <span class="vz-proof-meta">computed by <code>vizier analyze</code> + <code>vizier show</code></span>
+          <span class="vz-proof-meta"><strong>A table in, honest figures out</strong> · real output, unedited</span>
+          <span class="vz-proof-meta">computed by <code>vizier show</code> + <code>vizier explore</code></span>
         </div>
         <div class="vz-proof-canvas">
-          <img src="critique-repair-proof.svg" width="960" height="580" alt="Before and after vizier deterministic critique and repair showing red/green deuteranopia collapse fixed with Machado-2009 CVD-safe palette and zero baseline">
+          <img src="vizier-hero.svg" width="1200" height="760" alt="vizier takes a table and a claim, ranks the ways to show it with reasons, draws the best form from the real rows with its honesty notes, and explores the table with small honest views before there is a claim">
         </div>
         <figcaption class="vz-proof-foot">
-          <span>Deterministic checks catch red/green CVD collapse (&Delta;E 6.3), series-colored text, and truncated baselines before publishing.</span>
-          <a href="playground.html">Test these flaws live in the playground &rarr;</a>
+          <span>Table and claim in; ranked options, the best form drawn from your rows, and the honesty notes a graphics desk would raise. No model, no network.</span>
+          <a href="https://github.com/lavallee/vizier/blob/main/examples/build_hero.py">Regenerate it yourself &rarr;</a>
         </figcaption>
       </figure>
     </section>
@@ -229,7 +229,10 @@ try { if (localStorage.getItem("adm-theme") === "dark") document.documentElement
           <h3>Show a table, drawn from its own rows</h3>
           <p>
             <code>vizier show data.csv --for "&lt;your claim&gt;"</code> profiles
-            the columns, ranks the ways to show them, and draws the best few as
+            the columns, checks the claim against the rows and says plainly when
+            they don't bear it out, draws it the way the claim needs (the claimed
+            series highlighted, growth as percent change, a gap as a difference),
+            ranks the other ways to show it, and draws the best few as
             offline SVG and HTML — title, units, source, caveats, and honesty
             notes that say what a reader could misread and the fix (applied
             where it's mechanical). When a sentence or a table would serve
@@ -285,7 +288,7 @@ try { if (localStorage.getItem("adm-theme") === "dark") document.documentElement
           <p>
             <code>suggest-palette</code> and <code>suggest-ramp</code> return
             categorical palettes and ordinal ramps that have already cleared
-            Machado-2009 colorblind separation, contrast, and lightness checks;
+            colorblind separation, contrast, and lightness checks;
             <code>validate</code> checks one you were handed. A request that
             can't be met exactly returns the best valid answer and what to
             change.
@@ -356,7 +359,7 @@ try { if (localStorage.getItem("adm-theme") === "dark") document.documentElement
         computable findings into a critique moved alignment from 2 to 5 on the
         focused color A/B under <code>evals/</code> (routed via
         <a href="https://lavallee.github.io/somm/">somm</a> when LLM critique is
-        enabled). Read the exact Machado-2009 matrices and thresholds in
+        enabled). Read the exact rules and thresholds in
         <a href="methodology.html">Methodology &amp; Thresholds</a>, or test
         your own SVG offline in the <a href="playground.html">Critique Playground &rarr;</a>.
       </div>
@@ -376,21 +379,21 @@ try { if (localStorage.getItem("adm-theme") === "dark") document.documentElement
             <tr>
               <th scope="col">Tool</th>
               <th scope="col">Best fit</th>
-              <th scope="col">Deterministic checks &amp; CVD</th>
+              <th scope="col">Deterministic checks</th>
               <th scope="col">Choose it instead when&hellip;</th>
             </tr>
           </thead>
           <tbody>
             <tr>
               <td><strong>vizier</strong></td>
-              <td>Chart form selection (43 forms), pre-publish honesty checks, Machado-2009 CVD validation, and corpus-backed critique for agents and analysts.</td>
-              <td>Deterministic SVG/HTML analysis, CVD separation &Delta;E checks, baseline &amp; overplotting rules; optional LLM critique.</td>
+              <td>Exploring a table, choosing and drawing the form that shows a finding, pre-publish honesty checks, and corpus-backed critique — for agents and analysts.</td>
+              <td>Draws from your rows; deterministic SVG/HTML analysis, baseline, labeling and overplotting rules, validated color; optional LLM critique.</td>
               <td>You want an agent or pipeline to defend its chart choice and verify rendered output before shipping.</td>
             </tr>
             <tr>
               <td><strong>Matplotlib / Vega-Lite / ggplot2</strong></td>
               <td>Low-level programmatic rendering of bespoke statistical graphics and custom visual grammars.</td>
-              <td>Full rendering control, but no built-in form advisor, journalism honesty checklist, or post-render CVD audit.</td>
+              <td>Full rendering control, but no built-in form advisor, journalism honesty checklist, or post-render audit.</td>
               <td>You already know the exact visual encoding and need fine-grained programmatic rendering (pair with <code>vizier analyze</code>).</td>
             </tr>
             <tr>
@@ -402,8 +405,8 @@ try { if (localStorage.getItem("adm-theme") === "dark") document.documentElement
             <tr>
               <td><strong>Raw LLM prompting</strong></td>
               <td>One-off exploratory code generation when visual accuracy is not audited.</td>
-              <td>No deterministic SVG inspection, no computed CVD math, and inconsistent chart-form judgment across runs.</td>
-              <td>You are throwing away the plot immediately and do not care about colorblind legibility or baseline honesty.</td>
+              <td>No deterministic SVG inspection, no computed checks, and inconsistent chart-form judgment across runs.</td>
+              <td>You are throwing away the plot immediately and do not care about legibility or baseline honesty.</td>
             </tr>
           </tbody>
         </table>
