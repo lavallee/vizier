@@ -7,6 +7,17 @@ All notable changes to vizier are recorded here. The format follows
 
 ## [Unreleased]
 
+## [0.5.1] — 2026-12-15
+
+### Changed
+- **The browser playground runs the real vizier.** `docs/playground.html` loads
+  vizier's own wheel in Pyodide (in a worker) and runs `show`, `explore`,
+  `analyze` and `review-spec` on a pasted table, claim, SVG or Vega-Lite spec —
+  one engine, no hand-ported checks. It replaces the color-vision-centered demo.
+  `scripts/build_playground.sh` rebuilds the vendored wheel; four imports were made
+  lazy so the show/explore/analyze path needs only the standard library,
+  python-frontmatter and PyYAML.
+
 ### Fixed
 - **The "A sentence" option no longer splices series together.** On a table with a
   series column (`examples/rent-trends.csv`) it wrote "rose from $1,290 in 2019 to

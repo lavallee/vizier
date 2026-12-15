@@ -10,407 +10,188 @@
   gtag('js', new Date());
 </script>
 <meta name="color-scheme" content="light dark">
-<title>Critique Playground · vizier</title>
-<meta name="description" content="Zero-backend interactive chart critique playground for vizier. Inspect truncated axes, spaghetti overplotting, series-colored text and color separation, with live repairs and URL-hash sharing.">
-<meta property="og:title" content="Critique Playground · vizier">
-<meta property="og:description" content="Zero-backend interactive chart critique playground. Inspect truncated baselines, spaghetti overplotting and color failures with live repairs and #state= sharing.">
+<title>Playground · paste a table, say what you want to show · vizier</title>
+<meta name="description" content="Paste a table and type what you want to show. vizier checks the claim against your rows, ranks the ways to show it, draws the best from your data with honesty notes, explores the table, and critiques any chart. The real vizier package, running in your browser.">
+<meta property="og:title" content="vizier playground · paste a table, say what you want to show">
+<meta property="og:description" content="Your table and your claim in; the verdict with numbers, the ranked ways to show it, the best charts drawn from your rows, and their honesty notes out. Runs in your browser.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://lavallee.github.io/vizier/playground.html">
 <meta property="og:site_name" content="vizier">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Critique Playground · vizier">
-<meta name="twitter:description" content="Test deterministic chart critique live in your browser — zero backend, #state= URL sharing.">
+<meta name="twitter:title" content="vizier playground · paste a table, say what you want to show">
+<meta name="twitter:description" content="Check a claim against your rows and see the best ways to show it, drawn from your data. Explore a table or critique a chart. Runs in your browser.">
 <link rel="canonical" href="https://lavallee.github.io/vizier/playground.html">
 <link rel="alternate" type="text/markdown" href="llms.txt" title="vizier LLM documentation">
 <link rel="icon" type="image/svg+xml" href="lyra-forge-favicon.svg">
 <link rel="stylesheet" href="admiralty-oss.css">
+<link rel="stylesheet" href="playground/playground.css">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <script>
 try { if (localStorage.getItem("adm-theme") === "dark") document.documentElement.dataset.theme = "dark"; } catch (e) {}
 </script>
-<style>
-  .pg-hero-inner { padding: 32px 0 36px; }
-  .pg-hero-inner h1 { font: 400 clamp(32px, 4.6vw, 48px)/1.08 var(--display); margin: 0 0 10px; color: var(--white); letter-spacing: -0.01em; }
-  .pg-hero-inner p { margin: 0; color: var(--mist); max-width: 68ch; font-size: 16px; }
-  .pg-hero-inner code { color: var(--magenta-d); font-size: 0.9em; }
-
-  .pg-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 22px 0 0; }
-  .pg-tab {
-    font: 500 13px/1.2 var(--data);
-    padding: 8px 14px; border-radius: var(--radius);
-    border: 1px solid var(--rule-d); background: var(--night); color: var(--mist);
-    cursor: pointer; transition: border-color var(--dur), color var(--dur), background var(--dur);
-  }
-  .pg-tab:hover { color: var(--white); border-color: var(--sounding); }
-  .pg-tab[aria-selected="true"] { background: var(--magenta-d); color: var(--night); border-color: var(--magenta-d); font-weight: 600; }
-
-  .pg-grid { display: grid; grid-template-columns: 1.35fr 1fr; gap: 24px; align-items: start; }
-  @media (max-width: 860px) { .pg-grid { grid-template-columns: 1fr; } }
-
-  .pg-panel {
-    border: 1px solid var(--rule); border-radius: var(--radius);
-    background: var(--surface); padding: 20px;
-  }
-  .pg-panel h2 {
-    font: 600 13px/1.3 var(--data); text-transform: uppercase; letter-spacing: 0.04em;
-    margin: 0 0 14px; color: var(--ink);
-    display: flex; align-items: center; justify-content: space-between; gap: 10px;
-  }
-
-  .pg-stage {
-    background: #fcfcfb; border: 1px solid var(--rule); border-radius: var(--radius);
-    padding: 12px; overflow: hidden;
-  }
-  .pg-stage svg { display: block; width: 100%; height: auto; }
-
-  .pg-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-top: 14px; }
-  .pg-cvd-group { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-  .pg-label-sm { font: 600 11.5px/1.2 var(--data); color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; margin-right: 4px; }
-
-  .pg-pill {
-    font: 500 12px/1.2 var(--data);
-    padding: 5px 10px; border-radius: var(--radius);
-    border: 1px solid var(--rule); background: var(--bg); color: var(--muted);
-    cursor: pointer;
-  }
-  .pg-pill:hover { color: var(--ink); border-color: var(--accent); }
-  .pg-pill[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); background: var(--surface-tint); font-weight: 600; }
-
-  .pg-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
-  .pg-btn {
-    font: 500 12.5px/1.2 var(--data);
-    padding: 7px 12px; border-radius: var(--radius);
-    border: 1px solid var(--rule); background: var(--bg); color: var(--ink);
-    cursor: pointer;
-  }
-  .pg-btn:hover { border-color: var(--accent); color: var(--accent); }
-  .pg-btn-primary { background: var(--accent); color: var(--paper-hi); border-color: var(--accent); font-weight: 600; }
-  [data-theme="dark"] .pg-btn-primary { color: var(--night); }
-  .pg-btn-primary:hover { color: var(--paper-hi); opacity: 0.92; }
-  [data-theme="dark"] .pg-btn-primary:hover { color: var(--night); }
-
-  .pg-controls { display: flex; flex-direction: column; gap: 16px; margin-bottom: 20px; padding-bottom: 20px; border-bottom: 1px solid var(--rule); }
-  .pg-ctrl { display: flex; flex-direction: column; gap: 6px; }
-  .pg-ctrl-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-  .pg-ctrl label { font-size: 14px; color: var(--ink); font-weight: 500; }
-  .pg-ctrl .val { font: 500 12px/1.2 var(--data); color: var(--accent); }
-  .pg-ctrl input[type="range"] { width: 100%; accent-color: var(--accent); }
-  .pg-seg { display: flex; gap: 6px; flex-wrap: wrap; }
-
-  .pg-verdict {
-    font: 700 11.5px/1.2 var(--data);
-    padding: 3px 8px; border-radius: 3px; text-transform: uppercase; letter-spacing: 0.05em;
-  }
-  .pg-verdict.pass { background: color-mix(in srgb, var(--stbd) 16%, transparent); color: #166534; border: 1px solid color-mix(in srgb, var(--stbd) 50%, transparent); }
-  .pg-verdict.fail { background: color-mix(in srgb, var(--port) 14%, transparent); color: #991b1b; border: 1px solid color-mix(in srgb, var(--port) 45%, transparent); }
-  .pg-verdict.warn { background: rgba(180, 83, 9, 0.12); color: #92400e; border: 1px solid rgba(180, 83, 9, 0.4); }
-  [data-theme="dark"] .pg-verdict.pass { color: #6ee7b7; }
-  [data-theme="dark"] .pg-verdict.fail { color: #fca5a5; }
-  [data-theme="dark"] .pg-verdict.warn { color: #fcd34d; }
-
-  .pg-checks { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 10px; }
-  .pg-check {
-    border: 1px solid var(--rule); border-radius: var(--radius);
-    background: var(--bg); padding: 10px 12px; font-size: 14px;
-  }
-  .pg-check-head { display: flex; align-items: center; gap: 8px; font: 500 12px/1.3 var(--data); margin-bottom: 4px; color: var(--ink); }
-  .pg-tag { font-weight: 700; padding: 1px 6px; border-radius: 2px; }
-  .pg-tag.pass { color: #166534; background: color-mix(in srgb, var(--stbd) 16%, transparent); }
-  .pg-tag.fail { color: #991b1b; background: color-mix(in srgb, var(--port) 14%, transparent); }
-  .pg-tag.warn { color: #92400e; background: rgba(180, 83, 9, 0.14); }
-  [data-theme="dark"] .pg-tag.pass { color: #6ee7b7; }
-  [data-theme="dark"] .pg-tag.fail { color: #fca5a5; }
-  [data-theme="dark"] .pg-tag.warn { color: #fcd34d; }
-  .pg-check p { margin: 0; color: var(--muted); font-size: 13.5px; line-height: 1.45; }
-
-  .pg-swatches { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 12px; }
-  .pg-swatch { display: inline-flex; align-items: center; gap: 6px; font: 400 11.5px/1.2 var(--data); color: var(--muted); padding: 3px 7px; border: 1px solid var(--rule); border-radius: 3px; background: var(--bg); }
-  .pg-swatch i { width: 10px; height: 10px; border-radius: 2px; display: inline-block; }
-
-  .pg-cli-box { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--rule); }
-  .pg-cli-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
-  .pg-cli-box pre {
-    margin: 0; padding: 12px 14px; font: 400 12px/1.55 var(--data);
-    background: var(--code-bg); color: var(--code-fg);
-    border: 1px solid var(--code-border); border-radius: var(--radius); overflow-x: auto;
-  }
-
-  /* ── Client-Side SVG Dropzone Critic ─────────────────────────────────────── */
-  .dz-header {
-    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
-    gap: 12px; margin-bottom: 18px;
-  }
-  .dz-header h2 { margin: 0; font: 400 clamp(26px, 3.2vw, 34px)/1.12 var(--display); color: var(--ink); }
-  .dz-trust-pill {
-    display: inline-flex; align-items: center; gap: 7px;
-    font: 500 12px/1.2 var(--data);
-    padding: 6px 11px; border-radius: 999px;
-    border: 1px solid color-mix(in srgb, var(--stbd) 55%, var(--rule));
-    background: color-mix(in srgb, var(--stbd) 12%, var(--surface));
-    color: #166534;
-  }
-  [data-theme="dark"] .dz-trust-pill { color: #6ee7b7; }
-  .dz-trust-dot {
-    width: 7px; height: 7px; border-radius: 50%; background: var(--stbd); flex-shrink: 0;
-  }
-
-  .dz-drop {
-    border: 2px dashed var(--rule); border-radius: var(--radius);
-    background: var(--bg); padding: 24px 20px; text-align: center;
-    transition: border-color var(--dur), background var(--dur);
-    cursor: pointer;
-  }
-  .dz-drop:hover, .dz-drop.is-over {
-    border-color: var(--accent);
-    background: color-mix(in srgb, var(--surface-tint) 45%, var(--bg));
-  }
-  .dz-drop-title { font: 600 15px/1.3 var(--text); color: var(--ink); margin: 0 0 6px; }
-  .dz-drop-sub { font: 400 13px/1.4 var(--data); color: var(--muted); margin: 0 0 14px; }
-  .dz-drop-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
-
-  .dz-paste-wrap { margin-top: 14px; }
-  .dz-paste-wrap label {
-    display: flex; align-items: center; justify-content: space-between; gap: 8px;
-    font: 600 11.5px/1.2 var(--data); text-transform: uppercase; letter-spacing: 0.05em;
-    color: var(--muted); margin-bottom: 6px;
-  }
-  .dz-textarea {
-    width: 100%; min-height: 92px; max-height: 220px; resize: vertical;
-    font: 400 12px/1.45 var(--data); padding: 10px 12px;
-    border: 1px solid var(--rule); border-radius: var(--radius);
-    background: var(--bg); color: var(--ink);
-  }
-  .dz-textarea:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
-
-  .dz-preview {
-    margin-top: 16px; background: #fcfcfb; border: 1px solid var(--rule);
-    border-radius: var(--radius); padding: 12px; min-height: 160px;
-    display: flex; align-items: center; justify-content: center; overflow: hidden;
-  }
-  .dz-preview svg { display: block; width: 100%; height: auto; max-height: 360px; }
-  .dz-empty { font: 400 13px/1.5 var(--data); color: #5f5e5a; text-align: center; padding: 28px 12px; }
-
-  .dz-pairs-table {
-    width: 100%; border-collapse: collapse; margin-top: 10px;
-    font: 400 12px/1.4 var(--data);
-  }
-  .dz-pairs-table th, .dz-pairs-table td {
-    padding: 6px 8px; text-align: left; border-bottom: 1px solid var(--rule);
-  }
-  .dz-pairs-table th { color: var(--muted); font-weight: 600; font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; }
-  .dz-chip {
-    display: inline-flex; align-items: center; gap: 4px; vertical-align: middle;
-  }
-  .dz-chip i { width: 10px; height: 10px; border-radius: 2px; display: inline-block; border: 1px solid rgba(0,0,0,0.18); }
-  .dz-error {
-    margin-top: 12px; padding: 10px 12px; border-radius: var(--radius);
-    border: 1px solid color-mix(in srgb, var(--port) 45%, transparent);
-    background: color-mix(in srgb, var(--port) 12%, transparent);
-    color: #991b1b; font: 500 12.5px/1.45 var(--data);
-  }
-  [data-theme="dark"] .dz-error { color: #fca5a5; }
-</style>
 </head>
 <body>
 
 <div class="adm-hero-band">
-  <div class="adm-wrap">
+  <div class="adm-wrap pg-wrap">
     <header class="adm-nav">
       <a class="adm-brand" href="./">
         <img src="lyra-forge-favicon.svg" width="24" height="24" alt="" aria-hidden="true">
         <span class="adm-brand-name">vizier</span>
-        <span class="adm-ver">playground</span>
+        <span class="adm-ver" id="nav-ver">playground</span>
       </a>
       <nav class="adm-nav-links" aria-label="Primary">
         <a href="./">overview</a>
-        <a href="reader/">43 chart forms</a>
-        <a href="playground.html" style="color: var(--white);">playground</a>
+        <a href="playground.html" aria-current="page" style="color: var(--white);">playground</a>
         <a href="methodology.html">methodology</a>
+        <a href="reader/">43 chart forms</a>
         <a href="https://github.com/lavallee/vizier" rel="noopener">GitHub</a>
         <button type="button" class="adm-theme-btn" id="theme-toggle" aria-pressed="false">Night Watch</button>
       </nav>
     </header>
 
-    <section class="pg-hero-inner">
-      <p class="adm-eyebrow">Deterministic Chart Checks · Zero Backend</p>
-      <h1>Critique &amp; Repair Playground</h1>
-      <p>
-        Deterministic chart checks running in your browser with the exact Machado-2009 color math
-        and structural rules from <code>vizier analyze</code>. Toggle flaws, preview color-vision
-        deficiency via SVG <code>feColorMatrix</code>, and share any state via <code>#state=</code>.
+    <section class="adm-hero pg-hero">
+      <p class="adm-eyebrow">vizier playground · show, explore, critique</p>
+      <h1>Paste a table, say what you want to show.</h1>
+      <p class="adm-lede">
+        vizier checks what you want to say against your rows — supported, not
+        supported, or can't tell, with the numbers — ranks the ways to show it,
+        and draws the best from your data with the honesty notes a graphics
+        desk would raise. No claim yet? Explore the table first. Have a chart
+        already? Ask vizier to critique it.
       </p>
-      <div class="pg-tabs" role="tablist" aria-label="Critique scenarios">
-        <button class="pg-tab" role="tab" data-scenario="cvd" aria-selected="true">1. Red/Green CVD Failure</button>
-        <button class="pg-tab" role="tab" data-scenario="truncated" aria-selected="false">2. Truncated Y-Axis</button>
-        <button class="pg-tab" role="tab" data-scenario="spaghetti" aria-selected="false">3. Spaghetti Overplotting</button>
-        <a class="pg-tab" href="#svg-dropzone" style="text-decoration:none;">↓ Drop or Paste Your Own SVG</a>
-      </div>
+      <p class="pg-engine" id="engine" role="status" aria-live="polite">
+        <span class="pg-dot" aria-hidden="true"></span>
+        <span id="engine-text">Starting vizier in your browser. The first visit downloads about 7&nbsp;MB (Python for the browser, plus vizier); after that it is cached.</span>
+      </p>
     </section>
   </div>
 </div>
 
-<main class="adm-main">
-  <section class="adm-section" style="padding: 36px 0 56px;">
-    <div class="adm-wrap">
-      <div class="pg-grid">
-        <!-- Left: Live Chart + CVD Filter -->
-        <div class="pg-panel">
-          <h2>
-            <span id="stage-title">Chart preview</span>
-            <span id="cvd-badge" class="pg-verdict pass" style="font-weight:500;">Normal vision</span>
-          </h2>
-          <div class="pg-stage" id="chart-stage"></div>
-
-          <div class="pg-toolbar">
-            <div class="pg-cvd-group" role="group" aria-label="Color vision simulation">
-              <span class="pg-label-sm">CVD filter:</span>
-              <button class="pg-pill" data-cvd="normal" aria-pressed="true">Normal</button>
-              <button class="pg-pill" data-cvd="deutan" aria-pressed="false">Deuteranopia</button>
-              <button class="pg-pill" data-cvd="protan" aria-pressed="false">Protanopia</button>
-              <button class="pg-pill" data-cvd="tritan" aria-pressed="false">Tritanopia</button>
-              <button class="pg-pill" data-cvd="achrom" aria-pressed="false">Achromatopsia</button>
-            </div>
-          </div>
-
-          <div class="pg-swatches" id="palette-swatches"></div>
-
-          <div class="pg-actions">
-            <button class="pg-btn pg-btn-primary" id="btn-repair">Apply vizier repair</button>
-            <button class="pg-btn" id="btn-reset">Reset to flawed</button>
-            <button class="pg-btn" id="btn-share">Copy #state= share link</button>
-          </div>
-
-          <div class="pg-cli-box">
-            <div class="pg-cli-head">
-              <span class="pg-label-sm">Reproduce with vizier CLI</span>
-              <button class="pg-btn" id="btn-copy-cli">Copy command</button>
-            </div>
-            <pre class="code" id="cli-command"></pre>
-          </div>
-        </div>
-
-        <!-- Right: Interactive Controls + Live Deterministic Findings -->
-        <div class="pg-panel">
-          <h2>
-            <span>Controls &amp; Findings</span>
-            <span id="overall-verdict" class="pg-verdict fail">FAILED</span>
-          </h2>
-
-          <div class="pg-controls" id="controls-root"></div>
-
-          <ul class="pg-checks" id="checks-list"></ul>
-        </div>
-      </div>
+<main class="adm-main pg-main">
+  <div class="adm-wrap pg-wrap">
+    <div class="pg-tabs" role="tablist" aria-label="What to do">
+      <button type="button" class="pg-tab" role="tab" id="tab-show" aria-controls="panel-work" aria-selected="true" data-tab="show">
+        <span class="pg-tab-cmd">vizier show</span><span class="pg-tab-label">Show a finding</span>
+      </button>
+      <button type="button" class="pg-tab" role="tab" id="tab-explore" aria-controls="panel-work" aria-selected="false" data-tab="explore">
+        <span class="pg-tab-cmd">vizier explore</span><span class="pg-tab-label">Explore a table</span>
+      </button>
+      <button type="button" class="pg-tab" role="tab" id="tab-critique" aria-controls="panel-work" aria-selected="false" data-tab="critique">
+        <span class="pg-tab-cmd">vizier analyze</span><span class="pg-tab-label">Critique a chart</span>
+      </button>
     </div>
-  </section>
 
-  <!-- Client-Side SVG & Palette Drag-and-Drop Critic -->
-  <section id="svg-dropzone" class="adm-section" style="padding: 44px 0 60px;">
-    <div class="adm-wrap">
-      <div class="dz-header">
-        <div>
-          <p class="adm-eyebrow" style="color: var(--accent); margin-bottom: 6px;">Bring Your Own Chart · Client-Side Critic</p>
-          <h2>Drop or Paste Any Chart SVG</h2>
+    <div class="pg-work" id="panel-work" role="tabpanel" aria-labelledby="tab-show">
+      <form class="pg-input" id="input-table" autocomplete="off">
+        <div class="pg-field">
+          <span class="pg-label" id="samples-label">Start from an example table</span>
+          <div class="pg-chips" id="samples" role="group" aria-labelledby="samples-label"></div>
+          <p class="pg-hint">Illustrative tables, small and made up or rounded — not a source for any real finding.</p>
         </div>
-        <span class="dz-trust-pill" role="status">
-          <span class="dz-trust-dot" aria-hidden="true"></span>
-          Runs 100% locally in your browser — no SVG data leaves your machine
-        </span>
-      </div>
 
-      <div class="pg-grid">
-        <!-- Left: Dropzone + Paste + Live Sanitized Preview under Active CVD Filter -->
-        <div class="pg-panel">
-          <h2>
-            <span id="dz-stage-title">SVG Dropzone &amp; Live CVD Preview</span>
-            <span id="dz-cvd-badge" class="pg-verdict pass" style="font-weight:500;">Normal vision</span>
-          </h2>
-
-          <div class="dz-drop" id="dz-drop" tabindex="0" role="button" aria-label="Drop a chart SVG file here or click to choose a file">
-            <p class="dz-drop-title">Drop any <code>.svg</code> chart here</p>
-            <p class="dz-drop-sub">Parses locally via <code>DOMParser</code> · strips scripts &amp; event handlers before preview</p>
-            <div class="dz-drop-actions">
-              <button type="button" class="pg-btn pg-btn-primary" id="dz-pick-btn">Choose .svg file</button>
-              <button type="button" class="pg-btn" id="dz-sample-btn">Load sample flawed SVG</button>
-              <button type="button" class="pg-btn" id="dz-clear-btn">Clear</button>
-            </div>
-            <input type="file" id="dz-file-input" accept=".svg,image/svg+xml" hidden>
-          </div>
-
-          <div class="dz-paste-wrap">
-            <label for="dz-paste">
-              <span>Or paste raw SVG markup</span>
-              <span id="dz-file-label">your-chart.svg</span>
+        <div class="pg-field">
+          <div class="pg-label-row">
+            <label class="pg-label" for="csv">Your table (CSV)</label>
+            <label class="pg-file">
+              <input type="file" id="csv-file" accept=".csv,.tsv,.txt,text/csv">
+              <span>Open a file…</span>
             </label>
-            <textarea id="dz-paste" class="dz-textarea" spellcheck="false" placeholder="<svg xmlns=&quot;http://www.w3.org/2000/svg&quot; viewBox=&quot;0 0 600 320&quot;>...</svg>"></textarea>
           </div>
-
-          <div id="dz-error" class="dz-error" hidden></div>
-
-          <div class="dz-preview" id="dz-preview">
-            <div class="dz-empty">Drop a <code>.svg</code> file, paste SVG markup above, or click <strong>Load sample flawed SVG</strong> to run Machado-2009 CVD &amp; structural checks locally.</div>
-          </div>
-
-          <div class="pg-toolbar">
-            <div class="pg-cvd-group" role="group" aria-label="Dropzone color vision simulation">
-              <span class="pg-label-sm">CVD filter:</span>
-              <button class="pg-pill" data-cvd="normal" aria-pressed="true">Normal</button>
-              <button class="pg-pill" data-cvd="deutan" aria-pressed="false">Deuteranopia</button>
-              <button class="pg-pill" data-cvd="protan" aria-pressed="false">Protanopia</button>
-              <button class="pg-pill" data-cvd="tritan" aria-pressed="false">Tritanopia</button>
-              <button class="pg-pill" data-cvd="achrom" aria-pressed="false">Achromatopsia</button>
-            </div>
-          </div>
-
-          <div class="pg-swatches" id="dz-swatches"></div>
-
-          <div class="pg-cli-box">
-            <div class="pg-cli-head">
-              <span class="pg-label-sm">Run full deterministic CLI audit</span>
-              <button class="pg-btn" id="dz-copy-cli">Copy command</button>
-            </div>
-            <pre class="code" id="dz-cli-command">uvx --from datavizier vizier analyze your-chart.svg</pre>
-          </div>
+          <textarea id="csv" class="pg-csv" rows="10" spellcheck="false" wrap="off" placeholder="year,district,median_rent&#10;2019,Downtown,1850&#10;…"></textarea>
+          <p class="pg-hint" id="csv-meta">Paste CSV with a header row. It stays in this tab.</p>
         </div>
 
-        <!-- Right: Deterministic Findings for Dropped SVG -->
-        <div class="pg-panel">
-          <h2>
-            <span>Extracted SVG Audit</span>
-            <span id="dz-verdict" class="pg-verdict pass">READY</span>
-          </h2>
-
-          <ul class="pg-checks" id="dz-checks">
-            <li class="pg-check">
-              <div class="pg-check-head">
-                <span class="pg-tag pass">INFO</span>
-                <strong>Waiting for SVG input</strong>
-              </div>
-              <p>Extracts non-neutral stroke/fill hex colors (OKLCH chroma &ge; 0.10), computes all-pairs Machado-2009 Deuteranopia, Protanopia &amp; Tritanopia &Delta;E (flagging any pair with &Delta;E &lt; 15), and checks whether <code>&lt;text&gt;</code> labels wear saturated series colors.</p>
-            </li>
-          </ul>
-
-          <div id="dz-flagged-wrap" hidden style="margin-top: 14px;">
-            <div class="pg-label-sm" style="margin-bottom: 6px;">Flagged CVD pairs (&Delta;E &lt; 15.0)</div>
-            <table class="dz-pairs-table">
-              <thead>
-                <tr>
-                  <th>Pair</th>
-                  <th>CVD</th>
-                  <th>&Delta;E</th>
-                  <th>Normal</th>
-                </tr>
-              </thead>
-              <tbody id="dz-flagged-body"></tbody>
-            </table>
-          </div>
+        <div class="pg-field" data-for="show">
+          <label class="pg-label" for="claim">What do you want to show?</label>
+          <textarea id="claim" class="pg-claim" rows="2" placeholder="Rents rose fastest downtown"></textarea>
+          <div class="pg-chips pg-chips-small" id="claim-also" aria-label="Other claims to try"></div>
+          <div class="pg-overrides" id="overrides" hidden></div>
         </div>
-      </div>
+
+        <div class="pg-actions">
+          <button type="submit" class="pg-run" id="run-table" disabled>Show it</button>
+          <button type="button" class="pg-ghost" id="share-table">Copy link</button>
+        </div>
+      </form>
+
+      <form class="pg-input" id="input-chart" autocomplete="off" hidden>
+        <div class="pg-field">
+          <span class="pg-label" id="charts-label">Start from an example chart</span>
+          <div class="pg-chips" id="charts" role="group" aria-labelledby="charts-label"></div>
+        </div>
+        <div class="pg-field">
+          <div class="pg-label-row">
+            <label class="pg-label" for="chart">SVG or Vega-Lite spec</label>
+            <label class="pg-file">
+              <input type="file" id="chart-file" accept=".svg,.json,image/svg+xml,application/json">
+              <span>Open a file…</span>
+            </label>
+          </div>
+          <div class="pg-drop" id="drop">
+            <textarea id="chart" class="pg-csv" rows="10" spellcheck="false" wrap="off" placeholder="Paste &lt;svg …&gt; markup or a Vega-Lite JSON spec, or drop a file here"></textarea>
+          </div>
+          <p class="pg-hint" id="chart-meta">SVG from any library (matplotlib, Vega, D3, Datawrapper, Flourish) is read back from its geometry. Vega-Lite specs are reviewed as specs.</p>
+        </div>
+        <div class="pg-field" id="spec-claim-field" hidden>
+          <label class="pg-label" for="spec-claim">The claim it should serve (optional)</label>
+          <input id="spec-claim" class="pg-claim" type="text" placeholder="Turnout was highest in Ward 3">
+        </div>
+        <div class="pg-actions">
+          <button type="submit" class="pg-run" id="run-chart" disabled>Critique it</button>
+          <button type="button" class="pg-ghost" id="share-chart">Copy link</button>
+        </div>
+      </form>
+
+      <section class="pg-out" id="out" aria-live="polite" aria-busy="false">
+        <div class="pg-empty" id="out-empty">
+          <p class="pg-empty-title">Results appear here.</p>
+          <p>Pick an example or paste your own table, type what you want to show, and press <strong>Show it</strong>. vizier runs here, in this tab: the table is never uploaded.</p>
+        </div>
+      </section>
     </div>
-  </section>
+
+    <aside class="pg-about">
+      <h2>What is running here</h2>
+      <ul class="adm-rows">
+        <li class="adm-row">
+          <h3>The vizier package itself</h3>
+          <p>
+            This page loads <a href="https://pyodide.org/">Pyodide</a> (CPython
+            compiled to WebAssembly) and installs the same <code>datavizier</code>
+            wheel that <code>pip install datavizier</code> fetches. Each button
+            calls the function its CLI command calls: <code>vizier show</code>,
+            <code>vizier explore</code>, <code>vizier analyze</code> and
+            <code>vizier review-spec</code>. Nothing is re-implemented in
+            JavaScript, so what you see is what the CLI, the MCP server and the
+            agent plugin return.
+          </p>
+        </li>
+        <li class="adm-row">
+          <h3>On your machine</h3>
+          <p>
+            vizier runs in a background worker in this tab. Your table and your
+            chart never leave the browser. A shared link carries the table in
+            the link itself (compressed after <code>#state=</code>), not on a
+            server.
+          </p>
+        </li>
+        <li class="adm-row">
+          <h3>Then, at your desk</h3>
+          <p>
+            Every result prints the command that reproduces it. Install with
+            <code>uv tool install datavizier</code>, or give your coding agent the
+            plugin so it asks vizier before it builds a chart —
+            <a href="./#install">install</a>.
+          </p>
+        </li>
+      </ul>
+    </aside>
+  </div>
 </main>
 
 <footer class="adm-footer">
-  <div class="adm-wrap">
+  <div class="adm-wrap pg-wrap">
     <div class="adm-footer-top">
       <a class="adm-footer-brand" href="https://lyra-forge.com" rel="noopener">
         <img src="lyra-forge-favicon.svg" width="22" height="22" alt="" aria-hidden="true">
@@ -430,1195 +211,12 @@ try { if (localStorage.getItem("adm-theme") === "dark") document.documentElement
       </ul>
     </div>
     <div class="adm-footer-meta">
-      <span>vizier v0.4.1 · zero-backend static playground · <a href="./">overview</a> · <a href="methodology.html">methodology</a> · <a href="reader/">43-form guide</a> · <a href="https://github.com/lavallee/vizier" rel="noopener">GitHub</a> · <a href="llms.txt">llms.txt</a></span>
-      <span><a href="https://lyra-forge.com" rel="noopener">lyra-forge.com</a> · <a href="https://lavallee.github.io/" rel="noopener">lavallee.github.io</a></span>
+      <span>vizier playground · MIT license · <a href="./">overview</a> · <a href="methodology.html">methodology</a> · <a href="reader/">43-form guide</a> · <a href="https://github.com/lavallee/vizier" rel="noopener">GitHub</a> · <a href="llms.txt">llms.txt</a></span>
+      <span id="foot-engine">Python in the browser by <a href="https://pyodide.org/" rel="noopener">Pyodide</a></span>
     </div>
   </div>
 </footer>
 
-<script>
-(() => {
-  "use strict";
-  const themeBtn = document.getElementById("theme-toggle");
-  function syncThemeBtn() {
-    const dark = document.documentElement.dataset.theme === "dark";
-    if (!themeBtn) return;
-    themeBtn.textContent = dark ? "Day Watch" : "Night Watch";
-    themeBtn.setAttribute("aria-pressed", String(dark));
-  }
-  syncThemeBtn();
-  if (themeBtn) {
-    themeBtn.addEventListener("click", () => {
-      const dark = document.documentElement.dataset.theme === "dark";
-      if (dark) {
-        delete document.documentElement.dataset.theme;
-        try { localStorage.setItem("adm-theme", "light"); } catch (e) {}
-      } else {
-        document.documentElement.dataset.theme = "dark";
-        try { localStorage.setItem("adm-theme", "dark"); } catch (e) {}
-      }
-      syncThemeBtn();
-    });
-  }
-})();
-</script>
-
-<script>
-(() => {
-  "use strict";
-
-  // ── Exact color math mirrored from src/vizier/analyze/color.py ─────────────
-  const SURFACE = "#fcfcfb";
-  const INK = "#1a1a19";
-  const MUTED = "#5f5e5a";
-  const GRID = "#e6e5e0";
-
-  const MACHADO = {
-    protan: [
-      [0.152286, 1.052583, -0.204868],
-      [0.114503, 0.786281,  0.099216],
-      [-0.003882, -0.048116, 1.051998],
-    ],
-    deutan: [
-      [0.367322, 0.860646, -0.227968],
-      [0.280085, 0.672501,  0.047413],
-      [-0.011820, 0.042940, 0.968881],
-    ],
-    tritan: [
-      [1.255528, -0.076749, -0.178779],
-      [-0.078411, 0.930809,  0.147602],
-      [0.004733,  0.691367,  0.303900],
-    ],
-    achrom: [
-      [0.2126, 0.7152, 0.0722],
-      [0.2126, 0.7152, 0.0722],
-      [0.2126, 0.7152, 0.0722],
-    ],
-  };
-
-  function hex2srgb(h) {
-    const s = h.replace("#", "");
-    return [0, 2, 4].map(i => parseInt(s.slice(i, i + 2), 16) / 255);
-  }
-  function s2lin(c) { return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); }
-  function lin(h) { return hex2srgb(h).map(s2lin); }
-  function relLum(h) { const [r, g, b] = lin(h); return 0.2126 * r + 0.7152 * g + 0.0722 * b; }
-  function contrast(a, b) {
-    const la = relLum(a), lb = relLum(b);
-    return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
-  }
-  function oklab(h) {
-    const [r, g, b] = lin(h);
-    const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);
-    const m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b);
-    const s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
-    return [
-      0.2104542553 * l + 0.7936177850 * m - 0.0040720468 * s,
-      1.9779984951 * l - 2.4285922050 * m + 0.4505937099 * s,
-      0.0259040371 * l + 0.7827717662 * m - 0.8086757660 * s,
-    ];
-  }
-  function oklch(h) { const [L, a, b] = oklab(h); return [L, Math.hypot(a, b)]; }
-  function lin2lab(r, g, b) {
-    const X = 0.4124564 * r + 0.3575761 * g + 0.1804375 * b;
-    const Y = 0.2126729 * r + 0.7151522 * g + 0.0721750 * b;
-    const Z = 0.0193339 * r + 0.1191920 * g + 0.9503041 * b;
-    const f = t => t > 0.008856 ? Math.cbrt(t) : 7.787 * t + 16 / 116;
-    const fx = f(X / 0.95047), fy = f(Y), fz = f(Z / 1.08883);
-    return [116 * fy - 16, 500 * (fx - fy), 200 * (fy - fz)];
-  }
-  function simulate(h, kind) {
-    const [r, g, b] = lin(h);
-    const M = MACHADO[kind];
-    const clamp = v => Math.max(0, Math.min(1, v));
-    return [
-      clamp(M[0][0] * r + M[0][1] * g + M[0][2] * b),
-      clamp(M[1][0] * r + M[1][1] * g + M[1][2] * b),
-      clamp(M[2][0] * r + M[2][1] * g + M[2][2] * b),
-    ];
-  }
-  function deltaE(h1, h2, kind) {
-    const a = lin2lab(...(kind ? simulate(h1, kind) : lin(h1)));
-    const b = lin2lab(...(kind ? simulate(h2, kind) : lin(h2)));
-    return Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
-  }
-
-  function validatePalette(palette) {
-    const pairs = [];
-    for (let i = 0; i < palette.length; i++) {
-      for (let j = i + 1; j < palette.length; j++) pairs.push([i, j]);
-    }
-    let worst = null;
-    for (const kind of ["protan", "deutan"]) {
-      for (const [i, j] of pairs) {
-        const d = deltaE(palette[i], palette[j], kind);
-        if (!worst || d < worst.delta) worst = { delta: d, kind, a: palette[i], b: palette[j] };
-      }
-    }
-    const tritan = pairs.length ? Math.min(...pairs.map(([i, j]) => deltaE(palette[i], palette[j], "tritan"))) : 99;
-    const normal = pairs.length ? Math.min(...pairs.map(([i, j]) => deltaE(palette[i], palette[j], null))) : 99;
-    const lowContrast = palette.filter(c => contrast(c, SURFACE) < 3.0);
-    const offBand = palette.filter(c => { const [L] = oklch(c); return L < 0.43 || L > 0.77; });
-    const lowChroma = palette.filter(c => oklch(c)[1] < 0.10);
-    return { worst, tritan, normal, lowContrast, offBand, lowChroma };
-  }
-
-  function feMatrixValues(kind) {
-    if (!kind || kind === "normal") return null;
-    const M = MACHADO[kind];
-    return [
-      M[0][0], M[0][1], M[0][2], 0, 0,
-      M[1][0], M[1][1], M[1][2], 0, 0,
-      M[2][0], M[2][1], M[2][2], 0, 0,
-      0,       0,       0,       1, 0,
-    ].map(n => n.toFixed(6)).join(" ");
-  }
-
-  // ── Data (from examples/rent-trends.csv + 8-district spaghetti set) ────────
-  const YEARS = [2019, 2020, 2021, 2022, 2023, 2024];
-  const RENT_SERIES = [
-    { name: "Downtown",  vals: [1850, 1910, 2080, 2290, 2470, 2640] },
-    { name: "Midtown",   vals: [1620, 1650, 1740, 1860, 1950, 2030] },
-    { name: "Westside",  vals: [1410, 1445, 1510, 1605, 1680, 1745] },
-    { name: "Northside", vals: [1290, 1310, 1360, 1430, 1485, 1540] },
-  ];
-
-  const SPAGHETTI_SERIES = [
-    { name: "Downtown",  vals: [100, 103, 112, 124, 134, 143] },
-    { name: "Harbor",    vals: [100, 106, 115, 127, 131, 139] },
-    { name: "Midtown",   vals: [100, 102, 107, 115, 120, 125] },
-    { name: "Westside",  vals: [100, 102, 107, 114, 119, 124] },
-    { name: "Uptown",    vals: [100, 104, 106, 111, 118, 121] },
-    { name: "Eastside",  vals: [100, 101, 109, 112, 115, 120] },
-    { name: "Northside", vals: [100, 102, 105, 111, 115, 119] },
-    { name: "Southpark", vals: [100, 99,  104, 108, 113, 116] },
-  ];
-
-  const PALETTES = {
-    flawed:   ["#c84b2f", "#5e8a2f", "#d98a1f", "#5b6be1"],
-    vizier4:  ["#2a78d6", "#1baf7a", "#eda100", "#008300"],
-    rainbow8: ["#e11d48", "#ea580c", "#ca8a04", "#16a34a", "#0d9488", "#2563eb", "#7c3aed", "#db2777"],
-    focus2:   ["#2a78d6", "#eda100"],
-  };
-
-  // ── Default flawed & repaired states per scenario ──────────────────────────
-  const DEFAULTS = {
-    cvd: {
-      flawed:   { palette: "flawed",  seriesText: true,  zeroAxis: false },
-      repaired: { palette: "vizier4", seriesText: false, zeroAxis: true },
-    },
-    truncated: {
-      flawed:   { baseline: 1200, sorted: false, directLabels: false },
-      repaired: { baseline: 0,    sorted: true,  directLabels: true },
-    },
-    spaghetti: {
-      flawed:   { mode: "spaghetti", rainbow: true },
-      repaired: { mode: "highlight", rainbow: false },
-    },
-  };
-
-  const state = {
-    s: "cvd",
-    cvd: "normal",
-    cvdOpts: { ...DEFAULTS.cvd.flawed },
-    truncOpts: { ...DEFAULTS.truncated.flawed },
-    spagOpts: { ...DEFAULTS.spaghetti.flawed },
-  };
-
-  // ── URL-hash persistence (#state=...) ──────────────────────────────────────
-  function encodeState() {
-    const payload = { s: state.s, cvd: state.cvd };
-    if (state.s === "cvd") payload.o = state.cvdOpts;
-    else if (state.s === "truncated") payload.o = state.truncOpts;
-    else payload.o = state.spagOpts;
-    const json = JSON.stringify(payload);
-    return btoa(unescape(encodeURIComponent(json))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
-  }
-
-  function decodeHash() {
-    const m = location.hash.match(/^#state=([A-Za-z0-9_-]+)$/);
-    if (!m) return;
-    try {
-      const b64 = m[1].replace(/-/g, "+").replace(/_/g, "/");
-      const json = decodeURIComponent(escape(atob(b64)));
-      const p = JSON.parse(json);
-      if (["cvd", "truncated", "spaghetti"].includes(p.s)) state.s = p.s;
-      if (["normal", "deutan", "protan", "tritan", "achrom"].includes(p.cvd)) state.cvd = p.cvd;
-      if (p.o && typeof p.o === "object") {
-        if (state.s === "cvd") Object.assign(state.cvdOpts, p.o);
-        else if (state.s === "truncated") Object.assign(state.truncOpts, p.o);
-        else Object.assign(state.spagOpts, p.o);
-      }
-    } catch (_) { /* ignore malformed hash */ }
-  }
-
-  function syncHash() {
-    const target = "#state=" + encodeState();
-    if (location.hash !== target) history.replaceState(null, "", target);
-  }
-
-  // ── SVG helpers ────────────────────────────────────────────────────────────
-  function wrapSvg(w, h, inner) {
-    const mat = feMatrixValues(state.cvd);
-    const defs = mat
-      ? `<defs><filter id="cvd-filter"><feColorMatrix type="matrix" color-interpolation-filters="linearRGB" values="${mat}"/></filter></defs>`
-      : "";
-    const gOpen = mat ? `<g filter="url(#cvd-filter)">` : `<g>`;
-    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" role="img">${defs}${gOpen}<rect width="${w}" height="${h}" fill="${SURFACE}"/>${inner}</g></svg>`;
-  }
-
-  // ── Scenario renderers & evaluators ────────────────────────────────────────
-  function renderCvdScenario() {
-    const o = state.cvdOpts;
-    const pal = o.palette === "vizier4" ? PALETTES.vizier4 : PALETTES.flawed;
-    const w = 620, h = 340, pl = 60, pr = 114, pt = 54, pb = 42;
-    const pw = w - pl - pr, ph = h - pt - pb;
-    const yMin = o.zeroAxis ? 0 : 1250, yMax = 2800;
-    const ticks = o.zeroAxis ? [0, 700, 1400, 2100, 2800] : [1250, 1650, 2050, 2450, 2800];
-    const sx = i => pl + (i / (YEARS.length - 1)) * pw;
-    const sy = v => pt + ph - ((v - yMin) / (yMax - yMin)) * ph;
-
-    let inner = `<text x="${pl}" y="24" font-family="system-ui,sans-serif" font-size="14" font-weight="700" fill="${INK}">Rents rose fastest downtown (2019–2024)</text>`;
-    inner += `<text x="${pl}" y="40" font-family="ui-monospace,monospace" font-size="10" fill="${MUTED}">examples/rent-trends.csv · ${o.palette === "vizier4" ? "vizier suggest-palette 4" : "flawed red/green palette"}</text>`;
-
-    ticks.forEach((t, idx) => {
-      const yy = sy(t);
-      const isBase = idx === 0;
-      const stroke = isBase ? (o.zeroAxis ? INK : "#dc2626") : GRID;
-      const dash = (isBase && !o.zeroAxis) ? ' stroke-dasharray="4,3"' : "";
-      inner += `<line x1="${pl}" y1="${yy.toFixed(1)}" x2="${w - pr}" y2="${yy.toFixed(1)}" stroke="${stroke}" stroke-width="${isBase ? 1.2 : 1}"${dash}/>`;
-      inner += `<text x="${pl - 8}" y="${(yy + 3.5).toFixed(1)}" text-anchor="end" font-family="ui-monospace,monospace" font-size="10" fill="${isBase && !o.zeroAxis ? "#b91c1c" : MUTED}">$${t.toLocaleString()}</text>`;
-    });
-
-    YEARS.forEach((yr, i) => {
-      inner += `<text x="${sx(i).toFixed(1)}" y="${h - 16}" text-anchor="middle" font-family="ui-monospace,monospace" font-size="10" fill="${MUTED}">${yr}</text>`;
-    });
-
-    const labelYs = RENT_SERIES.map(s => sy(s.vals[s.vals.length - 1]));
-    for (let i = 1; i < labelYs.length; i++) {
-      if (labelYs[i] - labelYs[i - 1] < 15) labelYs[i] = labelYs[i - 1] + 15;
-    }
-
-    RENT_SERIES.forEach((s, idx) => {
-      const c = pal[idx];
-      const pts = s.vals.map((v, i) => `${sx(i).toFixed(1)},${sy(v).toFixed(1)}`).join(" ");
-      inner += `<polyline fill="none" stroke="${c}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" points="${pts}"/>`;
-      const lx = w - pr + 8, ly = labelYs[idx];
-      if (o.seriesText) {
-        inner += `<text x="${lx}" y="${(ly + 3.5).toFixed(1)}" font-family="system-ui,sans-serif" font-size="11" font-weight="600" fill="${c}">${s.name}</text>`;
-      } else {
-        inner += `<circle cx="${lx + 4}" cy="${ly.toFixed(1)}" r="4" fill="${c}"/>`;
-        inner += `<text x="${lx + 13}" y="${(ly + 3.5).toFixed(1)}" font-family="system-ui,sans-serif" font-size="11" font-weight="600" fill="${INK}">${s.name}</text>`;
-      }
-    });
-
-    const rep = validatePalette(pal);
-    const cvdState = rep.worst.delta >= 12 ? "pass" : rep.worst.delta >= 8 ? "warn" : "fail";
-    const checks = [
-      {
-        name: "CVD separation (Machado-2009)",
-        state: cvdState,
-        detail: `Worst all-pairs ${rep.worst.a}↔${rep.worst.b} ΔE ${rep.worst.delta.toFixed(1)} (${rep.worst.kind}) · tritan ${rep.tritan.toFixed(1)} · normal ${rep.normal.toFixed(1)}. Target ≥ 12.0.`,
-      },
-      {
-        name: "Structure: text-wears-series-color",
-        state: o.seriesText ? "fail" : "pass",
-        detail: o.seriesText
-          ? "<text> labels are painted in data-series colors — illegible at small sizes. Move identity onto a swatch beside ink text."
-          : "0 structural findings — direct labels wear primary ink (#1a1a19) paired with color swatches.",
-      },
-      {
-        name: "Honesty: y-axis baseline",
-        state: o.zeroAxis ? "pass" : "warn",
-        detail: o.zeroAxis
-          ? "Y-axis starts at $0 — slope and level proportions are undistorted."
-          : "Y-axis starts at $1,250 without a break callout — pass --zero or annotate the truncated baseline.",
-      },
-      {
-        name: "Contrast vs surface (#fcfcfb)",
-        state: rep.lowContrast.length ? "warn" : "pass",
-        detail: rep.lowContrast.length
-          ? `Below 3.0:1 relief band (${rep.lowContrast.join(", ")}) — legal with direct labels or table view.`
-          : "All 4 series colors clear 3.0:1 WCAG contrast on surface.",
-      },
-    ];
-
-    const cli = o.palette === "vizier4" && !o.seriesText
-      ? `vizier show examples/rent-trends.csv --for "Rents rose fastest downtown"${o.zeroAxis ? " --zero" : ""}\nvizier analyze examples/rent-trends-line.svg`
-      : `vizier analyze examples/rent-trends-before.svg\nvizier validate "${pal.join(",")}" --pairs all`;
-
-    return {
-      title: "Scenario 1 · Red/Green CVD & Series-Colored Text",
-      svg: wrapSvg(w, h, inner),
-      palette: pal,
-      checks,
-      cli,
-      controls: [
-        {
-          label: "Color palette",
-          type: "seg",
-          value: o.palette,
-          options: [
-            { v: "flawed",  t: "Flawed Red/Green" },
-            { v: "vizier4", t: "vizier suggest-palette 4" },
-          ],
-          onChange: v => { o.palette = v; },
-        },
-        {
-          label: "Direct label ink",
-          type: "seg",
-          value: o.seriesText ? "series" : "ink",
-          options: [
-            { v: "series", t: "Series-colored <text>" },
-            { v: "ink",    t: "Ink text + swatch" },
-          ],
-          onChange: v => { o.seriesText = (v === "series"); },
-        },
-        {
-          label: "Y-axis baseline",
-          type: "seg",
-          value: o.zeroAxis ? "zero" : "trunc",
-          options: [
-            { v: "trunc", t: "Truncated ($1,250)" },
-            { v: "zero",  t: "Zero ($0)" },
-          ],
-          onChange: v => { o.zeroAxis = (v === "zero"); },
-        },
-      ],
-    };
-  }
-
-  function renderTruncatedScenario() {
-    const o = state.truncOpts;
-    const base = Number(o.baseline);
-    const items = RENT_SERIES.map(s => ({ name: s.name, val: s.vals[s.vals.length - 1] }));
-    const ordered = o.sorted ? [...items].sort((a, b) => b.val - a.val) : [items[0], items[3], items[1], items[2]];
-    const w = 620, h = 340, pl = 66, pr = 30, pt = 54, pb = 48;
-    const pw = w - pl - pr, ph = h - pt - pb;
-    const yMax = 2800;
-    const sy = v => pt + ph - ((v - base) / (yMax - base)) * ph;
-
-    let inner = `<text x="${pl}" y="24" font-family="system-ui,sans-serif" font-size="14" font-weight="700" fill="${INK}">2024 Median Monthly Rent by District</text>`;
-    inner += `<text x="${pl}" y="40" font-family="ui-monospace,monospace" font-size="10" fill="${MUTED}">Bar length encodes magnitude — baseline $${base.toLocaleString()}</text>`;
-
-    const step = (yMax - base) / 4;
-    for (let k = 0; k <= 4; k++) {
-      const t = Math.round(base + k * step);
-      const yy = sy(t);
-      const isBase = k === 0;
-      const stroke = isBase ? (base === 0 ? INK : "#dc2626") : GRID;
-      const dash = (isBase && base > 0) ? ' stroke-dasharray="4,3"' : "";
-      inner += `<line x1="${pl}" y1="${yy.toFixed(1)}" x2="${w - pr}" y2="${yy.toFixed(1)}" stroke="${stroke}" stroke-width="${isBase ? 1.4 : 1}"${dash}/>`;
-      inner += `<text x="${pl - 8}" y="${(yy + 3.5).toFixed(1)}" text-anchor="end" font-family="ui-monospace,monospace" font-size="10" fill="${isBase && base > 0 ? "#b91c1c" : MUTED}">$${t.toLocaleString()}</text>`;
-    }
-
-    const barW = 78;
-    const gap = (pw - barW * ordered.length) / (ordered.length + 1);
-    ordered.forEach((d, i) => {
-      const bx = pl + gap + i * (barW + gap);
-      const by = sy(d.val);
-      const bh = Math.max(2, sy(base) - by);
-      const fill = d.name === "Downtown" ? "#2a78d6" : "#6b8fb8";
-      inner += `<rect x="${bx.toFixed(1)}" y="${by.toFixed(1)}" width="${barW}" height="${bh.toFixed(1)}" rx="3" fill="${fill}"/>`;
-      inner += `<text x="${(bx + barW / 2).toFixed(1)}" y="${h - 20}" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11" font-weight="600" fill="${INK}">${d.name}</text>`;
-      if (o.directLabels) {
-        inner += `<text x="${(bx + barW / 2).toFixed(1)}" y="${(by - 6).toFixed(1)}" text-anchor="middle" font-family="ui-monospace,monospace" font-size="10.5" font-weight="600" fill="${INK}">$${d.val.toLocaleString()}</text>`;
-      }
-    });
-
-    const trueRatio = 2640 / 1540;
-    const visRatio = (2640 - base) / Math.max(1, (1540 - base));
-    const distortion = visRatio / trueRatio;
-
-    const checks = [
-      {
-        name: "Bar baseline (zero-baseline rule)",
-        state: base === 0 ? "pass" : "fail",
-        detail: base === 0
-          ? "Zero baseline ($0) — visual bar ratio (1.71×) matches true data ratio (1.71×), 1.00× distortion."
-          : `Truncated at $${base.toLocaleString()} — Downtown looks ${visRatio.toFixed(2)}× taller than Northside when rent is only ${trueRatio.toFixed(2)}× higher (${distortion.toFixed(2)}× visual distortion). Bars must start at zero.`,
-      },
-      {
-        name: "Category order (sorted by value)",
-        state: o.sorted ? "pass" : "warn",
-        detail: o.sorted
-          ? "Sorted descending by magnitude — reader sees rank order immediately."
-          : "Unsorted category order forces visual scanning to compare ranks.",
-      },
-      {
-        name: "Direct value labels",
-        state: o.directLabels ? "pass" : "warn",
-        detail: o.directLabels
-          ? "Exact values sit above each bar in primary ink — no gridline guesswork."
-          : "No direct labels — reader has to trace back to the y-axis for exact figures.",
-      },
-    ];
-
-    const cli = `vizier show examples/rent-trends.csv --for "Compare 2024 median rent by district" --zero\nvizier patterns show bar-chart`;
-
-    return {
-      title: "Scenario 2 · Truncated Y-Axis on a Bar Chart",
-      svg: wrapSvg(w, h, inner),
-      palette: ["#2a78d6", "#6b8fb8"],
-      checks,
-      cli,
-      controls: [
-        {
-          label: "Y-axis baseline",
-          type: "range",
-          min: 0, max: 1400, step: 100,
-          value: base,
-          display: `$${base.toLocaleString()} (${distortion.toFixed(2)}× distortion)`,
-          onChange: v => { o.baseline = Number(v); },
-        },
-        {
-          label: "Bar ordering",
-          type: "seg",
-          value: o.sorted ? "sorted" : "unsorted",
-          options: [
-            { v: "unsorted", t: "Arbitrary order" },
-            { v: "sorted",   t: "Sorted descending" },
-          ],
-          onChange: v => { o.sorted = (v === "sorted"); },
-        },
-        {
-          label: "Direct value labels",
-          type: "seg",
-          value: o.directLabels ? "on" : "off",
-          options: [
-            { v: "off", t: "Off" },
-            { v: "on",  t: "On (ink)" },
-          ],
-          onChange: v => { o.directLabels = (v === "on"); },
-        },
-      ],
-    };
-  }
-
-  function renderSpaghettiScenario() {
-    const o = state.spagOpts;
-    const w = 620, h = 340;
-    let inner = "";
-    let activePalette = [];
-
-    if (o.mode === "multiples") {
-      activePalette = ["#2a78d6"];
-      inner += `<text x="20" y="24" font-family="system-ui,sans-serif" font-size="14" font-weight="700" fill="${INK}">Rent Index Across 8 Districts (Small Multiples · Shared Scale)</text>`;
-      inner += `<text x="20" y="40" font-family="ui-monospace,monospace" font-size="10" fill="${MUTED}">2019 = 100 · one panel per series eliminates crossings &amp; legend lookup</text>`;
-      const cols = 4, rows = 2, cw = 136, ch = 120, gx = 12, gy = 18, ox = 20, oy = 56;
-      SPAGHETTI_SERIES.forEach((s, idx) => {
-        const col = idx % cols, row = Math.floor(idx / cols);
-        const px = ox + col * (cw + gx), py = oy + row * (ch + gy);
-        inner += `<rect x="${px}" y="${py}" width="${cw}" height="${ch}" rx="4" fill="#ffffff" stroke="${GRID}"/>`;
-        inner += `<text x="${px + 8}" y="${py + 16}" font-family="system-ui,sans-serif" font-size="10.5" font-weight="700" fill="${INK}">${s.name}</text>`;
-        inner += `<text x="${px + cw - 8}" y="${py + 16}" text-anchor="end" font-family="ui-monospace,monospace" font-size="9.5" fill="${MUTED}">${s.vals[5]}</text>`;
-        const sx = i => px + 10 + (i / 5) * (cw - 20);
-        const sy = v => py + ch - 14 - ((v - 95) / 52) * (ch - 38);
-        // Ghost context lines
-        SPAGHETTI_SERIES.forEach(g => {
-          const gpts = g.vals.map((v, i) => `${sx(i).toFixed(1)},${sy(v).toFixed(1)}`).join(" ");
-          inner += `<polyline fill="none" stroke="#e4e4e7" stroke-width="1" points="${gpts}"/>`;
-        });
-        const pts = s.vals.map((v, i) => `${sx(i).toFixed(1)},${sy(v).toFixed(1)}`).join(" ");
-        inner += `<polyline fill="none" stroke="#2a78d6" stroke-width="2.2" stroke-linecap="round" points="${pts}"/>`;
-      });
-    } else {
-      const pl = 52, pr = 108, pt = 54, pb = 40;
-      const pw = w - pl - pr, ph = h - pt - pb;
-      const sx = i => pl + (i / 5) * pw;
-      const sy = v => pt + ph - ((v - 95) / 52) * ph;
-
-      const isHighlight = o.mode === "highlight";
-      activePalette = (isHighlight && !o.rainbow) ? PALETTES.focus2 : PALETTES.rainbow8;
-
-      inner += `<text x="${pl}" y="24" font-family="system-ui,sans-serif" font-size="14" font-weight="700" fill="${INK}">Rent Index Across 8 Districts (2019 = 100)</text>`;
-      inner += `<text x="${pl}" y="40" font-family="ui-monospace,monospace" font-size="10" fill="${MUTED}">${isHighlight ? "Top 2 highlighted + 6 folded to muted gray" : "8 overlapping categorical hues — spaghetti chart"}</text>`;
-
-      [100, 115, 130, 145].forEach(t => {
-        const yy = sy(t);
-        inner += `<line x1="${pl}" y1="${yy.toFixed(1)}" x2="${w - pr}" y2="${yy.toFixed(1)}" stroke="${t === 100 ? INK : GRID}" stroke-width="${t === 100 ? 1.1 : 1}"/>`;
-        inner += `<text x="${pl - 8}" y="${(yy + 3.5).toFixed(1)}" text-anchor="end" font-family="ui-monospace,monospace" font-size="10" fill="${MUTED}">${t}</text>`;
-      });
-      YEARS.forEach((yr, i) => {
-        inner += `<text x="${sx(i).toFixed(1)}" y="${h - 14}" text-anchor="middle" font-family="ui-monospace,monospace" font-size="10" fill="${MUTED}">${yr}</text>`;
-      });
-
-      // Draw muted lines first in highlight mode
-      const order = isHighlight ? [...SPAGHETTI_SERIES.slice(2), SPAGHETTI_SERIES[1], SPAGHETTI_SERIES[0]] : SPAGHETTI_SERIES;
-      order.forEach(s => {
-        const idx = SPAGHETTI_SERIES.indexOf(s);
-        const pts = s.vals.map((v, i) => `${sx(i).toFixed(1)},${sy(v).toFixed(1)}`).join(" ");
-        if (isHighlight && idx >= 2) {
-          inner += `<polyline fill="none" stroke="#c7c6c1" stroke-width="1.4" points="${pts}"/>`;
-        } else {
-          const c = (isHighlight && !o.rainbow) ? PALETTES.focus2[idx] : PALETTES.rainbow8[idx];
-          inner += `<polyline fill="none" stroke="${c}" stroke-width="${isHighlight ? 2.8 : 2}" stroke-linecap="round" points="${pts}"/>`;
-        }
-      });
-
-      if (isHighlight) {
-        [0, 1].forEach(idx => {
-          const s = SPAGHETTI_SERIES[idx];
-          const c = o.rainbow ? PALETTES.rainbow8[idx] : PALETTES.focus2[idx];
-          const ly = sy(s.vals[5]) + (idx === 1 ? 6 : -2);
-          inner += `<circle cx="${w - pr + 10}" cy="${ly.toFixed(1)}" r="4" fill="${c}"/>`;
-          inner += `<text x="${w - pr + 18}" y="${(ly + 3.5).toFixed(1)}" font-family="system-ui,sans-serif" font-size="11" font-weight="600" fill="${INK}">${s.name}</text>`;
-        });
-        inner += `<text x="${w - pr + 10}" y="${(sy(121) + 4).toFixed(1)}" font-family="ui-monospace,monospace" font-size="10" fill="${MUTED}">6 other districts</text>`;
-      } else {
-        // Crowded colliding end labels
-        SPAGHETTI_SERIES.forEach((s, idx) => {
-          const ly = sy(s.vals[5]);
-          inner += `<text x="${w - pr + 8}" y="${(ly + 3).toFixed(1)}" font-family="system-ui,sans-serif" font-size="10" fill="${PALETTES.rainbow8[idx]}">${s.name}</text>`;
-        });
-      }
-    }
-
-    const rep = activePalette.length > 1 ? validatePalette(activePalette) : null;
-    const tooMany = o.mode === "spaghetti";
-    const checks = [
-      {
-        name: "Series count (too-many-series rule)",
-        state: tooMany ? "fail" : "pass",
-        detail: tooMany
-          ? "8 simultaneous categorical lines exceed the 6-hue legibility ceiling — lines and end-labels collide."
-          : o.mode === "multiples"
-            ? "Small multiples isolate each series on a shared scale with ghost context — 1 hue, zero collisions."
-            : "Top 2 series highlighted; 6 remaining districts folded into neutral gray context.",
-      },
-      {
-        name: "CVD separation (Machado-2009)",
-        state: !rep ? "pass" : rep.worst.delta >= 12 ? "pass" : rep.worst.delta >= 8 ? "warn" : "fail",
-        detail: !rep
-          ? "Single accent hue (#2a78d6) — immune to categorical CVD confusion."
-          : `Worst all-pairs ${rep.worst.a}↔${rep.worst.b} ΔE ${rep.worst.delta.toFixed(1)} (${rep.worst.kind}) · normal ${rep.normal.toFixed(1)}.`,
-      },
-      {
-        name: "Form recommendation",
-        state: tooMany ? "warn" : "pass",
-        detail: tooMany
-          ? "vizier recommend-form flags line-chart when n-series > 5 — reach for small-multiples or highlight+Other."
-          : "Form matches series cardinality and comparison task.",
-      },
-    ];
-
-    const cli = o.mode === "multiples"
-      ? `vizier recommend-form "trend over time across eight districts" --n-series 8\nvizier patterns show small-multiples`
-      : `vizier suggest-palette ${activePalette.length}\nvizier recommend-form "compare top two districts against six others over time" --n-series 8`;
-
-    return {
-      title: "Scenario 3 · Spaghetti Overplotting (8 Series)",
-      svg: wrapSvg(w, h, inner),
-      palette: activePalette,
-      checks,
-      cli,
-      controls: [
-        {
-          label: "Layout strategy",
-          type: "seg",
-          value: o.mode,
-          options: [
-            { v: "spaghetti", t: "8-line spaghetti" },
-            { v: "highlight", t: "Highlight top 2 + gray" },
-            { v: "multiples", t: "Small multiples (2×4)" },
-          ],
-          onChange: v => { o.mode = v; },
-        },
-        {
-          label: "Color encoding",
-          type: "seg",
-          value: o.rainbow ? "rainbow" : "vizier",
-          options: [
-            { v: "rainbow", t: "8-hue rainbow" },
-            { v: "vizier",  t: "vizier CVD-safe" },
-          ],
-          onChange: v => { o.rainbow = (v === "rainbow"); },
-        },
-      ],
-    };
-  }
-
-  // ── Render loop ────────────────────────────────────────────────────────────
-  function render() {
-    const res = state.s === "cvd"
-      ? renderCvdScenario()
-      : state.s === "truncated"
-        ? renderTruncatedScenario()
-        : renderSpaghettiScenario();
-
-    // Tabs
-    document.querySelectorAll(".pg-tab[data-scenario]").forEach(btn => {
-      btn.setAttribute("aria-selected", String(btn.dataset.scenario === state.s));
-    });
-
-    // CVD buttons & badge
-    const cvdLabels = { normal: "Normal vision", deutan: "Deuteranopia", protan: "Protanopia", tritan: "Tritanopia", achrom: "Achromatopsia" };
-    document.querySelectorAll("[data-cvd]").forEach(btn => {
-      btn.setAttribute("aria-pressed", String(btn.dataset.cvd === state.cvd));
-    });
-    const cvdBadge = document.getElementById("cvd-badge");
-    cvdBadge.textContent = cvdLabels[state.cvd];
-    cvdBadge.className = "pg-verdict " + (state.cvd === "normal" ? "pass" : "warn");
-
-    // Stage
-    document.getElementById("stage-title").textContent = res.title;
-    document.getElementById("chart-stage").innerHTML = res.svg;
-
-    // Swatches
-    document.getElementById("palette-swatches").innerHTML = res.palette
-      .map(hex => `<span class="pg-swatch"><i style="background:${hex}"></i>${hex}</span>`)
-      .join("");
-
-    // Overall verdict
-    const hasFail = res.checks.some(c => c.state === "fail");
-    const hasWarn = res.checks.some(c => c.state === "warn");
-    const verdict = document.getElementById("overall-verdict");
-    if (hasFail) {
-      verdict.textContent = "FAILED";
-      verdict.className = "pg-verdict fail";
-    } else if (hasWarn) {
-      verdict.textContent = "PASS WITH NOTES";
-      verdict.className = "pg-verdict warn";
-    } else {
-      verdict.textContent = "ALL CHECKS PASS";
-      verdict.className = "pg-verdict pass";
-    }
-
-    // Controls
-    const ctrlRoot = document.getElementById("controls-root");
-    ctrlRoot.innerHTML = "";
-    res.controls.forEach(c => {
-      const wrap = document.createElement("div");
-      wrap.className = "pg-ctrl";
-      if (c.type === "range") {
-        wrap.innerHTML = `<div class="pg-ctrl-row"><label>${c.label}</label><span class="val">${c.display}</span></div>`;
-        const inp = document.createElement("input");
-        inp.type = "range";
-        inp.min = c.min; inp.max = c.max; inp.step = c.step; inp.value = c.value;
-        inp.addEventListener("input", () => { c.onChange(inp.value); render(); });
-        wrap.appendChild(inp);
-      } else {
-        wrap.innerHTML = `<label>${c.label}</label>`;
-        const seg = document.createElement("div");
-        seg.className = "pg-seg";
-        c.options.forEach(opt => {
-          const b = document.createElement("button");
-          b.type = "button";
-          b.className = "pg-pill";
-          b.textContent = opt.t;
-          b.setAttribute("aria-pressed", String(opt.v === c.value));
-          b.addEventListener("click", () => { c.onChange(opt.v); render(); });
-          seg.appendChild(b);
-        });
-        wrap.appendChild(seg);
-      }
-      ctrlRoot.appendChild(wrap);
-    });
-
-    // Checks
-    document.getElementById("checks-list").innerHTML = res.checks.map(ch => `
-      <li class="pg-check">
-        <div class="pg-check-head">
-          <span class="pg-tag ${ch.state}">${ch.state.toUpperCase()}</span>
-          <strong>${ch.name}</strong>
-        </div>
-        <p>${ch.detail}</p>
-      </li>
-    `).join("");
-
-    // CLI box
-    document.getElementById("cli-command").textContent = res.cli;
-
-    syncHash();
-  }
-
-  // ── Event wiring ───────────────────────────────────────────────────────────
-  document.querySelectorAll(".pg-tab[data-scenario]").forEach(btn => {
-    btn.addEventListener("click", () => { state.s = btn.dataset.scenario; render(); });
-  });
-
-  document.querySelectorAll("[data-cvd]").forEach(btn => {
-    btn.addEventListener("click", () => { state.cvd = btn.dataset.cvd; render(); });
-  });
-
-  document.getElementById("btn-repair").addEventListener("click", () => {
-    if (state.s === "cvd") Object.assign(state.cvdOpts, DEFAULTS.cvd.repaired);
-    else if (state.s === "truncated") Object.assign(state.truncOpts, DEFAULTS.truncated.repaired);
-    else Object.assign(state.spagOpts, DEFAULTS.spaghetti.repaired);
-    render();
-  });
-
-  document.getElementById("btn-reset").addEventListener("click", () => {
-    if (state.s === "cvd") Object.assign(state.cvdOpts, DEFAULTS.cvd.flawed);
-    else if (state.s === "truncated") Object.assign(state.truncOpts, DEFAULTS.truncated.flawed);
-    else Object.assign(state.spagOpts, DEFAULTS.spaghetti.flawed);
-    state.cvd = "normal";
-    render();
-  });
-
-  function copyWithFeedback(btn, text) {
-    const orig = btn.textContent;
-    navigator.clipboard.writeText(text).then(() => {
-      btn.textContent = "Copied!";
-      setTimeout(() => { btn.textContent = orig; }, 1400);
-    }).catch(() => {
-      btn.textContent = "Copy failed";
-      setTimeout(() => { btn.textContent = orig; }, 1400);
-    });
-  }
-
-  document.getElementById("btn-share").addEventListener("click", e => {
-    syncHash();
-    copyWithFeedback(e.currentTarget, location.href);
-  });
-
-  document.getElementById("btn-copy-cli").addEventListener("click", e => {
-    copyWithFeedback(e.currentTarget, document.getElementById("cli-command").textContent);
-  });
-
-  window.addEventListener("hashchange", () => { decodeHash(); render(); });
-
-  // ── 100% Client-Side SVG & Palette Drag-and-Drop Critic ────────────────────
-  const DZ_SAMPLE_FILENAME = "rent-trends-before.svg";
-  const DZ_SAMPLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 340" width="640" height="340" role="img" aria-label="Flawed rent trends chart before vizier repair">
-  <rect width="640" height="340" fill="#fcfcfb"/>
-  <text x="62" y="26" font-family="system-ui, -apple-system, sans-serif" font-size="15" font-weight="700" fill="#1a1a19">Median Monthly Rent by District (2019–2024)</text>
-  <text x="62" y="43" font-family="system-ui, -apple-system, sans-serif" font-size="11" fill="#5f5e5a">Flawed draft: red/green palette, series-colored labels, truncated y-axis ($1,250)</text>
-  <line x1="62" y1="296.0" x2="522" y2="296.0" stroke="#e6e5e0" stroke-width="1"/>
-  <text x="54" y="300.0" text-anchor="end" font-family="ui-monospace, monospace" font-size="10" fill="#5f5e5a">$1,250</text>
-  <line x1="62" y1="238.1" x2="522" y2="238.1" stroke="#e6e5e0" stroke-width="1"/>
-  <text x="54" y="242.1" text-anchor="end" font-family="ui-monospace, monospace" font-size="10" fill="#5f5e5a">$1,600</text>
-  <line x1="62" y1="180.1" x2="522" y2="180.1" stroke="#e6e5e0" stroke-width="1"/>
-  <text x="54" y="184.1" text-anchor="end" font-family="ui-monospace, monospace" font-size="10" fill="#5f5e5a">$1,950</text>
-  <line x1="62" y1="122.2" x2="522" y2="122.2" stroke="#e6e5e0" stroke-width="1"/>
-  <text x="54" y="126.2" text-anchor="end" font-family="ui-monospace, monospace" font-size="10" fill="#5f5e5a">$2,300</text>
-  <line x1="62" y1="64.3" x2="522" y2="64.3" stroke="#e6e5e0" stroke-width="1"/>
-  <text x="54" y="68.3" text-anchor="end" font-family="ui-monospace, monospace" font-size="10" fill="#5f5e5a">$2,650</text>
-  <text x="62.0" y="322" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10" fill="#5f5e5a">2019</text>
-  <text x="154.0" y="322" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10" fill="#5f5e5a">2020</text>
-  <text x="246.0" y="322" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10" fill="#5f5e5a">2021</text>
-  <text x="338.0" y="322" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10" fill="#5f5e5a">2022</text>
-  <text x="430.0" y="322" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10" fill="#5f5e5a">2023</text>
-  <text x="522.0" y="322" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10" fill="#5f5e5a">2024</text>
-  <polyline fill="none" stroke="#c84b2f" stroke-width="2.5" points="62.0,196.7 154.0,186.8 246.0,158.6 338.0,123.9 430.0,94.1 522.0,65.9"/>
-  <text x="530" y="69.9" font-family="system-ui, -apple-system, sans-serif" font-size="11" font-weight="600" fill="#c84b2f">Downtown $2,640</text>
-  <polyline fill="none" stroke="#5e8a2f" stroke-width="2.5" points="62.0,234.8 154.0,229.8 246.0,214.9 338.0,195.0 430.0,180.1 522.0,166.9"/>
-  <text x="530" y="170.9" font-family="system-ui, -apple-system, sans-serif" font-size="11" font-weight="600" fill="#5e8a2f">Midtown $2,030</text>
-  <polyline fill="none" stroke="#d98a1f" stroke-width="2.5" points="62.0,269.5 154.0,263.7 246.0,253.0 338.0,237.2 430.0,224.8 522.0,214.1"/>
-  <text x="530" y="218.1" font-family="system-ui, -apple-system, sans-serif" font-size="11" font-weight="600" fill="#d98a1f">Westside $1,745</text>
-  <polyline fill="none" stroke="#5b6be1" stroke-width="2.5" points="62.0,289.4 154.0,286.1 246.0,277.8 338.0,266.2 430.0,257.1 522.0,248.0"/>
-  <text x="530" y="252.0" font-family="system-ui, -apple-system, sans-serif" font-size="11" font-weight="600" fill="#5b6be1">Northside $1,540</text>
-</svg>`;
-
-  const dzState = { rawSvg: "", filename: "your-chart.svg" };
-  const dzEls = {
-    drop: document.getElementById("dz-drop"),
-    pickBtn: document.getElementById("dz-pick-btn"),
-    sampleBtn: document.getElementById("dz-sample-btn"),
-    clearBtn: document.getElementById("dz-clear-btn"),
-    fileInput: document.getElementById("dz-file-input"),
-    paste: document.getElementById("dz-paste"),
-    fileLabel: document.getElementById("dz-file-label"),
-    error: document.getElementById("dz-error"),
-    preview: document.getElementById("dz-preview"),
-    swatches: document.getElementById("dz-swatches"),
-    verdict: document.getElementById("dz-verdict"),
-    checks: document.getElementById("dz-checks"),
-    flaggedWrap: document.getElementById("dz-flagged-wrap"),
-    flaggedBody: document.getElementById("dz-flagged-body"),
-    cli: document.getElementById("dz-cli-command"),
-    copyCli: document.getElementById("dz-copy-cli"),
-    cvdBadge: document.getElementById("dz-cvd-badge"),
-  };
-
-  function escHtml(s) {
-    return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-  }
-
-  function sanitizeFilename(name) {
-    const base = String(name || "your-chart.svg").split(/[/\\]/).pop() || "your-chart.svg";
-    const clean = base.replace(/[^A-Za-z0-9._-]/g, "-");
-    return clean.endsWith(".svg") ? clean : (clean || "your-chart") + ".svg";
-  }
-
-  function normalizeColor(token) {
-    if (!token) return null;
-    const t = token.trim().toLowerCase();
-    if (!t || t === "none" || t === "transparent" || t === "currentcolor" || t.startsWith("url(")) return null;
-    const hex6 = t.match(/^#([0-9a-f]{6})$/);
-    if (hex6) return "#" + hex6[1];
-    const hex3 = t.match(/^#([0-9a-f]{3})$/);
-    if (hex3) return "#" + hex3[1].split("").map(c => c + c).join("");
-    const rgb = t.match(/^rgba?\(\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})/);
-    if (rgb) {
-      const toHex = n => Math.min(255, Math.max(0, parseInt(n, 10))).toString(16).padStart(2, "0");
-      return "#" + toHex(rgb[1]) + toHex(rgb[2]) + toHex(rgb[3]);
-    }
-    return null;
-  }
-
-  function extractInlineStyleProp(styleStr, prop) {
-    if (!styleStr) return null;
-    const re = new RegExp("(?:^|;)\\s*" + prop + "\\s*:\\s*([^;!]+)", "i");
-    const m = styleStr.match(re);
-    return m ? m[1].trim() : null;
-  }
-
-  function parseAndSanitizeSvg(raw) {
-    const parser = new DOMParser();
-    const doc = parser.parseFromString(raw, "image/svg+xml");
-    if (doc.querySelector("parsererror")) {
-      throw new Error("Invalid SVG XML — check that the markup starts with <svg ...> and is well-formed.");
-    }
-    const root = doc.documentElement;
-    if (!root || root.localName.toLowerCase() !== "svg") {
-      throw new Error("Markup root element must be <svg>.");
-    }
-
-    // Strip dangerous elements completely
-    const forbidden = ["script", "foreignobject", "iframe", "object", "embed", "meta", "link", "base"];
-    for (const tag of forbidden) {
-      Array.from(root.getElementsByTagName("*")).forEach(el => {
-        if (el.localName && el.localName.toLowerCase() === tag) el.remove();
-      });
-    }
-
-    // Strip all event-handler attributes (on*) and unsafe URI schemes
-    const allEls = [root, ...Array.from(root.getElementsByTagName("*"))];
-    for (const el of allEls) {
-      for (const attr of Array.from(el.attributes)) {
-        const name = attr.name.toLowerCase();
-        const val = attr.value.trim();
-        if (name.startsWith("on")) {
-          el.removeAttribute(attr.name);
-          continue;
-        }
-        if (name === "href" || name === "xlink:href" || name === "src") {
-          if (!val.startsWith("#")) el.removeAttribute(attr.name);
-          continue;
-        }
-        if (name === "style" && /(?:javascript:|expression\s*\(|url\s*\(\s*['"]?\s*(?:https?:|data:|javascript:))/i.test(val)) {
-          el.removeAttribute(attr.name);
-        }
-      }
-    }
-
-    return root;
-  }
-
-  function auditSvgDom(svgRoot) {
-    const skip = new Set(["#ffffff", "#000000"]);
-    const counts = new Map();
-    const textFills = new Map();
-
-    const els = [svgRoot, ...Array.from(svgRoot.getElementsByTagName("*"))];
-    for (const el of els) {
-      const tag = el.localName ? el.localName.toLowerCase() : "";
-      if (tag === "defs" || tag === "filter" || tag === "metadata" || tag === "title" || tag === "desc") continue;
-
-      const styleStr = el.getAttribute("style") || "";
-      const fillRaw = el.getAttribute("fill") || extractInlineStyleProp(styleStr, "fill");
-      const strokeRaw = el.getAttribute("stroke") || extractInlineStyleProp(styleStr, "stroke");
-      const stopRaw = el.getAttribute("stop-color") || extractInlineStyleProp(styleStr, "stop-color");
-
-      for (const raw of [fillRaw, strokeRaw, stopRaw]) {
-        const h = normalizeColor(raw);
-        if (!h || skip.has(h)) continue;
-        counts.set(h, (counts.get(h) || 0) + 1);
-      }
-
-      if (tag === "text" || tag === "tspan") {
-        const th = normalizeColor(fillRaw);
-        if (th && !skip.has(th)) {
-          textFills.set(th, (textFills.get(th) || 0) + 1);
-        }
-      }
-    }
-
-    // Split chromatic vs achromatic using vizier's exact OKLCH CHROMA_FLOOR (0.10)
-    const chromatic = [];
-    const achromatic = [];
-    for (const h of counts.keys()) {
-      if (oklch(h)[1] >= 0.10) chromatic.push(h);
-      else achromatic.push(h);
-    }
-
-    // Pairwise Machado-2009 Deuteranopia / Protanopia / Tritanopia ΔE across all chromatic pairs
-    const flaggedPairs = [];
-    let worstCvd = null;
-    let worstTritan = null;
-    let worstNormal = null;
-    const cvdKinds = [
-      { key: "deutan", label: "Deuteranopia" },
-      { key: "protan", label: "Protanopia" },
-      { key: "tritan", label: "Tritanopia" },
-    ];
-
-    for (let i = 0; i < chromatic.length; i++) {
-      for (let j = i + 1; j < chromatic.length; j++) {
-        const a = chromatic[i], b = chromatic[j];
-        const dNorm = deltaE(a, b, null);
-        if (!worstNormal || dNorm < worstNormal.delta) worstNormal = { a, b, delta: dNorm };
-
-        for (const { key, label } of cvdKinds) {
-          const d = deltaE(a, b, key);
-          if (key === "deutan" || key === "protan") {
-            if (!worstCvd || d < worstCvd.delta) worstCvd = { a, b, delta: d, kind: label };
-          } else {
-            if (!worstTritan || d < worstTritan.delta) worstTritan = { a, b, delta: d, kind: label };
-          }
-          if (d < 15.0) {
-            flaggedPairs.push({ a, b, kind: label, delta: d, normal: dNorm });
-          }
-        }
-      }
-    }
-    flaggedPairs.sort((x, y) => x.delta - y.delta);
-
-    const dataSet = new Set(chromatic);
-    const textAsSeries = Array.from(textFills.keys()).filter(h => dataSet.has(h));
-    const chromaticText = Array.from(textFills.keys()).filter(h => !dataSet.has(h) && oklch(h)[1] >= 0.10);
-    const lowContrast = chromatic.filter(c => contrast(c, SURFACE) < 3.0);
-
-    return {
-      chromatic,
-      achromatic,
-      flaggedPairs,
-      worstCvd,
-      worstTritan,
-      worstNormal,
-      textAsSeries,
-      chromaticText,
-      lowContrast,
-    };
-  }
-
-  function renderDropzone() {
-    const cvdLabels = { normal: "Normal vision", deutan: "Deuteranopia", protan: "Protanopia", tritan: "Tritanopia", achrom: "Achromatopsia" };
-    if (dzEls.cvdBadge) {
-      dzEls.cvdBadge.textContent = cvdLabels[state.cvd];
-      dzEls.cvdBadge.className = "pg-verdict " + (state.cvd === "normal" ? "pass" : "warn");
-    }
-
-    const fname = sanitizeFilename(dzState.filename);
-    dzEls.fileLabel.textContent = fname;
-    dzEls.cli.textContent = `uvx --from datavizier vizier analyze ${fname}`;
-
-    const raw = dzState.rawSvg.trim();
-    if (!raw) {
-      dzEls.error.hidden = true;
-      dzEls.preview.innerHTML = `<div class="dz-empty">Drop a <code>.svg</code> file, paste SVG markup above, or click <strong>Load sample flawed SVG</strong> to run Machado-2009 CVD &amp; structural checks locally.</div>`;
-      dzEls.swatches.innerHTML = "";
-      dzEls.verdict.textContent = "READY";
-      dzEls.verdict.className = "pg-verdict pass";
-      dzEls.flaggedWrap.hidden = true;
-      dzEls.checks.innerHTML = `
-        <li class="pg-check">
-          <div class="pg-check-head"><span class="pg-tag pass">INFO</span><strong>Waiting for SVG input</strong></div>
-          <p>Extracts non-neutral stroke/fill hex colors (OKLCH chroma &ge; 0.10), computes all-pairs Machado-2009 Deuteranopia, Protanopia &amp; Tritanopia &Delta;E (flagging any pair with &Delta;E &lt; 15), and checks whether <code>&lt;text&gt;</code> labels wear saturated series colors.</p>
-        </li>`;
-      return;
-    }
-
-    let svgRoot;
-    try {
-      svgRoot = parseAndSanitizeSvg(raw);
-      dzEls.error.hidden = true;
-    } catch (err) {
-      dzEls.error.textContent = err.message || "Could not parse SVG.";
-      dzEls.error.hidden = false;
-      dzEls.verdict.textContent = "PARSE ERROR";
-      dzEls.verdict.className = "pg-verdict fail";
-      return;
-    }
-
-    const report = auditSvgDom(svgRoot);
-
-    // Mount sanitized SVG into preview with active Machado-2009 feColorMatrix filter
-    const previewSvg = document.importNode(svgRoot, true);
-    previewSvg.removeAttribute("width");
-    previewSvg.removeAttribute("height");
-    const mat = feMatrixValues(state.cvd);
-    if (mat) {
-      const ns = "http://www.w3.org/2000/svg";
-      const defs = document.createElementNS(ns, "defs");
-      const filter = document.createElementNS(ns, "filter");
-      filter.setAttribute("id", "dz-cvd-filter");
-      const fe = document.createElementNS(ns, "feColorMatrix");
-      fe.setAttribute("type", "matrix");
-      fe.setAttribute("color-interpolation-filters", "linearRGB");
-      fe.setAttribute("values", mat);
-      filter.appendChild(fe);
-      defs.appendChild(filter);
-
-      const wrapperG = document.createElementNS(ns, "g");
-      wrapperG.setAttribute("filter", "url(#dz-cvd-filter)");
-      while (previewSvg.firstChild) wrapperG.appendChild(previewSvg.firstChild);
-      previewSvg.appendChild(defs);
-      previewSvg.appendChild(wrapperG);
-    }
-    dzEls.preview.innerHTML = "";
-    dzEls.preview.appendChild(previewSvg);
-
-    // Swatches
-    dzEls.swatches.innerHTML = report.chromatic.length
-      ? report.chromatic.map(hex => `<span class="pg-swatch"><i style="background:${hex}"></i>${hex}</span>`).join("")
-      : `<span class="pg-swatch">No chromatic data hexes extracted (${report.achromatic.length} neutral chrome colors)</span>`;
-
-    // Build deterministic check list
-    const checks = [];
-    if (report.chromatic.length < 2) {
-      checks.push({
-        name: "Extracted data palette",
-        state: "pass",
-        detail: `${report.chromatic.length} chromatic color${report.chromatic.length === 1 ? "" : "s"} extracted (${report.achromatic.length} neutral chrome). Fewer than 2 series colors — no pairwise CVD collision risk.`,
-      });
-    } else {
-      const minDelta = report.flaggedPairs.length ? report.flaggedPairs[0].delta : (report.worstCvd ? report.worstCvd.delta : 99);
-      const cvdState = minDelta < 12 ? "fail" : report.flaggedPairs.length ? "warn" : "pass";
-      const worstSummary = report.worstCvd
-        ? `Worst red/green: ${report.worstCvd.a}↔${report.worstCvd.b} ΔE ${report.worstCvd.delta.toFixed(1)} (${report.worstCvd.kind})`
-        : "No red/green pairs";
-      const triSummary = report.worstTritan ? ` · tritan min ΔE ${report.worstTritan.delta.toFixed(1)}` : "";
-      const normSummary = report.worstNormal ? ` · normal min ΔE ${report.worstNormal.delta.toFixed(1)}` : "";
-      checks.push({
-        name: "Pairwise Machado-2009 CVD separation (ΔE < 15 flag)",
-        state: cvdState,
-        detail: `${report.chromatic.length} chromatic colors (${report.flaggedPairs.length} pair/condition check${report.flaggedPairs.length === 1 ? "" : "s"} below ΔE 15.0). ${worstSummary}${triSummary}${normSummary}.`,
-      });
-    }
-
-    checks.push({
-      name: "Structure: text-wears-series-color",
-      state: report.textAsSeries.length ? "fail" : report.chromaticText.length ? "warn" : "pass",
-      detail: report.textAsSeries.length
-        ? `<text> wears saturated data-series colors (${report.textAsSeries.join(", ")}) — illegible at small sizes. Move series color onto a swatch beside ink text.`
-        : report.chromaticText.length
-          ? `<text> uses chromatic fills (${report.chromaticText.join(", ")}) — verify they are not encoding series identity.`
-          : "0 series-colored <text> findings — labels stay in neutral ink.",
-    });
-
-    checks.push({
-      name: "Contrast vs light surface (#fcfcfb)",
-      state: report.lowContrast.length ? "warn" : "pass",
-      detail: report.lowContrast.length
-        ? `${report.lowContrast.length} chromatic color${report.lowContrast.length === 1 ? "" : "s"} below 3.0:1 WCAG non-text contrast (${report.lowContrast.join(", ")}) — pair with direct labels or a darker stroke.`
-        : report.chromatic.length
-          ? `All ${report.chromatic.length} extracted chromatic colors clear 3.0:1 WCAG contrast on #fcfcfb.`
-          : "No chromatic marks to evaluate against surface.",
-    });
-
-    const hasFail = checks.some(c => c.state === "fail");
-    const hasWarn = checks.some(c => c.state === "warn");
-    if (hasFail) {
-      dzEls.verdict.textContent = "FAILED";
-      dzEls.verdict.className = "pg-verdict fail";
-    } else if (hasWarn) {
-      dzEls.verdict.textContent = "PASS WITH NOTES";
-      dzEls.verdict.className = "pg-verdict warn";
-    } else {
-      dzEls.verdict.textContent = "ALL CHECKS PASS";
-      dzEls.verdict.className = "pg-verdict pass";
-    }
-
-    dzEls.checks.innerHTML = checks.map(ch => `
-      <li class="pg-check">
-        <div class="pg-check-head">
-          <span class="pg-tag ${ch.state}">${ch.state.toUpperCase()}</span>
-          <strong>${escHtml(ch.name)}</strong>
-        </div>
-        <p>${escHtml(ch.detail)}</p>
-      </li>
-    `).join("");
-
-    if (report.flaggedPairs.length) {
-      dzEls.flaggedWrap.hidden = false;
-      dzEls.flaggedBody.innerHTML = report.flaggedPairs.slice(0, 12).map(p => `
-        <tr>
-          <td>
-            <span class="dz-chip"><i style="background:${p.a}"></i>${p.a}</span>
-            &harr;
-            <span class="dz-chip"><i style="background:${p.b}"></i>${p.b}</span>
-          </td>
-          <td>${escHtml(p.kind)}</td>
-          <td><strong>${p.delta.toFixed(1)}</strong></td>
-          <td>${p.normal.toFixed(1)}</td>
-        </tr>
-      `).join("");
-    } else {
-      dzEls.flaggedWrap.hidden = true;
-      dzEls.flaggedBody.innerHTML = "";
-    }
-  }
-
-  function loadSvgFile(file) {
-    if (!file) return;
-    dzState.filename = sanitizeFilename(file.name);
-    const reader = new FileReader();
-    reader.onload = () => {
-      dzState.rawSvg = String(reader.result || "");
-      dzEls.paste.value = dzState.rawSvg;
-      renderDropzone();
-    };
-    reader.readAsText(file);
-  }
-
-  dzEls.pickBtn.addEventListener("click", e => { e.stopPropagation(); dzEls.fileInput.click(); });
-  dzEls.fileInput.addEventListener("change", () => {
-    if (dzEls.fileInput.files && dzEls.fileInput.files[0]) loadSvgFile(dzEls.fileInput.files[0]);
-  });
-
-  dzEls.sampleBtn.addEventListener("click", e => {
-    e.stopPropagation();
-    dzState.filename = DZ_SAMPLE_FILENAME;
-    dzState.rawSvg = DZ_SAMPLE_SVG;
-    dzEls.paste.value = DZ_SAMPLE_SVG;
-    renderDropzone();
-  });
-
-  dzEls.clearBtn.addEventListener("click", e => {
-    e.stopPropagation();
-    dzState.filename = "your-chart.svg";
-    dzState.rawSvg = "";
-    dzEls.paste.value = "";
-    dzEls.fileInput.value = "";
-    renderDropzone();
-  });
-
-  dzEls.drop.addEventListener("click", () => dzEls.fileInput.click());
-  dzEls.drop.addEventListener("keydown", e => {
-    if (e.key === "Enter" || e.key === " ") { e.preventDefault(); dzEls.fileInput.click(); }
-  });
-  ["dragenter", "dragover"].forEach(ev => {
-    dzEls.drop.addEventListener(ev, e => { e.preventDefault(); dzEls.drop.classList.add("is-over"); });
-  });
-  ["dragleave", "drop"].forEach(ev => {
-    dzEls.drop.addEventListener(ev, e => { e.preventDefault(); dzEls.drop.classList.remove("is-over"); });
-  });
-  dzEls.drop.addEventListener("drop", e => {
-    const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
-    if (file) loadSvgFile(file);
-  });
-
-  dzEls.paste.addEventListener("input", () => {
-    dzState.rawSvg = dzEls.paste.value;
-    if (!dzState.filename || dzState.filename === DZ_SAMPLE_FILENAME) dzState.filename = "your-chart.svg";
-    renderDropzone();
-  });
-
-  dzEls.copyCli.addEventListener("click", e => {
-    copyWithFeedback(e.currentTarget, dzEls.cli.textContent);
-  });
-
-  // Sync dropzone CVD preview whenever any CVD filter button is clicked
-  document.querySelectorAll("[data-cvd]").forEach(btn => {
-    btn.addEventListener("click", () => { renderDropzone(); });
-  });
-
-  decodeHash();
-  render();
-  renderDropzone();
-})();
-</script>
+<script type="module" src="playground/app.js"></script>
 </body>
 </html>

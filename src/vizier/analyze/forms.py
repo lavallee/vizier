@@ -10,8 +10,6 @@ otherwise make on its own.
 
 from __future__ import annotations
 
-from ..db import query as Q
-
 FAMILIES = [
     "Deviation", "Correlation", "Ranking", "Distribution", "Change over time",
     "Magnitude", "Part-to-whole", "Spatial", "Flow",
@@ -147,6 +145,10 @@ def recommend_form(
                 "color channel blurs, so pair the chart with a table, fold the tail "
                 "into 'Other', or facet into small multiples."
             )
+
+    # The corpus index (sqlite3, frontmatter) loads only when a query runs, so
+    # `vizier.show` imports without it (the browser playground runs it under Pyodide).
+    from ..db import query as Q
 
     # BM25 relevance rank over the pattern text (used as a tiebreak / for job words
     # the families miss).

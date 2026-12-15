@@ -91,6 +91,9 @@ changelog.
    - `<span class="mark-sub">/ vX.Y.Z</span>` in the header
    - the "Status" section version line near the bottom
    - any new user-visible capability added to "What it decides"
+   - the browser playground's vendored wheel: run `scripts/build_playground.sh`
+     after the version bump, so `docs/playground/py/` carries the release (the
+     playground runs that wheel under Pyodide; its version shows in the page)
 
 6. **Run the suite once more** (the version bump can touch version tests), then
    **commit** — a `chore(release): X.Y.Z` commit for the version + changelog +

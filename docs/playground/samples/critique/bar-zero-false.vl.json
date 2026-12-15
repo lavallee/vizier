@@ -1,0 +1,45 @@
+{
+ "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
+ "title": "Turnout by ward",
+ "data": {
+  "values": [
+   {
+    "ward": "Ward 1",
+    "turnout_pct": 61
+   },
+   {
+    "ward": "Ward 2",
+    "turnout_pct": 58
+   },
+   {
+    "ward": "Ward 3",
+    "turnout_pct": 63
+   },
+   {
+    "ward": "Ward 4",
+    "turnout_pct": 57
+   },
+   {
+    "ward": "Ward 5",
+    "turnout_pct": 60
+   }
+  ]
+ },
+ "mark": "bar",
+ "encoding": {
+  "y": {
+   "field": "ward",
+   "type": "nominal",
+   "sort": "-x",
+   "title": null
+  },
+  "x": {
+   "field": "turnout_pct",
+   "type": "quantitative",
+   "title": "Turnout (%)",
+   "scale": {
+    "zero": false
+   }
+  }
+ }
+}

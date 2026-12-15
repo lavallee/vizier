@@ -1,0 +1,10 @@
+{
+  "vizier_version": "0.5.1",
+  "built_from_commit": "d9f4a4f",
+  "pyodide_version": "314.0.8",
+  "pyodide_index": "https://cdn.jsdelivr.net/pyodide/v314.0.8/full/",
+  "pyodide_packages": ["pyyaml"],
+  "wheels": ["datavizier-0.5.1-py3-none-any.whl", "python_frontmatter-1.1.0-py3-none-any.whl"],
+  "cache_key": "128501e13a1e",
+  "bridge": "playground_bridge.py"
+}
