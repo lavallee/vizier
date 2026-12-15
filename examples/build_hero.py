@@ -138,7 +138,7 @@ def build(out_paths: list[Path]) -> str:
     p.append(f'<rect x="912" y="82" width="268" height="440" rx="8" fill="{PANEL}" stroke="{BORDER}"/>')
     p.append(_t(928, 108, "4 · Ranked, with reasons", size=13, weight=700))
     y = 132
-    for o in options[:5]:
+    for o in options[:4]:
         p.append(_t(928, y, f"{o.get('rank')}. {o.get('title') or o.get('form')}", size=12, weight=600, fill=ACCENT if o is lead else INK))
         y += 16
         for line in _wrap(o.get("reason") or "", 40)[:3]:
@@ -150,8 +150,10 @@ def build(out_paths: list[Path]) -> str:
     y += 20
     for n in notes[:3]:
         tag = "[applied] " if n.get("applied") else ""
-        text = f"{tag}{n.get('detail') or n.get('misread') or ''} {n.get('misread') if n.get('detail') else ''}"
-        for line in _wrap(text, 42)[:6]:
+        text = f"{tag}{n.get('detail') or n.get('misread') or ''}"
+        for line in _wrap(text, 42):
+            if y > 508:
+                break
             p.append(_t(928, y, line, size=10.5, fill=INK))
             y += 14
         y += 6

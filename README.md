@@ -6,8 +6,10 @@ do I show this finding?".
 
 **Show people how to visualize their data — and judge the result.** Hand vizier a table
 and, if you have one, the claim or question the figure should serve. It profiles the
-columns, ranks the ways to show them, and draws the best few from your actual rows as
-self-contained SVG and HTML: the form that fits first, with what each option shows well,
+columns, **checks your claim against the rows** (supported, not supported, or can't tell —
+with the numbers), draws it the way the claim needs (the claimed series highlighted, a growth
+claim as percent change, a gap as a difference), and ranks the other ways to show it —
+all drawn from your actual rows as self-contained SVG and HTML: the form that fits first, with what each option shows well,
 what it hides, and the mistakes people most often make with it. When a sentence, a stat
 tile or a table would serve the reader better, vizier says so *and writes it* — beside the
 charts, never instead of a chart it could draw.

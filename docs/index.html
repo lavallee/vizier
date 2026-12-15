@@ -229,7 +229,10 @@ try { if (localStorage.getItem("adm-theme") === "dark") document.documentElement
           <h3>Show a table, drawn from its own rows</h3>
           <p>
             <code>vizier show data.csv --for "&lt;your claim&gt;"</code> profiles
-            the columns, ranks the ways to show them, and draws the best few as
+            the columns, checks the claim against the rows and says plainly when
+            they don't bear it out, draws it the way the claim needs (the claimed
+            series highlighted, growth as percent change, a gap as a difference),
+            ranks the other ways to show it, and draws the best few as
             offline SVG and HTML — title, units, source, caveats, and honesty
             notes that say what a reader could misread and the fix (applied
             where it's mechanical). When a sentence or a table would serve
