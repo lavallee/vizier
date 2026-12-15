@@ -154,6 +154,16 @@ has no scripts and fetches nothing; it opens from `file://`.
   geography — FIPS, ZIP/ZCTA, ISO codes, state names, lat/lon) and given roles. A
   `<field>__state` column marks values as suppressed or not collected: they are drawn as
   hatched gaps or labelled in place, and counted in the notes — never drawn as zero.
+  Inline tokens are read too, and the column stays numeric: `NA`, `N/A`, `Not Available`,
+  `-`, `—` and `..` are missing; `*`, `<5`/`<10` (any `<N`), `(D)`, `(S)` and `suppressed`
+  are suppressed (only in an otherwise-numeric column, so an `<18` age band stays a label).
+  Dates may be ISO, `2020-01`, `January 2020`/`Jan 2020`, `2020Q1`/`Q1 2020`, `FY2021`,
+  or slashed — `15/03/2020` columns are read day-first when any first field is above 12.
+  Place names (countries, states, counties) group and rank like any category when no
+  outlines are supplied; range labels (`18-29`, `65+`, `$50k–$75k`, `<18`) are ordered
+  categories drawn in their natural order. A table with periods as its headers
+  (`2019`,`2020`… or `FY2020`…) is melted to long form, and the reshape is recorded in the
+  spec (`source.reshape`) and the notes.
 - **Ranking** covers bar (grouped, stacked, top-N), line, slope, scatter, dot, strip,
   histogram, small multiples, heatmap, stacked area, choropleth (when outlines are
   supplied, as GeoJSON or an SVG path column — otherwise it says what's needed), and the

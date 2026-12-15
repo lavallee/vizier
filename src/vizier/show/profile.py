@@ -38,13 +38,53 @@ US_POSTAL = {
     "VT", "VA", "WA", "WV", "WI", "WY", "PR",
 }
 
+#: Country names (and the common short forms) for spotting a country column
+#: whose header doesn't say so ("entity", "location", "nation").
+COUNTRIES = {
+    "afghanistan", "albania", "algeria", "andorra", "angola", "argentina", "armenia", "australia",
+    "austria", "azerbaijan", "bahamas", "bahrain", "bangladesh", "barbados", "belarus", "belgium",
+    "belize", "benin", "bhutan", "bolivia", "bosnia and herzegovina", "botswana", "brazil", "brunei",
+    "bulgaria", "burkina faso", "burundi", "cambodia", "cameroon", "canada", "cape verde",
+    "central african republic", "chad", "chile", "china", "colombia", "comoros", "congo",
+    "democratic republic of the congo", "dr congo", "costa rica", "cote d'ivoire", "côte d'ivoire",
+    "ivory coast", "croatia", "cuba", "cyprus", "czechia", "czech republic", "denmark", "djibouti",
+    "dominica", "dominican republic", "ecuador", "egypt", "el salvador", "equatorial guinea", "eritrea",
+    "estonia", "eswatini", "ethiopia", "fiji", "finland", "france", "gabon", "gambia", "georgia",
+    "germany", "ghana", "greece", "grenada", "guatemala", "guinea", "guinea-bissau", "guyana", "haiti",
+    "honduras", "hong kong", "hungary", "iceland", "india", "indonesia", "iran", "iraq", "ireland",
+    "israel", "italy", "jamaica", "japan", "jordan", "kazakhstan", "kenya", "kiribati", "kosovo",
+    "kuwait", "kyrgyzstan", "laos", "latvia", "lebanon", "lesotho", "liberia", "libya",
+    "liechtenstein", "lithuania", "luxembourg", "madagascar", "malawi", "malaysia", "maldives", "mali",
+    "malta", "mauritania", "mauritius", "mexico", "moldova", "monaco", "mongolia", "montenegro",
+    "morocco", "mozambique", "myanmar", "namibia", "nepal", "netherlands", "new zealand", "nicaragua",
+    "niger", "nigeria", "north korea", "north macedonia", "norway", "oman", "pakistan", "palestine",
+    "panama", "papua new guinea", "paraguay", "peru", "philippines", "poland", "portugal", "qatar",
+    "romania", "russia", "russian federation", "rwanda", "saudi arabia", "senegal", "serbia",
+    "seychelles", "sierra leone", "singapore", "slovakia", "slovenia", "solomon islands", "somalia",
+    "south africa", "south korea", "korea", "south sudan", "spain", "sri lanka", "sudan", "suriname",
+    "sweden", "switzerland", "syria", "taiwan", "tajikistan", "tanzania", "thailand", "timor-leste",
+    "togo", "tonga", "trinidad and tobago", "tunisia", "turkey", "türkiye", "turkmenistan", "uganda",
+    "ukraine", "united arab emirates", "uae", "united kingdom", "uk", "united states",
+    "united states of america", "usa", "us", "uruguay", "uzbekistan", "vanuatu", "venezuela",
+    "vietnam", "viet nam", "yemen", "zambia", "zimbabwe",
+}
+
 _NUM_STRIP = re.compile(r"[,$€£¥%\s]")
 _NUM = re.compile(r"^[-+]?(\d+\.?\d*|\.\d+)([eE][-+]?\d+)?$")
 _YEAR = re.compile(r"^(1[5-9]\d\d|20\d\d|21\d\d)$")
 _YM = re.compile(r"^(\d{4})[-/](\d{1,2})$")
-_YQ = re.compile(r"^(\d{4})[- ]?[Qq]([1-4])$")
+_YQ = re.compile(r"^(\d{4})[- /]?[Qq]([1-4])$")
+_QY = re.compile(r"^[Qq]([1-4])[- /]?(\d{4})$")
+_FY = re.compile(r"^FY\s?[-']?(\d{4}|\d{2})$", re.I)
+_MON = (r"(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|"
+        r"sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\.?")
+_MONTH_Y = re.compile(r"^" + _MON + r"[\s,/-]+(\d{4})$", re.I)
+_MONTH_D_Y = re.compile(r"^" + _MON + r"\s+(\d{1,2})(?:st|nd|rd|th)?,?\s+(\d{4})$", re.I)
+_D_MONTH_Y = re.compile(r"^(\d{1,2})(?:st|nd|rd|th)?[\s-]+" + _MON + r"[\s,-]+(\d{4})$", re.I)
+_MONTHS = {m: i for i, m in enumerate(("jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"), 1)}
 _YMD = re.compile(r"^(\d{4})-(\d{1,2})-(\d{1,2})")
-_MDY = re.compile(r"^(\d{1,2})/(\d{1,2})/(\d{4})$")
+_MDY = re.compile(r"^(\d{1,2})[/-](\d{1,2})[/-](\d{4})$")
+_DOTTED_DMY = re.compile(r"^(\d{1,2})\.(\d{1,2})\.(\d{4})$")
 _SVG_PATH = re.compile(r"^\s*[Mm]\s*-?\d")
 
 _TIME_NAME = re.compile(r"(^|[_\s.-])(year|yr|date|month|quarter|period|week|day|time|fy|when)([_\s.-]|$)", re.I)
@@ -90,6 +130,28 @@ def parse_time(s: str | None, *, year_ok: bool = True) -> tuple[float, str] | No
     m = _YQ.match(t)
     if m:
         return int(m.group(1)) + (int(m.group(2)) - 1) / 4, "quarter"
+    m = _QY.match(t)
+    if m:
+        return int(m.group(2)) + (int(m.group(1)) - 1) / 4, "quarter"
+    m = _FY.match(t)
+    if m:
+        y = int(m.group(1))
+        if y < 100:
+            y += 2000 if y < 70 else 1900
+        return float(y), "year"
+    m = _MONTH_Y.match(t)
+    if m:
+        return int(m.group(2)) + (_MONTHS[m.group(1)[:3].lower()] - 1) / 12, "month"
+    m = _MONTH_D_Y.match(t) or _D_MONTH_Y.match(t)
+    if m:
+        if m.re is _MONTH_D_Y:
+            mon, day, yr = m.group(1), int(m.group(2)), int(m.group(3))
+        else:
+            day, mon, yr = int(m.group(1)), m.group(2), int(m.group(3))
+        try:
+            return _decimal_year(date(yr, _MONTHS[mon[:3].lower()], day)), "day"
+        except ValueError:
+            return None
     m = _YM.match(t)
     if m and 1 <= int(m.group(2)) <= 12:
         return int(m.group(1)) + (int(m.group(2)) - 1) / 12, "month"
@@ -109,12 +171,93 @@ def parse_time(s: str | None, *, year_ok: bool = True) -> tuple[float, str] | No
         return _decimal_year(d), gran
     m = _MDY.match(t)
     if m:
+        a, b, y = int(m.group(1)), int(m.group(2)), int(m.group(3))
+        # Month-first (US) unless the first field can't be a month. A whole
+        # column is disambiguated on load (reshape.tidy rewrites day-first
+        # columns as ISO); this per-cell fallback only rescues the obvious.
+        mo, dd = (b, a) if a > 12 else (a, b)
         try:
-            d = date(int(m.group(3)), int(m.group(1)), int(m.group(2)))
+            return _decimal_year(date(y, mo, dd)), "day"
         except ValueError:
             return None
-        return _decimal_year(d), "day"
+    m = _DOTTED_DMY.match(t)
+    if m:
+        try:
+            return _decimal_year(date(int(m.group(3)), int(m.group(2)), int(m.group(1)))), "day"
+        except ValueError:
+            return None
     return None
+
+
+_RNUM = r"\$?\s*(\d[\d,]*(?:\.\d+)?)\s*([kKmMbB](?![a-z]))?"
+_RANGE = re.compile(r"^" + _RNUM + r"\s*(?:[a-z ]*?)\s*(?:-|–|—|to|through|thru)\s*" + _RNUM + r"(?:\s*[a-z% ]*)?$", re.I)
+_OPEN_HI = re.compile(r"^" + _RNUM + r"\s*(?:\+|plus|(?:[a-z ]*?)\s*(?:and|or)\s+(?:over|older|above|more|up|higher))(?:\s*[a-z% ]*)?$", re.I)
+_OPEN_HI_PRE = re.compile(r"^(?:>|≥|>=|over|above|more than|at least)\s*" + _RNUM + r"(?:\s*[a-z% +]*)?$", re.I)
+_OPEN_LO = re.compile(r"^(?:<|≤|<=|under|below|less than|up to|fewer than)\s*" + _RNUM + r"(?:\s*[a-z% ]*)?$", re.I)
+_SCALE = {"k": 1e3, "m": 1e6, "b": 1e9}
+
+
+def _rnum(num: str, scale: str | None, rest: str = "") -> float:
+    v = float(num.replace(",", ""))
+    if scale:
+        v *= _SCALE[scale.lower()]
+    if re.match(r"\s*months?\b", rest or "", re.I):
+        v /= 12  # "6 months-4 years": put a months bound on the years scale
+    return v
+
+
+def range_lower(s: str | None) -> float | None:
+    """The lower bound of a range label, for sorting it in its natural order.
+
+    `18-29` → 18, `65+` → 65, `$50k–$75k` → 50000, `<18` → just under 18,
+    `6 months-4 years` → 0.5. None if `s` isn't a range label."""
+    if s is None:
+        return None
+    t = s.strip()
+    m = _RANGE.match(t)
+    if m:
+        after = t[m.end(2) if m.group(2) else m.end(1):]
+        return _rnum(m.group(1), m.group(2), after)
+    m = _OPEN_HI.match(t)
+    if m:
+        return _rnum(m.group(1), m.group(2))
+    m = _OPEN_HI_PRE.match(t)
+    if m:
+        return _rnum(m.group(1), m.group(2)) + 1e-6
+    m = _OPEN_LO.match(t)
+    if m:
+        return _rnum(m.group(1), m.group(2)) - 0.5
+    return None
+
+
+#: More distinct values than this and a column of "N-M" strings is more likely
+#: records, scores or codes than a set of bands.
+MAX_ORDINAL = 20
+
+
+def _well_formed_range(s: str) -> bool:
+    """A two-ended range must run low to high: `18-29`, not a score like `68-14`."""
+    m = _RANGE.match(s.strip())
+    if not m:
+        return True
+    lo = _rnum(m.group(1), m.group(2), s.strip()[m.end(2) if m.group(2) else m.end(1):])
+    hi = _rnum(m.group(3), m.group(4), s.strip()[m.end(4) if m.group(4) else m.end(3):])
+    return lo <= hi
+
+
+def _ordinal_order(distinct: list[str]) -> list[str] | None:
+    """Distinct values in their natural order if every one is a range label."""
+    if not 2 <= len(distinct) <= MAX_ORDINAL:
+        return None
+    if not all(_well_formed_range(v) for v in distinct):
+        return None
+    keys = [range_lower(v) for v in distinct]
+    if any(k is None for k in keys):
+        return None
+    # Bare "2019-2020"-style spans are periods, not bands; leave those to time.
+    if all(re.match(r"^\d{4}\s*[-–]\s*\d{2,4}$", v.strip()) for v in distinct):
+        return None
+    return [v for _, v in sorted(zip(keys, distinct), key=lambda kv: kv[0])]
 
 
 @dataclass
@@ -137,6 +280,7 @@ class ColumnProfile:
     states: dict[str, int] = field(default_factory=dict)   # absence-state -> count
     examples: list[str] = field(default_factory=list)
     top: list[tuple[str, int]] = field(default_factory=list)  # most frequent categories
+    order: list[str] = field(default_factory=list)  # ordinal categories (range labels), natural order
 
     @property
     def n_suppressed(self) -> int:
@@ -215,6 +359,8 @@ def _geo_hint(name: str, vals: list[str]) -> str | None:
         return "lon"
     if _frac([v.strip().lower() in US_STATES for v in vals]) >= 0.9:
         return "us-state"
+    if len(set(vals)) >= 3 and _frac([v.strip().lower() in COUNTRIES for v in vals]) >= 0.9:
+        return "country"
     if _frac([v.strip() in US_POSTAL for v in vals]) >= 0.95 and ("state" in nl or "st" == nl or len(set(vals)) > 3):
         return "us-postal"
     digits = _frac([v.isdigit() for v in vals]) >= 0.98
@@ -327,10 +473,14 @@ def profile_column(table: Table, name: str) -> ColumnProfile:
         return ColumnProfile(kind="number" if states else "text", role=role, **base)
 
     # Strings.
+    order = _ordinal_order(distinct)
+    if order:
+        # Range labels (18-29, 65+, $50k–$75k, <18) are ordered categories, not ids.
+        return ColumnProfile(kind="category", role="dimension", top=_top(present), order=order, **base)
     if geo:
-        role = "geography"
-        kind = "category" if len(distinct) < n else "identifier"
-        return ColumnProfile(kind=kind, role=role, geo=geo, top=_top(present), **base)
+        # Place names (and string codes) name areas: they group and compare like
+        # any category, and can also key a map. One per row is still a category.
+        return ColumnProfile(kind="category", role="geography", geo=geo, top=_top(present), **base)
     unique = len(distinct) == len(present) and len(present) > 1
     if unique and (looks_id_name or _frac([any(ch.isdigit() for ch in v) for v in present]) > 0.8 and not _LABEL_NAME.search(name)):
         return ColumnProfile(kind="identifier", role="identifier", **base)
@@ -365,10 +515,10 @@ def _unit_hint(name: str, vals: list[str]) -> str | None:
 
 def profile_table(table: Table) -> Profile:
     cols = [profile_column(table, c) for c in table.columns]
-    notes: list[str] = []
+    notes: list[str] = list(table.notes)
     # A single text column alongside identifiers is a label, not a category of one.
     for c in cols:
-        if c.role == "dimension" and c.n_distinct == c.n and c.n > 12:
+        if c.role == "dimension" and c.n_distinct == c.n and c.n > 12 and not c.order:
             c.role = "label"
             c.kind = "text"
     supp = [c for c in cols if c.n_suppressed]

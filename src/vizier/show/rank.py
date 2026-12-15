@@ -194,7 +194,13 @@ class Fields:
         }
 
 
-def choose_fields(profile: Profile, claim: str | None = None, overrides: dict[str, Any] | None = None) -> Fields:
+#: A one-per-row place-name column becomes the category axis (when nothing else
+#: groups the rows and there is no map to draw) up to this many places.
+MAX_GEO_DIM = 60
+
+
+def choose_fields(profile: Profile, claim: str | None = None, overrides: dict[str, Any] | None = None,
+                  *, geometry_available: bool | None = None) -> Fields:
     """Pick the time axis, measures, dimensions and label column — claim words first."""
     ov = {k: v for k, v in (overrides or {}).items() if v}
 
@@ -211,10 +217,16 @@ def choose_fields(profile: Profile, claim: str | None = None, overrides: dict[st
     measures.sort(key=lambda c: c.n_present == 0)
     times = sorted(profile.times, key=lambda c: (-claim_score(c, claim), -(c.n_distinct)))
     # Low-cardinality geography names (county, state) work as dimensions too.
-    dim_pool = profile.dimensions + [g for g in profile.geographies
-                                     if g.kind == "category" and g.n_distinct < max(2, profile.n_rows)]
+    geo_names = [g for g in profile.geographies if g.kind == "category"]
+    dim_pool = profile.dimensions + [g for g in geo_names if g.n_distinct < max(2, profile.n_rows)]
+    has_geom = geometry_available if geometry_available is not None else profile.geometry is not None
+    if not dim_pool and not has_geom:
+        # One row per place and nothing else to group by: with no outlines to map,
+        # the place names are the categories to rank and compare.
+        dim_pool = [g for g in geo_names if 2 <= g.n_distinct <= MAX_GEO_DIM]
     dims = sorted(dim_pool, key=lambda c: (-claim_score(c, claim), c.n_distinct))
-    labels = profile.by_role("label") + [g for g in profile.geographies if g.kind == "identifier"] + profile.by_role("identifier")
+    labels = (profile.by_role("label") + [g for g in profile.geographies if g.kind == "identifier"]
+              + [g for g in geo_names if g.n_distinct >= profile.n_rows] + profile.by_role("identifier"))
     label = None
     for c in labels:
         if c.kind in ("text", "category") or c.role == "label":
@@ -297,7 +309,7 @@ def _opt(form: str, score: float, reason: str, roles: dict[str, Any], **kw) -> O
 def rank_forms(profile: Profile, claim: str | None = None, *,
                overrides: dict[str, Any] | None = None, geometry_available: bool | None = None) -> tuple[list[Option], Fields]:
     """Rank the ways to show this table. Returns (options best-first, chosen fields)."""
-    f = choose_fields(profile, claim, overrides)
+    f = choose_fields(profile, claim, overrides, geometry_available=geometry_available)
     fams = set(_infer_families(claim)) if claim else set()
     n = profile.n_rows
     usable = [m for m in f.measures if m.n_present > 0]
@@ -481,8 +493,19 @@ def rank_forms(profile: Profile, claim: str | None = None, *,
     if n >= 20:
         add("histogram", 92 if (M == 1 or one_named) else 75, f"The distribution of {m0.label} across {n} rows.", {"x": m0.name})
     add("strip-plot", 85 if M == 1 else 68, f"Every row as a dot on one {m0.label} axis.", {"x": m0.name, "label": lab})
+    named = f.label is not None and f.label.kind in ("text", "category") and f.label.n_distinct >= n
     if n <= 25 and lab:
-        add("bar-chart", 88, f"{n} labelled rows, one number each: sorted bars.", {"x": lab, "y": m0.name})
+        # Named rows, one number each, are categories to rank: bars beat a histogram of 20 values.
+        add("bar-chart", 95 if named else 88, f"{n} labelled rows, one number each: sorted bars.", {"x": lab, "y": m0.name})
+        if named:
+            add("dot-plot", 80, "Dots on a shared axis are tidier than many bars when values are close.",
+                {"x": lab, "y": m0.name})
+    elif named and n <= MAX_GEO_DIM:
+        add("bar-chart", 93, f"{n} named rows are too many for every bar to be read; sorted bars of the top 15, "
+            "with the count not shown said on the figure, and the table for the full list.",
+            {"x": lab, "y": m0.name}, variant="top")
+        add("dot-plot", 84, f"All {n} as dots on one sorted axis: long names read better on rows than under bars.",
+            {"x": lab, "y": m0.name})
     if has_geom:
         add("choropleth", 80 + (25 if "Spatial" in fams else 0),
             "Outlines are supplied, so the values can be mapped.",

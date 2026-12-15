@@ -5,6 +5,25 @@ All notable changes to vizier are recorded here. The format follows
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html). See
 [RELEASING.md](RELEASING.md) for the release process.
 
+## [Unreleased]
+
+### Fixed — `vizier show` profiling (found by `evals/show-bench`)
+- Inline missing and suppressed tokens (`*`, `<5`, `(D)`, `Not Available`, `—` …) no
+  longer turn a numeric column into a label: missing tokens become gaps, suppression
+  tokens become gaps with a `suppressed` state, so the suppressed-values note fires and
+  lines break instead of dropping to zero. `..` is read as missing (World Bank, UN,
+  OECD, Eurostat, ABS and StatCan use it for "not available").
+- Dates `January 2020`, `Jan 2020`, `2020Q1`, `Q1 2020`, `FY2021`, `15 March 2020` and
+  day-first `15/03/2020` columns (disambiguated from the column's values) are time.
+- Country, state and county name columns are categories (geography role kept), so with
+  no outlines a one-row-per-place table ranks as sorted bars, not a histogram.
+- Range labels (`18-29`, `65+`, `$50k–$75k`, `<18`) are ordered categories, kept in
+  their natural order on bars, dots, strips and heatmaps.
+- Period-named columns (`2019`…, `FY2020`…, `2020Q1`…) are melted to long form; the
+  reshape is in `spec.source.reshape` and the profile notes.
+- 26–60 named rows with one number each rank sorted top-15 bars (with the
+  "top 15 of N; full list in the table" note) and a dot plot above the histogram.
+
 ## [0.4.1] — 2026-12-12
 
 ### Added

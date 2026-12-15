@@ -105,6 +105,11 @@ class Ctx:
         p = self.profile.get(col)
         return p.granularity if p else None
 
+    def order(self, col: str | None) -> dict[str, int] | None:
+        """Natural rank of an ordinal column's values (age bands, income brackets), else None."""
+        p = self.profile.get(col) if col else None
+        return {v: i for i, v in enumerate(p.order)} if p and p.order else None
+
     def apply(self, check: str, detail: str) -> None:
         if not any(a["check"] == check and a["detail"] == detail for a in self.applied):
             self.applied.append({"check": check, "detail": detail})
@@ -233,6 +238,9 @@ def render_bar(ctx: Ctx) -> tuple[str, float]:
         items = srt[: ctx.top]
         ctx.apply("too-many-categories",
                   f"Showing the top {ctx.top} of {ctx.top + more} by {ctx.label(ycol).lower()}; the full list is in the table.")
+    if (rk := ctx.order(xcol)) is not None and variant != "top":
+        # Ordered bands keep their order: 18-29 before 30-44, not tallest first.
+        return _bars_simple(ctx, sorted(items, key=lambda t: rk.get(t[0], len(rk))), unit=ctx.unit(ycol), sort=False)
     return _bars_simple(ctx, items, unit=ctx.unit(ycol), sort=not ctx.keep_order)
 
 
@@ -336,6 +344,8 @@ def _bars_grouped(ctx: Ctx, xcol: str, ycol: str, series: str | None, *, stacked
             if c is not None and t is not None:
                 first.setdefault(c, t)
         cat_keys.sort(key=lambda c: first.get(c, 0))
+    elif (rk := ctx.order(xcol)) is not None:
+        cat_keys.sort(key=lambda c: rk.get(c, len(rk)))
     else:
         cat_keys.sort(key=lambda c: -totals[c])
     colors = ctx.series_colors(ser_keys, importance=imp)
@@ -662,7 +672,10 @@ def render_dot(ctx: Ctx) -> tuple[str, float]:
     cats = ctx.cat(xcol)
     series_vals = {m: ctx.num(m) for m in ys_cols}
     rows = [(c, [series_vals[m][i] for m in ys_cols], i) for i, c in enumerate(cats) if c is not None]
-    rows.sort(key=lambda r: (r[1][0] is None, -(r[1][0] or 0)))
+    if (rk := ctx.order(xcol)) is not None:
+        rows.sort(key=lambda r: rk.get(r[0], len(rk)))
+    else:
+        rows.sort(key=lambda r: (r[1][0] is None, -(r[1][0] or 0)))
     unit = ctx.unit(ys_cols[0])
     present = [v for _, vs, _ in rows for v in vs if v is not None]
     d0, d1, ticks = S.nice_domain(min(present, default=0), max(present, default=1), 5, zero=ctx.zero)
@@ -724,7 +737,9 @@ def render_strip(ctx: Ctx) -> tuple[str, float]:
     dropped = sum(1 for x in X if x is None)
     if dropped:
         ctx.apply("missing-not-plotted", f"{dropped} row(s) with no {ctx.label(xcol).lower()} are not plotted (not drawn as zero).")
-    keys = sorted(groups, key=lambda g: (len(groups[g]) < ctx.min_group, -median([v for v, _ in groups[g]])))
+    rk = ctx.order(gcol)
+    keys = sorted(groups, key=lambda g: (len(groups[g]) < ctx.min_group,
+                                         rk.get(g, len(rk)) if rk is not None else -median([v for v, _ in groups[g]])))
     shown = {g: (f"{g} (n={len(groups[g])}{', not ranked' if len(groups[g]) < ctx.min_group else ''})" if ctx.label_n else g)
              for g in keys}
     unit = ctx.unit(xcol)
@@ -1042,10 +1057,13 @@ def render_heatmap(ctx: Ctx) -> tuple[str, float]:
         xkeys = list(dict.fromkeys(x for _, x in order))
     else:
         xkeys = list(dict.fromkeys(x for x in X if x is not None))
+        if (xr := ctx.order(xcol)) is not None:
+            xkeys.sort(key=lambda x: xr.get(x, len(xr)))
     ykeys = list(dict.fromkeys(y for y in Y if y is not None))
     rowmean = {y: (sum(v for (x_, y_), (v, _) in cells.items() if y_ == y and v is not None) /
                    max(1, sum(1 for (x_, y_), (v, _) in cells.items() if y_ == y and v is not None))) for y in ykeys}
-    ykeys.sort(key=lambda y: -rowmean[y])
+    yr = ctx.order(ycol)
+    ykeys.sort(key=lambda y: yr.get(y, len(yr)) if yr is not None else -rowmean[y])
     vals = [v for v, _ in cells.values() if v is not None]
     if not vals:
         return S.text(20, 30, "No values to draw.", size=13), 50
