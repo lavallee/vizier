@@ -1,6 +1,6 @@
 {
   "name": "vizier",
-  "version": "0.5.1",
+  "version": "0.5.2",
   "description": "Shows how to visualize a table — ranked forms drawn from the real rows, with honesty notes — and critiques finished charts against documented patterns.",
   "author": {
     "name": "Marc Lavallee"

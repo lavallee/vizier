@@ -7,6 +7,13 @@ All notable changes to vizier are recorded here. The format follows
 
 ## [Unreleased]
 
+## [0.5.2] — 2026-12-16
+
+### Fixed
+- **Read-only corpus DB safety:** `vizier doctor` and all corpus read queries (`search`, `recommend-form`, `guide`, `stats`) now open existing SQLite DBs read-only (`PRAGMA query_only = ON`) with `mode=ro&immutable=1` fallback for WAL-mode DBs on read-only filesystems, closing connections cleanly on `BaseException` and never mutating disk during `doctor`.
+- **Playground bridge temp-dir isolation:** Replaced the hardcoded `/tmp/vizier-playground` global path in `docs/playground/py/playground_bridge.py` with per-call `tempfile.TemporaryDirectory(prefix="vizier-playground-")` so calls respect `TMPDIR`, run safely under concurrency, and always clean up while preserving Pyodide import isolation.
+- **Docs & Artoo compliance:** Removed inline GTM scripts from `docs/{index,methodology,playground}.html` (added post-verify `scripts/inject_analytics.py`), fixed all `docs/reader/` `artoo doctor` errors/warnings (`1/1 artifacts clean`, 0 errors, 0 warnings), synced `vega-lite` into `llms.txt`/`docs/llms.txt`, and expanded `tests/test_cli_surface.py`.
+
 ## [0.5.1] — 2026-12-15
 
 ### Changed
