@@ -12,7 +12,9 @@ from __future__ import annotations
 import json
 import subprocess
 import sys
+import tempfile
 import zipfile
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import pytest
@@ -103,6 +105,74 @@ def test_critique_samples_lead_with_the_honesty_finding():
 def test_bad_input_is_reported_not_raised():
     assert "error" in json.loads(B.run_show("", "empty.csv", None))
     assert "error" in json.loads(B.run_review_spec("{not json"))
+
+
+def test_bridge_respects_tmpdir_and_cleans_up(tmp_path, monkeypatch):
+    monkeypatch.setenv("TMPDIR", str(tmp_path))
+    monkeypatch.setattr(tempfile, "tempdir", None)
+    legacy = Path("/tmp/vizier-playground")
+    legacy_existed = legacy.exists()
+
+    seen: list[Path] = []
+    orig_table_file = B._table_file
+
+    def _spy_table_file(d: Path, csv_text: str, name: str) -> Path:
+        seen.append(d)
+        return orig_table_file(d, csv_text, name)
+
+    monkeypatch.setattr(B, "_table_file", _spy_table_file)
+
+    csv_text = (SAMPLES / "rent-trends.csv").read_text(encoding="utf-8")
+    r_show = json.loads(B.run_show(csv_text, "rent-trends.csv", "Rents rose fastest downtown"))
+    assert "error" not in r_show, r_show
+
+    r_explore = json.loads(B.run_explore(csv_text, "rent-trends.csv"))
+    assert "error" not in r_explore, r_explore
+
+    # Error paths must also clean up their temp dirs
+    assert "error" in json.loads(B.run_show("", "empty.csv", None))
+    assert "error" in json.loads(B.run_explore("", "empty.csv"))
+
+    assert len(seen) == 4
+    assert len(set(seen)) == 4
+    for d in seen:
+        assert d.parent == tmp_path
+        assert d.name.startswith("vizier-playground-")
+        assert not d.exists()
+        assert not d.is_relative_to(legacy)
+
+    assert list(tmp_path.glob("vizier-playground-*")) == []
+    if not legacy_existed:
+        assert not legacy.exists()
+
+
+def test_bridge_concurrent_calls_do_not_collide(tmp_path, monkeypatch):
+    monkeypatch.setenv("TMPDIR", str(tmp_path))
+    monkeypatch.setattr(tempfile, "tempdir", None)
+
+    seen: list[Path] = []
+    orig_table_file = B._table_file
+
+    def _spy_table_file(d: Path, csv_text: str, name: str) -> Path:
+        seen.append(d)
+        return orig_table_file(d, csv_text, name)
+
+    monkeypatch.setattr(B, "_table_file", _spy_table_file)
+
+    csv_text = (SAMPLES / "rent-trends.csv").read_text(encoding="utf-8")
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        futs = [
+            pool.submit(B.run_show, csv_text, "rent-trends.csv", "Rents rose fastest downtown"),
+            pool.submit(B.run_show, csv_text, "rent-trends.csv", "Rents rose fastest downtown"),
+            pool.submit(B.run_explore, csv_text, "rent-trends.csv"),
+            pool.submit(B.run_explore, csv_text, "rent-trends.csv"),
+        ]
+        results = [json.loads(f.result()) for f in futs]
+
+    assert all("error" not in r for r in results), results
+    assert len(seen) == 4 and len(set(seen)) == 4
+    assert all(d.parent == tmp_path and not d.exists() for d in seen)
+    assert list(tmp_path.glob("vizier-playground-*")) == []
 
 
 _ISOLATION = r"""
