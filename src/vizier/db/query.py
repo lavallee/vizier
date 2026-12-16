@@ -166,6 +166,24 @@ def _auto_build_enabled() -> bool:
     return os.getenv(_AUTO_BUILD_ENV, "1").strip().lower() not in {"0", "false", "no"}
 
 
+def _inspect_index(path: Path) -> tuple[int, str | None] | None:
+    """Inspect an existing DB read-only. Returns (item_count, build_version) or None."""
+    if not path.is_file():
+        return None
+    from . import build as B
+
+    conn = connect_readonly(path)
+    try:
+        try:
+            n = conn.execute("SELECT count(*) FROM items").fetchone()[0]
+        except sqlite3.OperationalError:
+            return (0, None)
+        built_by = B.build_version(conn)
+        return (n, built_by)
+    finally:
+        conn.close()
+
+
 def ensure_index() -> None:
     """Populate the index from the corpus on first use if it's empty.
 
@@ -183,15 +201,18 @@ def ensure_index() -> None:
         from .. import __version__
         from . import build as B
 
-        conn = connect()
+        existing: tuple[int, str | None] | None = None
         try:
-            n = conn.execute("SELECT count(*) FROM items").fetchone()[0]
-            built_by = B.build_version(conn)
-        finally:
-            conn.close()
+            existing = _inspect_index(DB_PATH)
+        except sqlite3.Error:
+            existing = None
 
-        if n and built_by == __version__:
-            return
+        if existing is not None:
+            n, built_by = existing
+            if n and built_by == __version__:
+                return
+        else:
+            n, built_by = 0, None
 
         # A packaged install keeps its index in a user cache directory, which
         # outlives the package that filled it. When an upgrade changes the
@@ -204,7 +225,20 @@ def ensure_index() -> None:
             else f"refreshing the corpus index for {__version__} (was {built_by or 'unstamped'})…"
         )
         print(f"vizier: {why}", file=sys.stderr, flush=True)
-        B.populate(embed=False)
+        try:
+            B.populate(embed=False)
+        except (PermissionError, sqlite3.OperationalError) as exc:
+            if n:
+                # Stale index on a read-only directory/DB: degrade cleanly to
+                # the existing readable index rather than failing queries.
+                print(
+                    f"vizier: could not refresh the corpus index ({exc}); "
+                    "using existing read-only index.",
+                    file=sys.stderr,
+                    flush=True,
+                )
+                return
+            raise
     except Exception as exc:  # a read-only cache dir, a corrupt DB, …
         print(
             f"vizier: could not build the corpus index ({exc}). "
@@ -214,33 +248,58 @@ def ensure_index() -> None:
         )
 
 
+def _open_primary_for_read(*, allow_build: bool = True) -> sqlite3.Connection:
+    """Open the primary corpus DB for read queries.
+
+    Prefers a read-only connection whenever the DB already exists on disk.
+    Only opens read-write when `allow_build=True` and the DB does not exist
+    (for example, when `VIZIER_AUTO_BUILD=0` is set on a fresh checkout).
+    """
+    if allow_build:
+        ensure_index()
+    if DB_PATH.is_file() or not allow_build:
+        return connect_readonly(DB_PATH)
+    return connect(DB_PATH)
+
+
 def _query_conns(
     conn: sqlite3.Connection | None,
     *,
     include_extensions: bool = True,
+    allow_build: bool = True,
 ) -> list[_ConnRef]:
     if conn is not None:
         return [_ConnRef(conn=conn, label="primary", close=False)]
 
-    ensure_index()
-    refs = [_ConnRef(conn=connect(), label="primary", close=True, path=DB_PATH)]
+    refs = [
+        _ConnRef(
+            conn=_open_primary_for_read(allow_build=allow_build),
+            label="primary",
+            close=True,
+            path=DB_PATH,
+        )
+    ]
     if not include_extensions:
         return refs
 
-    for path in extension_db_paths():
-        try:
-            refs.append(
-                _ConnRef(
-                    conn=connect_readonly(path),
-                    label="extension-db",
-                    close=True,
-                    path=path,
+    try:
+        for path in extension_db_paths():
+            try:
+                refs.append(
+                    _ConnRef(
+                        conn=connect_readonly(path),
+                        label="extension-db",
+                        close=True,
+                        path=path,
+                    )
                 )
-            )
-        except sqlite3.Error:
-            # Query calls should stay usable if an optional extension DB is stale
-            # or unreadable. `stats()` reports those errors for diagnosis.
-            continue
+            except sqlite3.Error:
+                # Query calls should stay usable if an optional extension DB is stale
+                # or unreadable. `stats()` reports those errors for diagnosis.
+                continue
+    except BaseException:
+        _close_query_conns(refs)
+        raise
     return refs
 
 
@@ -806,8 +865,13 @@ def stats(
     *,
     conn: sqlite3.Connection | None = None,
     include_extensions: bool = True,
+    allow_build: bool = True,
 ) -> dict:
-    refs = _query_conns(conn, include_extensions=include_extensions)
+    refs = _query_conns(
+        conn,
+        include_extensions=include_extensions,
+        allow_build=allow_build,
+    )
     try:
         n_items = 0
         n_emb = 0
