@@ -16,19 +16,10 @@ import io
 import json
 import re
 import shlex
-import shutil
+import tempfile
 import time
 from pathlib import Path
 from typing import Any
-
-WORK = Path("/tmp/vizier-playground")
-
-
-def _fresh(name: str) -> Path:
-    d = WORK / name
-    shutil.rmtree(d, ignore_errors=True)
-    d.mkdir(parents=True)
-    return d
 
 
 def _table_file(d: Path, csv_text: str, name: str) -> Path:
@@ -66,23 +57,24 @@ def run_show(csv_text: str, name: str = "table.csv", claim: str | None = None,
     from vizier.show import show
 
     t0 = time.perf_counter()
-    d = _fresh("show")
-    try:
-        src = _table_file(d, csv_text, name)
-        overrides = {k: v for k, v in json.loads(overrides_json or "{}").items() if v}
-        claim = (claim or "").strip() or None
-        r = show(str(src), claim=claim, overrides=overrides, out_dir=d / "out", top=int(top))
-    except Exception as e:  # ValueError for unreadable tables; anything else is a bug to show, not hide
-        return _error(e)
-    out = d / "out"
-    for o in r["options"]:
-        svg = (o.get("files") or {}).get("svg")
-        if svg and (out / svg).exists():
-            o["svg"] = (out / svg).read_text(encoding="utf-8")
-    r["sentence"] = _sentence_text(r)
-    r["cli"] = _cli("show", src.name, [("--for", claim)] + [(f"--{k}", str(v)) for k, v in overrides.items()])
-    r["elapsed_ms"] = round((time.perf_counter() - t0) * 1000)
-    return _dumps(r)
+    with tempfile.TemporaryDirectory(prefix="vizier-playground-") as tmpdir:
+        d = Path(tmpdir)
+        try:
+            src = _table_file(d, csv_text, name)
+            overrides = {k: v for k, v in json.loads(overrides_json or "{}").items() if v}
+            claim = (claim or "").strip() or None
+            r = show(str(src), claim=claim, overrides=overrides, out_dir=d / "out", top=int(top))
+        except Exception as e:  # ValueError for unreadable tables; anything else is a bug to show, not hide
+            return _error(e)
+        out = d / "out"
+        for o in r["options"]:
+            svg = (o.get("files") or {}).get("svg")
+            if svg and (out / svg).exists():
+                o["svg"] = (out / svg).read_text(encoding="utf-8")
+        r["sentence"] = _sentence_text(r)
+        r["cli"] = _cli("show", src.name, [("--for", claim)] + [(f"--{k}", str(v)) for k, v in overrides.items()])
+        r["elapsed_ms"] = round((time.perf_counter() - t0) * 1000)
+        return _dumps(r)
 
 
 def run_explore(csv_text: str, name: str = "table.csv", max_views: int = 24) -> str:
@@ -90,24 +82,25 @@ def run_explore(csv_text: str, name: str = "table.csv", max_views: int = 24) -> 
     from vizier.show.explore import explore
 
     t0 = time.perf_counter()
-    d = _fresh("explore")
-    try:
-        src = _table_file(d, csv_text, name)
-        r = explore(str(src), out_dir=d / "out", max_views=int(max_views))
-    except Exception as e:
-        return _error(e)
-    out = d / "out"
-    for v in r["views"]:
-        f = v.get("file")
-        if not f or not (out / f).exists():
-            continue
-        if f.endswith(".svg"):
-            v["svg"] = (out / f).read_text(encoding="utf-8")
-        elif f.endswith(".csv"):
-            v["rows"] = list(csv.DictReader(io.StringIO((out / f).read_text(encoding="utf-8"))))
-    r["cli"] = _cli("explore", src.name, [])
-    r["elapsed_ms"] = round((time.perf_counter() - t0) * 1000)
-    return _dumps(r)
+    with tempfile.TemporaryDirectory(prefix="vizier-playground-") as tmpdir:
+        d = Path(tmpdir)
+        try:
+            src = _table_file(d, csv_text, name)
+            r = explore(str(src), out_dir=d / "out", max_views=int(max_views))
+        except Exception as e:
+            return _error(e)
+        out = d / "out"
+        for v in r["views"]:
+            f = v.get("file")
+            if not f or not (out / f).exists():
+                continue
+            if f.endswith(".svg"):
+                v["svg"] = (out / f).read_text(encoding="utf-8")
+            elif f.endswith(".csv"):
+                v["rows"] = list(csv.DictReader(io.StringIO((out / f).read_text(encoding="utf-8"))))
+        r["cli"] = _cli("explore", src.name, [])
+        r["elapsed_ms"] = round((time.perf_counter() - t0) * 1000)
+        return _dumps(r)
 
 
 def run_analyze(markup: str) -> str:
