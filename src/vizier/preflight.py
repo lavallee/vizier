@@ -164,13 +164,20 @@ def doctor() -> Report:
         )
 
     items = embeddings = 0
+    db_file = storage.db_path()
     try:
         from .db import query as Q
 
-        stats = Q.stats(include_extensions=False)
+        stats = Q.stats(include_extensions=False, allow_build=False)
         items, embeddings = stats["items"], stats["embeddings"]
     except Exception as exc:  # noqa: BLE001 - reported, not raised
-        problems.append(f"Could not read the corpus index: {exc}")
+        if not db_file.exists():
+            problems.append(
+                f"The corpus index does not exist at {db_file} — form "
+                "recommendation will return nothing. Run `vizier db build`."
+            )
+        else:
+            problems.append(f"Could not read the corpus index: {exc}")
 
     if not problems and items == 0:
         problems.append(

@@ -67,3 +67,66 @@ def test_doctor_flags_an_empty_index(monkeypatch, tmp_path):
     r = preflight.doctor()
     assert not r.ok
     assert any("vizier db build" in p for p in r.problems)
+
+
+def test_doctor_never_creates_missing_db(monkeypatch, tmp_path):
+    """`vizier doctor` is strictly read-only and must not auto-build a missing DB."""
+    import importlib
+
+    from vizier.db import query as Q
+
+    connect_mod = importlib.import_module("vizier.db.connect")
+    missing = tmp_path / "does-not-exist" / ".vizier.db"
+    monkeypatch.setenv("VIZIER_DB_PATH", str(missing))
+    monkeypatch.setattr(connect_mod, "DB_PATH", missing)
+    monkeypatch.setattr(Q, "DB_PATH", missing)
+    monkeypatch.setattr(Q, "_auto_build_attempted", False)
+
+    def _forbid_rw(*args, **kwargs):
+        raise AssertionError("doctor() must not open a read-write DB connection")
+
+    monkeypatch.setattr(Q, "connect", _forbid_rw)
+
+    r = preflight.doctor()
+    assert not r.ok
+    assert not missing.exists()
+    assert any("vizier db build" in p for p in r.problems)
+
+
+def test_doctor_reads_readonly_corpus_db_without_writing(monkeypatch, tmp_path):
+    """`vizier doctor` succeeds on a read-only WAL DB without attempting writes."""
+    import importlib
+    import os
+
+    if hasattr(os, "geteuid") and os.geteuid() == 0:
+        pytest.skip("root bypasses POSIX read-only directory/file permissions")
+
+    from vizier.db import build as B
+    from vizier.db import query as Q
+
+    connect_mod = importlib.import_module("vizier.db.connect")
+    ro_dir = tmp_path / "ro_corpus"
+    ro_dir.mkdir()
+    db = ro_dir / ".vizier.db"
+    monkeypatch.setenv("VIZIER_DB_PATH", str(db))
+    monkeypatch.setenv("VIZIER_AUTO_PRIVATE", "0")
+    monkeypatch.setattr(connect_mod, "DB_PATH", db)
+    monkeypatch.setattr(Q, "DB_PATH", db)
+    B.populate(embed=False)
+
+    def _forbid_rw(*args, **kwargs):
+        raise AssertionError("doctor() must not open a read-write DB connection")
+
+    monkeypatch.setattr(Q, "connect", _forbid_rw)
+    monkeypatch.setattr(Q, "_auto_build_attempted", False)
+
+    os.chmod(db, 0o444)
+    os.chmod(ro_dir, 0o555)
+    try:
+        r = preflight.doctor()
+        assert r.ok, r.problems
+        assert r.items > 0
+        assert r.problems == []
+    finally:
+        os.chmod(ro_dir, 0o755)
+        os.chmod(db, 0o644)

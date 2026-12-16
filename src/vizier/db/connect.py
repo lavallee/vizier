@@ -16,24 +16,53 @@ DB_PATH = db_path()
 
 def connect(path: Path | None = None) -> sqlite3.Connection:
     """Open (or create) the vizier corpus DB. Applies schema idempotently."""
-    db_path = path or DB_PATH
-    db_path.parent.mkdir(parents=True, exist_ok=True)
-    conn = sqlite3.connect(str(db_path))
-    conn.row_factory = sqlite3.Row
-    conn.execute("PRAGMA foreign_keys = ON")
-    conn.execute("PRAGMA journal_mode = WAL")
-    _ensure_schema(conn)
+    target = path or DB_PATH
+    target.parent.mkdir(parents=True, exist_ok=True)
+    conn = sqlite3.connect(str(target))
+    try:
+        conn.row_factory = sqlite3.Row
+        conn.execute("PRAGMA foreign_keys = ON")
+        conn.execute("PRAGMA journal_mode = WAL")
+        _ensure_schema(conn)
+    except BaseException:
+        conn.close()
+        raise
     return conn
 
 
-def connect_readonly(path: Path) -> sqlite3.Connection:
-    """Open an existing corpus DB without applying schema or changing pragmas."""
-    db_path = path.expanduser().resolve()
-    uri = f"file:{quote(str(db_path), safe='/')}?mode=ro"
+def _open_readonly(target: Path, *, immutable: bool = False) -> sqlite3.Connection:
+    query = "mode=ro&immutable=1" if immutable else "mode=ro"
+    uri = f"file:{quote(str(target), safe='/')}?{query}"
     conn = sqlite3.connect(uri, uri=True)
-    conn.row_factory = sqlite3.Row
-    conn.execute("PRAGMA foreign_keys = ON")
+    try:
+        conn.row_factory = sqlite3.Row
+        conn.execute("PRAGMA query_only = ON")
+        conn.execute("PRAGMA foreign_keys = ON")
+        # Force SQLite to read the schema header now so WAL-on-readonly-dir
+        # errors surface here (triggering the immutable=1 fallback) and corrupt
+        # DBs fail before returning a connection handle.
+        conn.execute("SELECT 1 FROM sqlite_master LIMIT 1").fetchone()
+    except BaseException:
+        conn.close()
+        raise
     return conn
+
+
+def connect_readonly(path: Path | None = None) -> sqlite3.Connection:
+    """Open an existing corpus DB read-only without applying schema or writes.
+
+    Tries `mode=ro` with `PRAGMA query_only = ON` first, then falls back to
+    `mode=ro&immutable=1` on `sqlite3.OperationalError` (for example, a
+    WAL-mode DB on a read-only directory or filesystem where SQLite cannot
+    create `-shm` sidecar files).
+    """
+    target = (path or DB_PATH).expanduser().resolve()
+    try:
+        return _open_readonly(target, immutable=False)
+    except sqlite3.OperationalError:
+        if not target.is_file():
+            raise
+        return _open_readonly(target, immutable=True)
 
 
 def _ensure_schema(conn: sqlite3.Connection) -> None:
