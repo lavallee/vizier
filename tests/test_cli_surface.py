@@ -15,12 +15,14 @@ def test_cli_exposes_expected_command_surface():
         "caption",
         "critique",
         "db",
+        "doctor",
         "eval",
         "ingest",
         "ink",
         "mcp",
         "patterns",
         "recommend-form",
+        "review-spec",
         "show",
         "explore",
         "snapshot",
@@ -95,3 +97,22 @@ def test_mcp_server_version_and_tools():
 def test_package_has_py_typed_marker():
     pkg_dir = Path(vizier.__file__).resolve().parent
     assert (pkg_dir / "py.typed").is_file()
+
+
+def test_llms_txt_synced_and_mentions_vega_lite():
+    repo_root = Path(__file__).resolve().parent.parent
+    root_llms = repo_root / "llms.txt"
+    docs_llms = repo_root / "docs" / "llms.txt"
+    assert root_llms.read_bytes() == docs_llms.read_bytes()
+    assert "vega-lite" in root_llms.read_text(encoding="utf-8")
+
+
+def test_docs_html_has_no_inline_gtm():
+    repo_root = Path(__file__).resolve().parent.parent
+    docs_dir = repo_root / "docs"
+    offenders: list[str] = []
+    for html_file in sorted(docs_dir.rglob("*.html")):
+        text = html_file.read_text(encoding="utf-8")
+        if "googletagmanager.com" in text or "GTM-" in text:
+            offenders.append(str(html_file.relative_to(repo_root)))
+    assert offenders == [], f"Inline GTM found in docs HTML: {offenders}"

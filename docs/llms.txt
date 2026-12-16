@@ -25,7 +25,7 @@ Python 3.12+. The 43 chart-form patterns, rubrics, and house principles ship ins
 vizier --version
 vizier doctor [--json]                      # check corpus, index, extras, keys
 vizier explore TABLE [--focus COL] [--where "COL=VAL"] [--view ID] [--out DIR] [--json]
-vizier show TABLE [--for "CLAIM"] [--x COL] [--y COL] [--series COL] [--format html|svg|spec|datawrapper] [--zero] [--out DIR] [--json]
+vizier show TABLE [--for "CLAIM"] [--x COL] [--y COL] [--series COL] [--format html|svg|spec|vega-lite|datawrapper] [--zero] [--out DIR] [--json]
 vizier recommend-form "DATA JOB" [--family FAMILY] [--n-series N] [--json]
 vizier guide "DATA JOB" [--context "HEADLINE"] [--n-series N] [--json]
 vizier patterns list [--family FAMILY]
