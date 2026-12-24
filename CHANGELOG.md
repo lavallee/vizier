@@ -7,6 +7,9 @@ All notable changes to vizier are recorded here. The format follows
 
 ## [Unreleased]
 
+### Documentation
+- README credits the source of the leak guard, beside the influences already listed.
+
 ## [0.5.2] — 2026-12-16
 
 ### Fixed
