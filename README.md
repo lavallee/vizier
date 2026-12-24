@@ -328,6 +328,12 @@ offline, testable, and no 280 KB script inside every figure; hover detail rides 
 SVG `<title>` elements. The layouts follow the hand-written d3 demos in the chart-forms
 guide (`docs/reader/live-examples.js`), which still vendor a pinned d3 for that guide.
 
+## Credits
+
+[INFLUENCES.md](INFLUENCES.md) describes the thinking about charts that vizier learns from. The leak guard in
+`tests/test_blocklist.py`, which builds its banned words at run time so the guard does not leak them, follows
+[orchestra](https://github.com/Platform-Studio/orchestra) by Platform Studio (Apache-2.0).
+
 ## Development
 
 ```bash
