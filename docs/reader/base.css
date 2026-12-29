@@ -1,61 +1,84 @@
-/* base.css — self-contained design tokens for the chart-forms guide.
+/* base.css — design tokens for the chart-forms guide.
  *
- * Previously this pulled from the host site's /lib/base.css; the guide now
- * ships its own tokens so it serves as a static site with no build step and
- * no external dependency. Palette is aligned with the vizier / somm family
- * (dark-first, offline system font stacks, accent #93c5fd) plus an editorial
- * serif for the guide's masthead.
+ * Day and night values of the shared Lyra Forge palette. ../lf/lyra-shell.css
+ * supplies the fonts and the common tokens (--bg, --surface, --text, --border,
+ * --accent); ../lf/lyra-shell.js sets data-theme. This file adds the tokens only
+ * the guide uses. Demos keep a dark ground in both (see index.html).
  */
 
 :root {
-  --font-sans:  system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-  --font-mono:  ui-monospace, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace;
-  --font-serif: 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, 'Times New Roman', serif;
-
-  /* dark surfaces */
-  --bg-canvas:     #0a0a0a;
-  --bg:            #141416;   /* raised surface: cards, demo panels */
-  --thumb-bg:      #050505;
-  --text:          #e8e8e8;
-  --text-body:     #d4d4d4;
-  --text-prose:    #c4c4c4;
-  --text-muted:    #b4b7bd;
-  --text-dim:      #8a8f98;
-  --text-subtle:   #8a8a8a;
-  --border:        #2a2a2e;
-  --border-subtle: #202024;
-  --border-strong: #3a3a40;
-  --sep-muted:     #525252;
-  --sep-dim:       #404040;
-  --link-underline:#333333;
-  --quote-border:  #374151;
+  --font-demo:     system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --bg-canvas:     #f4f7f8;
+  --thumb-bg:      #071425;
+  --text-body:     #24405f;
+  --text-prose:    #24405f;
+  --text-muted:    #3d5674;
+  --text-dim:      #3d5674;
+  --text-subtle:   #3d5674;
+  --border-subtle: #c9d6e0;
+  --sep-muted:     #6f8fb2;
+  --sep-dim:       #6f8fb2;
+  --link-underline:#9eb4c7;
 
   /* chips, links, and interactive controls */
-  --chip-bg:           #0f172a;
-  --chip-border:       #1e293b;
-  --chip-text:         #c7d2fe;
-  --chip-hover-border: #818cf8;
-  --chip-hover-text:   #e0e7ff;
-  --card-hover-border: #4c4f7a;
-  --mode-active-bg:    #1e1b4b;
+  --chip-bg:           #e7eef3;
+  --chip-border:       #c9d6e0;
+  --chip-text:         #0f2a4a;
+  --chip-hover-border: #c2266f;
+  --chip-hover-text:   #a61e5d;
+  --card-hover-border: #6f8fb2;
+  --mode-active-bg:    #cfe4ee;
 
   /* signal & callout surfaces — consistent with the computable checks' vocabulary */
-  --accent:                #93c5fd;
+  --demo-accent:           #0e7490;
+  --success:               #1d6e49;
+  --error:                 #b3261e;
+  --checklist-bg:          #e7eef3;
+  --checklist-border:      #c9d6e0;
+  --checklist-badge-bg:    #ffffff;
+  --mistakes-bg:           #fbeeed;
+  --mistakes-border:       #ecc9c6;
+  --anti-text:             #9f1f3f;
+  --anti-border:           #e3b3bf;
+  --anti-bg:               #fbeef1;
+  --anti-flag-bg:          #fbeef1;
+  --anti-card-border:      #e3b3bf;
+  --anti-card-bg:          #ffffff;
+  --anti-card-hover-border:#9f1f3f;
+}
+
+[data-theme="dark"] {
+  --bg-canvas:     #0b1e36;
+  --text-body:     #d5dfe9;
+  --text-prose:    #d5dfe9;
+  --text-muted:    #a9bdd4;
+  --text-dim:      #a9bdd4;
+  --text-subtle:   #a9bdd4;
+  --border-subtle: #2a4568;
+  --link-underline:#6f8fb2;
+
+  --chip-bg:           #173359;
+  --chip-border:       #2a4568;
+  --chip-text:         #f4f7f8;
+  --chip-hover-border: #f06aa8;
+  --chip-hover-text:   #f58cbb;
+  --mode-active-bg:    #2a4568;
+
   --demo-accent:           #22d3ee;
-  --success:               #86efac;
+  --success:               #7fd6a8;
   --error:                 #fca5a5;
-  --checklist-bg:          #0a1020;
-  --checklist-border:      #1f2a3a;
-  --checklist-badge-bg:    #1e3a5f;
-  --mistakes-bg:           #0f0a0a;
-  --mistakes-border:       #2a1616;
+  --checklist-bg:          #13294a;
+  --checklist-border:      #2a4568;
+  --checklist-badge-bg:    #2a4568;
+  --mistakes-bg:           #2a1a2c;
+  --mistakes-border:       #5a3347;
   --anti-text:             #fda4af;
-  --anti-border:           #4c1d2a;
-  --anti-bg:               #1a0a12;
-  --anti-flag-bg:          #2a1014;
-  --anti-card-border:      #3a1f25;
-  --anti-card-bg:          #0c0708;
-  --anti-card-hover-border:#7a3343;
+  --anti-border:           #5a3347;
+  --anti-bg:               #2a1a2c;
+  --anti-flag-bg:          #2a1a2c;
+  --anti-card-border:      #5a3347;
+  --anti-card-bg:          #13294a;
+  --anti-card-hover-border:#fda4af;
 }
 
 * { box-sizing: border-box; }

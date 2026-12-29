@@ -11,41 +11,47 @@
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://lavallee.github.io/vizier/playground.html">
 <meta property="og:site_name" content="vizier">
-<meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="vizier playground · paste a table, say what you want to show">
 <meta name="twitter:description" content="Check a claim against your rows and see the best ways to show it, drawn from your data. Explore a table or critique a chart. Runs in your browser.">
 <link rel="canonical" href="https://lavallee.github.io/vizier/playground.html">
 <link rel="alternate" type="text/markdown" href="llms.txt" title="vizier LLM documentation">
-<link rel="icon" type="image/svg+xml" href="lyra-forge-favicon.svg">
 <link rel="stylesheet" href="admiralty-oss.css">
 <link rel="stylesheet" href="playground/playground.css">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-<script>
-try { if (localStorage.getItem("adm-theme") === "dark") document.documentElement.dataset.theme = "dark"; } catch (e) {}
-</script>
+<!-- lf:head -->
+<link rel="icon" type="image/svg+xml" href="lf/favicon.svg">
+<meta property="og:image" content="https://lavallee.github.io/vizier/lf/card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://lavallee.github.io/vizier/lf/card.png">
+<link rel="stylesheet" href="lf/lyra-shell.css">
+<script src="lf/lyra-shell.js"></script>
+<!-- /lf:head -->
 </head>
 <body>
+<!-- lf:header -->
+<header class="lf-bar">
+  <div class="lf-wrap">
+   <nav class="lf-nav" aria-label="Primary">
+    <div class="lf-id"><a class="lf-brand" href="index.html"><img src="lf/mark.svg" alt="" width="25" height="34"><span class="lf-name">vizier</span></a> <span class="lf-ver">v0.5.2</span></div>
+    <div class="lf-links">
+      <a href="index.html#install">Quickstart</a>
+      <a href="playground.html" aria-current="page">Demo</a>
+      <a href="reader/index.html">Guide</a>
+      <a href="index.html#compare">Compare</a>
+      <a href="https://github.com/lavallee/vizier">GitHub</a>
+    </div>
+    <button type="button" class="lf-theme" aria-label="Switch between light and dark">Dark</button>
+   </nav>
+  </div>
+</header>
+<!-- /lf:header -->
 
 <div class="adm-hero-band">
-  <div class="adm-wrap pg-wrap">
-    <header class="adm-nav">
-      <a class="adm-brand" href="./">
-        <img src="lyra-forge-favicon.svg" width="24" height="24" alt="" aria-hidden="true">
-        <span class="adm-brand-name">vizier</span>
-        <span class="adm-ver" id="nav-ver">playground</span>
-      </a>
-      <nav class="adm-nav-links" aria-label="Primary">
-        <a href="./">overview</a>
-        <a href="playground.html" aria-current="page" style="color: var(--white);">playground</a>
-        <a href="methodology.html">methodology</a>
-        <a href="reader/">43 chart forms</a>
-        <a href="https://github.com/lavallee/vizier" rel="noopener">GitHub</a>
-        <button type="button" class="adm-theme-btn" id="theme-toggle" aria-pressed="false">Night Watch</button>
-      </nav>
-    </header>
+  <div class="adm-wrap">
 
     <section class="adm-hero pg-hero">
-      <p class="adm-eyebrow">vizier playground · show, explore, critique</p>
       <h1>Paste a table, say what you want to show.</h1>
       <p class="adm-lede">
         vizier checks what you want to say against your rows — supported, not
@@ -63,7 +69,7 @@ try { if (localStorage.getItem("adm-theme") === "dark") document.documentElement
 </div>
 
 <main class="adm-main pg-main">
-  <div class="adm-wrap pg-wrap">
+  <div class="adm-wrap">
     <div class="pg-tabs" role="tablist" aria-label="What to do">
       <button type="button" class="pg-tab" role="tab" id="tab-show" aria-controls="panel-work" aria-selected="true" data-tab="show">
         <span class="pg-tab-cmd">vizier show</span><span class="pg-tab-label">Show a finding</span>
@@ -147,6 +153,7 @@ try { if (localStorage.getItem("adm-theme") === "dark") document.documentElement
 
     <aside class="pg-about">
       <h2>What is running here</h2>
+      <p class="pg-meta" id="foot-engine">vizier in the browser by <a href="https://pyodide.org/" rel="noopener">Pyodide</a></p>
       <ul class="adm-rows">
         <li class="adm-row">
           <h3>The vizier package itself</h3>
@@ -184,33 +191,25 @@ try { if (localStorage.getItem("adm-theme") === "dark") document.documentElement
   </div>
 </main>
 
-<footer class="adm-footer">
-  <div class="adm-wrap pg-wrap">
-    <div class="adm-footer-top">
-      <a class="adm-footer-brand" href="https://lyra-forge.com" rel="noopener">
-        <img src="lyra-forge-favicon.svg" width="22" height="22" alt="" aria-hidden="true">
-        <span>Lyra Forge OSS</span>
-      </a>
-      <ul class="adm-siblings" aria-label="Lyra Forge Tier 1 OSS tools">
-        <li><a href="https://lavallee.github.io/somm/">somm</a></li>
-        <li><a href="https://lavallee.github.io/milton/">milton</a></li>
-        <li><a href="https://lavallee.github.io/vizier/" aria-current="page">vizier</a></li>
-        <li><a href="https://lavallee.github.io/artoo/">artoo</a></li>
-        <li><a href="https://lavallee.github.io/daymark/">daymark</a></li>
-        <li><a href="https://lavallee.github.io/spindle/">spindle</a></li>
-        <li><a href="https://lavallee.github.io/toucan/">toucan</a></li>
-        <li><a href="https://lavallee.github.io/flip/">flip</a></li>
-        <li><a href="https://lavallee.github.io/yoinker/">yoinker</a></li>
-        <li><a href="https://lavallee.github.io/leyline/">leyline</a></li>
-      </ul>
-    </div>
-    <div class="adm-footer-meta">
-      <span>vizier playground · MIT license · <a href="./">overview</a> · <a href="methodology.html">methodology</a> · <a href="reader/">43-form guide</a> · <a href="https://github.com/lavallee/vizier" rel="noopener">GitHub</a> · <a href="llms.txt">llms.txt</a></span>
-      <span id="foot-engine">Python in the browser by <a href="https://pyodide.org/" rel="noopener">Pyodide</a></span>
-    </div>
-  </div>
-</footer>
 
 <script type="module" src="playground/app.js"></script>
+<!-- lf:footer -->
+<footer class="lf-foot">
+ <div class="lf-wrap">
+  <div class="lf-foot-top">
+   <a class="lf-brand lf-id" href="https://lyra-forge.com/open-source/"><img src="lf/mark.svg" alt="" width="25" height="34"><span class="lf-name">Lyra Forge open source</span></a>
+   <div class="lf-project"><a href="https://github.com/lavallee/vizier">Source</a><a href="https://pypi.org/project/datavizier/">PyPI</a><a href="https://github.com/lavallee/vizier/blob/main/CHANGELOG.md">Changelog</a><a href="https://raw.githubusercontent.com/lavallee/vizier/main/llms.txt">llms.txt</a><a href="https://github.com/lavallee/vizier/blob/main/LICENSE">MIT license</a></div>
+  </div>
+  <nav class="lf-family" aria-label="Lyra Forge open-source tools">
+   <div><h2>Collaborate</h2><ul><li><a href="https://lavallee.github.io/toucan/">toucan</a></li><li><a href="https://lavallee.github.io/leyline/">leyline</a></li><li><a href="https://lavallee.github.io/artoo/">artoo</a></li><li><a href="https://lavallee.github.io/vizier/" aria-current="page">vizier</a></li><li><a href="https://lavallee.github.io/des/">des</a></li></ul></div>
+   <div><h2>Research &amp; data</h2><ul><li><a href="https://lavallee.github.io/flip/">flip</a></li><li><a href="https://lavallee.github.io/flip-genealogy/">flip-genealogy</a></li><li><a href="https://kickstand.fyi/">kickstand</a></li></ul></div>
+   <div><h2>Work &amp; knowledge</h2><ul><li><a href="https://lavallee.github.io/daymark/">daymark</a></li><li><a href="https://lavallee.github.io/eno/">eno</a></li></ul></div>
+   <div><h2>Agent skills</h2><ul><li><a href="https://lavallee.github.io/spindle/">spindle</a></li><li><a href="https://lavallee.github.io/yoinker/">yoinker</a></li></ul></div>
+   <div><h2>Infrastructure</h2><ul><li><a href="https://lavallee.github.io/somm/">somm</a></li><li><a href="https://lavallee.github.io/gipper/">gipper</a></li><li><a href="https://lavallee.github.io/milton/">milton</a></li><li><a href="https://lavallee.github.io/chip/">chip</a></li></ul></div>
+  </nav>
+  <div class="lf-foot-meta"><span>vizier is made by <a href="https://lavallee.github.io/">Marc Lavallee</a> at <a href="https://lyra-forge.com/">Lyra Forge</a>.</span><a href="https://github.com/lyra-forge/marketplace">Plugins for Claude Code and Codex</a></div>
+ </div>
+</footer>
+<!-- /lf:footer -->
 </body>
 </html>

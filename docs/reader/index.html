@@ -1,32 +1,27 @@
 <!DOCTYPE html>
-<html lang="en">
+<html data-lf="page" lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="color-scheme" content="dark light">
 <title>Chart forms — when, how, and when not</title>
 <meta name="description" content="A guide to 43 chart-form patterns — when each earns its place, when not, alternatives, common mistakes, and a reading checklist. Part of vizier.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%230a0a0a'/%3E%3Crect x='3' y='8' width='2.4' height='5' fill='%2393c5fd'/%3E%3Crect x='6.8' y='5' width='2.4' height='8' fill='%2386efac'/%3E%3Crect x='10.6' y='3' width='2.4' height='10' fill='%23fca5a5'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="./base.css">
 <style>
   body { overflow-x: hidden; font-family: var(--font-sans); }
   code { font-family: var(--font-mono); }
-  #viz { min-height: auto; display: block; max-width: 900px; margin: 0 auto; padding: 2rem 2rem 5rem; }
+  #viz { min-height: auto; display: block; max-width: calc(var(--lf-max) + 2 * var(--lf-pad)); margin: 0 auto; padding: 0 var(--lf-pad) 5rem; }
 
   .hero { padding: 2.5rem 0 2rem; border-bottom: 1px solid var(--border); margin-bottom: 2rem; }
-  /* Plain back-link, not a kicker: it exists to get you home, not to decorate. */
-  .hero .backlink { font-size: 0.85rem; margin-bottom: 1rem; }
-  .hero .backlink a { color: var(--text-dim); text-decoration: none; }
-  .hero .backlink a:hover { color: var(--accent); }
-  .hero h1 { font-family: var(--font-serif); font-style: italic; font-size: 2.4rem; font-weight: 400; color: var(--text); line-height: 1.15; margin-bottom: 1rem; letter-spacing: -0.005em; max-width: 780px; }
-  .hero .dek { font-size: 1.13rem; color: var(--text-body); line-height: 1.55; max-width: 720px; margin-bottom: 1rem; }
+  .hero h1 { font-size: clamp(2.5rem, 5vw, 3.5rem); font-weight: 400; color: var(--text); line-height: 1.15; margin-bottom: 1rem; letter-spacing: -0.005em; max-width: 780px; }
+  .hero .dek { font-size: 1.13rem; color: var(--text-body); line-height: 1.55; max-width: 75ch; margin-bottom: 1rem; }
   .hero .dek .inline-link { color: var(--chip-text); }
-  .hero .byline { font-size: 0.72rem; color: var(--text-dim); }
+  .hero .byline { font-size: 0.9rem; max-width: 75ch; color: var(--text-dim); }
   .hero .byline strong { color: var(--text-muted); font-weight: 500; }
 
   /* --- family grid (TOC) --- */
   .family-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 0.85rem; margin-bottom: 3rem; }
-  .family-card { background: var(--bg); border: 1px solid var(--border-subtle); border-radius: 8px; padding: 1rem 1.1rem; }
+  .family-card { background: var(--surface); border: 1px solid var(--border-subtle); border-radius: 8px; padding: 1rem 1.1rem; }
   .family-card h3 { font-size: 1.02rem; font-weight: 600; color: var(--text); margin-bottom: 0.25rem; letter-spacing: -0.005em; }
   .family-card .fam-q { font-size: 0.77rem; color: var(--text-subtle); margin-bottom: 0.75rem; line-height: 1.4; }
   .family-card .pattern-chips { display: flex; flex-wrap: wrap; gap: 0.4rem; }
@@ -38,14 +33,14 @@
   /* --- pattern section --- */
   .pattern { margin-bottom: 3rem; padding-top: 1rem; border-top: 1px solid var(--border-subtle); scroll-margin-top: 1rem; }
   .pattern-header { margin-bottom: 0.9rem; }
-  .pattern-eyebrow { font-size: 0.68rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--accent); margin-bottom: 0.35rem; font-weight: 500; }
+  .pattern-eyebrow { font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.35rem; font-weight: 500; }
   .pattern-eyebrow .fam-sep { color: var(--sep-muted); margin: 0 0.4rem; }
   .pattern h2 { font-size: 1.55rem; font-weight: 600; color: var(--text); line-height: 1.22; margin-bottom: 0.5rem; letter-spacing: -0.005em; }
-  .pattern .capsule { font-size: 1.06rem; color: var(--text-body); line-height: 1.55; max-width: 720px; margin-bottom: 1.25rem; border-left: 2px solid var(--accent); padding-left: 0.9rem; }
+  .pattern .capsule { font-size: 1.06rem; color: var(--text-body); line-height: 1.55; max-width: 75ch; margin-bottom: 1.25rem;  }
 
   .pattern .wu-wn { display: grid; grid-template-columns: 1fr 1fr; gap: 0.9rem; margin-bottom: 1.5rem; }
   @media (max-width: 680px) { .pattern .wu-wn { grid-template-columns: 1fr; } }
-  .wu-wn h4 { font-size: 0.7rem; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 0.6rem; font-weight: 600; }
+  .wu-wn h4 { font-size: 0.95rem; margin-bottom: 0.6rem; font-weight: 600; }
   .wu-wn .wu h4 { color: var(--success); }
   .wu-wn .wn h4 { color: var(--error); }
   .wu-wn ul { list-style: none; padding: 0; margin: 0; }
@@ -54,14 +49,14 @@
   .wu-wn .wu li::before { content: "✓"; position: absolute; left: 0; color: var(--success); }
   .wu-wn .wn li::before { content: "✕"; position: absolute; left: 0; color: var(--error); }
 
-  .pattern .body { font-size: 1.06rem; color: var(--text-prose); line-height: 1.65; max-width: 720px; margin-bottom: 1.5rem; }
+  .pattern .body { font-size: 1.06rem; color: var(--text-prose); line-height: 1.65; max-width: 75ch; margin-bottom: 1.5rem; }
   .pattern .body p { margin-bottom: 0.9rem; }
   .pattern .body strong { color: var(--text); }
 
   /* --- live demo block --- */
-  .live-demo { margin-bottom: 1.4rem; padding: 1rem 1.1rem 1.2rem; background: var(--bg); border: 1px solid var(--border-subtle); border-radius: 6px; }
-  .live-demo .eyebrow { font-size: 0.68rem; letter-spacing: 0.15em; text-transform: uppercase; color: var(--demo-accent); margin-bottom: 0.7rem; font-weight: 500; }
-  .live-demo .hint { font-size: 0.78rem; color: var(--text-subtle); margin-top: 0.6rem; line-height: 1.55; max-width: 680px; }
+  .live-demo { margin-bottom: 1.4rem; padding: 1rem 1.1rem 1.2rem; background: var(--surface); border: 1px solid var(--border-subtle); border-radius: 6px; }
+  .live-demo .eyebrow { font-size: 0.85rem; color: var(--demo-accent); margin-bottom: 0.7rem; font-weight: 500; }
+  .live-demo .hint { font-size: 0.78rem; color: var(--text-subtle); margin-top: 0.6rem; line-height: 1.55; max-width: 75ch; }
   .live-demo svg { display: block; width: 100%; height: auto; }
 
   /* --- parameter slider (interactive demos) --- */
@@ -73,31 +68,31 @@
 
   /* --- reading checklist (decoding questions) --- */
   .checklist { margin-bottom: 1.4rem; padding: 0.9rem 1.1rem; background: var(--checklist-bg); border: 1px solid var(--checklist-border); border-radius: 6px; }
-  .checklist h4 { font-size: 0.7rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); margin-bottom: 0.55rem; font-weight: 600; }
+  .checklist h4 { font-size: 0.95rem; color: var(--accent); margin-bottom: 0.55rem; font-weight: 600; }
   .checklist ol { list-style: none; padding: 0; margin: 0; counter-reset: item; }
   .checklist li { font-size: 1.02rem; color: var(--text-body); line-height: 1.5; padding: 0.3rem 0 0.3rem 2rem; position: relative; counter-increment: item; }
-  .checklist li::before { content: counter(item); position: absolute; left: 0; top: 0.28rem; width: 1.4rem; height: 1.4rem; background: var(--checklist-badge-bg); color: var(--accent); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.7rem; font-weight: 600; }
+  .checklist li::before { content: counter(item); position: absolute; left: 0; top: 0.28rem; width: 1.4rem; height: 1.4rem; background: var(--checklist-badge-bg); color: var(--accent); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.85rem; font-weight: 600; }
 
   /* --- common mistakes (cosmetic / configuration) --- */
   .mistakes { margin-bottom: 1.4rem; padding: 0.9rem 1.1rem; background: var(--mistakes-bg); border: 1px solid var(--mistakes-border); border-radius: 6px; }
-  .mistakes h4 { font-size: 0.7rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--error); margin-bottom: 0.55rem; font-weight: 600; }
+  .mistakes h4 { font-size: 0.95rem; color: var(--error); margin-bottom: 0.55rem; font-weight: 600; }
   .mistakes ul { list-style: none; padding: 0; margin: 0; }
   .mistakes li { font-size: 0.94rem; color: var(--text-body); line-height: 1.5; padding: 0.3rem 0 0.3rem 1.3rem; position: relative; }
   .mistakes li::before { content: "⚠"; position: absolute; left: 0; color: var(--error); font-size: 0.92rem; }
 
   /* --- alternatives (transclusion block) --- */
   .alternatives { margin-bottom: 1.4rem; }
-  .alternatives h4 { font-size: 0.7rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-muted); margin-bottom: 0.7rem; font-weight: 600; }
-  .alt { border-left: 2px solid var(--chip-border); padding: 0.3rem 0 0.3rem 0.95rem; margin-bottom: 0.75rem; }
+  .alternatives h4 { font-size: 0.95rem; color: var(--text-muted); margin-bottom: 0.7rem; font-weight: 600; }
+  .alt { padding: 0.3rem 0; margin-bottom: 0.75rem; }
   .alt-hdr { display: flex; gap: 0.5rem; align-items: baseline; flex-wrap: wrap; font-size: 1.02rem; margin-bottom: 0.28rem; }
   .alt-hdr strong { color: var(--text); font-weight: 600; }
   .alt-hdr .when { color: var(--text-subtle); font-size: 0.82rem; }
   .alt-hdr .jump { margin-left: auto; font-size: 0.76rem; color: var(--chip-hover-border); text-decoration: none; }
   .alt-hdr .jump:hover { color: var(--chip-text); text-decoration: underline; }
-  .alt-capsule { font-size: 0.92rem; color: var(--text-muted); line-height: 1.55; max-width: 680px; }
+  .alt-capsule { font-size: 0.92rem; color: var(--text-muted); line-height: 1.55; max-width: 75ch; }
 
   /* --- examples --- */
-  .examples h4 { font-size: 0.7rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-muted); margin-bottom: 0.5rem; font-weight: 600; }
+  .examples h4 { font-size: 0.95rem; color: var(--text-muted); margin-bottom: 0.5rem; font-weight: 600; }
   .examples ul { list-style: none; padding: 0; margin: 0; }
   .examples li { font-size: 0.92rem; color: var(--text-muted); padding: 0.2rem 0; }
   .examples a { color: var(--chip-text); text-decoration: underline; text-underline-offset: 2px; text-decoration-color: var(--link-underline); }
@@ -106,8 +101,8 @@
   .examples .anti { border-top: 1px dashed var(--border-strong); padding-top: 0.6rem; margin-top: 0.6rem; }
   .examples .anti h4 { color: var(--error); }
 
-  .related-projects { margin: 1.4rem 0; padding: 0.9rem 1.1rem; background: var(--bg); border: 1px solid var(--border); border-radius: 6px; }
-  .related-projects h4 { font-size: 0.7rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-muted); margin-bottom: 0.5rem; font-weight: 600; }
+  .related-projects { margin: 1.4rem 0; padding: 0.9rem 1.1rem; background: var(--surface); border: 1px solid var(--border); border-radius: 6px; }
+  .related-projects h4 { font-size: 0.95rem; color: var(--text-muted); margin-bottom: 0.5rem; font-weight: 600; }
   .related-projects .rel-proj + .rel-proj { margin-top: 0.7rem; padding-top: 0.7rem; border-top: 1px dashed var(--border); }
   .related-projects a { color: var(--chip-text); text-decoration: underline; text-underline-offset: 2px; text-decoration-color: var(--link-underline); font-size: 1.06rem; font-weight: 500; }
   .related-projects a:hover { color: var(--chip-hover-text); text-decoration-color: var(--chip-hover-border); }
@@ -117,7 +112,7 @@
   a.g-term { color: inherit; text-decoration: none; border-bottom: 1px dotted var(--accent); cursor: help; }
   a.g-term:hover { color: var(--chip-text); border-bottom-color: var(--chip-hover-border); }
   .glossary { display: grid; gap: 1.6rem; margin-top: 1rem; }
-  .glossary .g-entry { padding: 1rem 1.2rem; background: var(--bg); border: 1px solid var(--border-subtle); border-radius: 6px; }
+  .glossary .g-entry { padding: 1rem 1.2rem; background: var(--surface); border: 1px solid var(--border-subtle); border-radius: 6px; }
   .glossary .g-entry h3 { font-size: 1.13rem; font-weight: 600; color: var(--text); margin-bottom: 0.5rem; letter-spacing: -0.005em; }
   .glossary .g-entry .g-short { font-size: 1.02rem; color: var(--text); line-height: 1.55; margin-bottom: 0.6rem; }
   .glossary .g-entry .g-long { font-size: 1.02rem; color: var(--text-muted); line-height: 1.6; }
@@ -125,14 +120,14 @@
 
   /* Static / interactive mode toggle, shown next to demo's "Live demo" eyebrow */
   .demo-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.6rem; }
-  .mode-toggle { display: inline-flex; background: var(--bg); border: 1px solid var(--border); border-radius: 999px; padding: 2px; gap: 2px; }
-  .mode-btn { background: transparent; color: var(--text-dim); border: none; padding: 0.3rem 0.7rem; font-size: 0.72rem; font-family: inherit; letter-spacing: 0.06em; text-transform: uppercase; border-radius: 999px; cursor: pointer; transition: background 140ms, color 140ms; }
+  .mode-toggle { display: inline-flex; background: var(--surface); border: 1px solid var(--border); border-radius: 999px; padding: 2px; gap: 2px; }
+  .mode-btn { background: transparent; color: var(--text-dim); border: none; padding: 0.3rem 0.7rem; font-size: 0.85rem; font-family: inherit; border-radius: 999px; cursor: pointer; transition: background 140ms, color 140ms; }
   .mode-btn:hover { color: var(--chip-text); }
   .mode-btn.is-on { background: var(--mode-active-bg); color: var(--chip-text); }
   .mode-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
   /* Rendered prose doc (INTERACTIVITY.md etc) */
-  .prose-doc { max-width: 720px; color: var(--text-body); line-height: 1.65; }
+  .prose-doc { max-width: 75ch; color: var(--text-body); line-height: 1.65; }
   .prose-doc h1 { font-size: 1.6rem; color: var(--text); margin: 1.8rem 0 0.8rem; letter-spacing: -0.01em; }
   .prose-doc h2 { font-size: 1.2rem; color: var(--text); margin: 2.2rem 0 0.8rem; font-weight: 600; letter-spacing: -0.005em; }
   .prose-doc h2:first-of-type { margin-top: 0.8rem; }
@@ -144,7 +139,7 @@
   .prose-doc strong { color: var(--text); font-weight: 600; }
   .prose-doc em { color: var(--text); font-style: italic; }
   .prose-doc code { background: var(--border-subtle); border: 1px solid var(--border-strong); padding: 1px 5px; border-radius: 3px; font-size: 0.86em; color: var(--chip-text); }
-  .prose-doc blockquote { border-left: 2px solid var(--quote-border); margin: 0.8rem 0; padding: 0.2rem 0.9rem; color: var(--text-muted); font-style: italic; }
+  .prose-doc blockquote { background: var(--surface-2); border-radius: 4px; margin: 0.8rem 0; padding: 0.6rem 0.9rem; color: var(--text-muted); font-style: italic; }
   .prose-doc hr { border: none; border-top: 1px solid var(--border); margin: 2rem 0; }
   .prose-doc a { color: var(--chip-text); text-decoration: underline; text-decoration-color: var(--link-underline); text-underline-offset: 2px; }
   .prose-doc a:hover { text-decoration-color: var(--chip-hover-border); }
@@ -159,9 +154,9 @@
   .breadcrumb .sep { margin: 0 0.5rem; color: var(--sep-dim); }
 
   .family-header { margin-bottom: 2rem; padding-bottom: 1.1rem; border-bottom: 1px solid var(--border); }
-  .family-header .tag { font-size: 0.72rem; letter-spacing: 0.15em; text-transform: uppercase; color: var(--accent); font-weight: 500; margin-bottom: 0.35rem; }
+  .family-header .tag { font-size: 0.85rem; color: var(--text-muted); font-weight: 500; margin-bottom: 0.35rem; }
   .family-header h2 { font-size: 1.85rem; font-weight: 600; color: var(--text); line-height: 1.2; margin-bottom: 0.5rem; letter-spacing: -0.008em; }
-  .family-header .q { font-size: 1.06rem; color: var(--text-muted); font-style: italic; max-width: 680px; }
+  .family-header .q { font-size: 1.06rem; color: var(--text-muted); font-style: italic; max-width: 75ch; }
 
   .triad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.75rem; margin-bottom: 1.4rem; }
   @media (max-width: 760px) { .triad { grid-template-columns: 1fr; } }
@@ -173,10 +168,10 @@
   /* --- root page: roster heading + family TOC pill row --- */
   .roster-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; margin: 3rem 0 0.6rem; flex-wrap: wrap; }
   .roster-heading h2 { font-size: 1.4rem; font-weight: 600; color: var(--text); letter-spacing: -0.005em; }
-  .roster-heading .roster-sub { font-size: 0.92rem; color: var(--text-subtle); line-height: 1.5; max-width: 520px; }
+  .roster-heading .roster-sub { font-size: 0.92rem; color: var(--text-subtle); line-height: 1.5; max-width: 75ch; }
 
-  .family-toc { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-bottom: 2.4rem; padding: 0.8rem 0.9rem; background: var(--bg); border: 1px solid var(--border-subtle); border-radius: 6px; }
-  .family-toc-label { font-size: 0.7rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-dim); align-self: center; margin-right: 0.4rem; font-weight: 500; }
+  .family-toc { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-bottom: 2.4rem; padding: 0.8rem 0.9rem; background: var(--surface); border: 1px solid var(--border-subtle); border-radius: 6px; }
+  .family-toc-label { font-size: 0.85rem; color: var(--text-dim); align-self: center; margin-right: 0.4rem; font-weight: 500; }
   .family-toc-pill { font-size: 0.78rem; padding: 0.32rem 0.7rem; background: var(--chip-bg); border: 1px solid var(--chip-border); border-radius: 999px; color: var(--chip-text); text-decoration: none; transition: background 120ms, border-color 120ms; }
   .family-toc-pill:hover { background: var(--chip-border); border-color: var(--chip-hover-border); }
 
@@ -192,7 +187,7 @@
 
   .pattern-thumb-card {
     display: flex; flex-direction: column;
-    background: var(--bg); border: 1px solid var(--border-subtle); border-radius: 8px;
+    background: var(--surface); border: 1px solid var(--border-subtle); border-radius: 8px;
     overflow: hidden; text-decoration: none; color: inherit;
     transition: border-color 140ms, transform 140ms;
   }
@@ -205,7 +200,7 @@
   }
   .pattern-thumb-card .thumb-host { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; }
   .pattern-thumb-card .thumb-host svg { display: block; width: 100%; height: 100%; }
-  .pattern-thumb-card .thumb-empty { font-size: 0.7rem; color: var(--sep-dim); letter-spacing: 0.08em; text-transform: uppercase; }
+  .pattern-thumb-card .thumb-empty { font-size: 0.85rem; color: var(--sep-dim); }
   .pattern-thumb-card .card-body { padding: 0.85rem 0.95rem 1rem; display: flex; flex-direction: column; gap: 0.4rem; flex: 1; }
   .pattern-thumb-card .card-title { font-size: 1.04rem; font-weight: 600; color: var(--text); line-height: 1.3; letter-spacing: -0.005em; }
   .pattern-thumb-card .card-capsule {
@@ -214,7 +209,7 @@
     overflow: hidden;
   }
   .pattern-thumb-card .card-flag {
-    font-size: 0.65rem; letter-spacing: 0.12em; text-transform: uppercase;
+    font-size: 0.85rem;
     color: var(--anti-text); align-self: flex-start;
     padding: 0.18rem 0.5rem; background: var(--anti-flag-bg); border: 1px solid var(--anti-border); border-radius: 4px;
     margin-top: auto;
@@ -223,13 +218,13 @@
   .pattern-thumb-card.antipattern:hover { border-color: var(--anti-card-hover-border); }
 
   /* --- decision ladder on the root page --- */
-  .decide-ladder { margin-bottom: 2.8rem; padding: 1.4rem 1.5rem; background: var(--bg); border: 1px solid var(--border-subtle); border-radius: 8px; }
-  .decide-ladder h3 { font-size: 0.68rem; letter-spacing: 0.15em; text-transform: uppercase; color: var(--accent); margin-bottom: 0.4rem; font-weight: 500; }
-  .decide-ladder p.intro { font-size: 0.92rem; color: var(--text-muted); line-height: 1.55; margin-bottom: 1.1rem; max-width: 680px; }
+  .decide-ladder { margin-bottom: 2.8rem; padding: 1.4rem 1.5rem; background: var(--surface); border: 1px solid var(--border-subtle); border-radius: 8px; }
+  .decide-ladder h3 { font-size: 1.5rem; color: var(--text); margin-bottom: 0.4rem; font-weight: 500; }
+  .decide-ladder p.intro { font-size: 0.92rem; color: var(--text-muted); line-height: 1.55; margin-bottom: 1.1rem; max-width: 75ch; }
   .decide-row { display: flex; align-items: center; gap: 0.7rem; padding: 0.55rem 0; border-bottom: 1px dashed var(--border-subtle); flex-wrap: wrap; }
   .decide-row:last-child { border-bottom: none; }
   .decide-q { flex: 0 0 240px; font-size: 0.96rem; color: var(--text); line-height: 1.4; }
-  .decide-q .fam { display: block; font-size: 0.7rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); margin-top: 0.15rem; font-weight: 500; }
+  .decide-q .fam { display: block; font-size: 0.85rem; color: var(--text-muted); margin-top: 0.15rem; font-weight: 500; }
   .decide-q .fam a { color: inherit; text-decoration: none; }
   .decide-q .fam a:hover { text-decoration: underline; }
   .decide-arrow { color: var(--sep-dim); font-size: 1.06rem; }
@@ -238,14 +233,53 @@
     .decide-q { flex: 0 0 100%; }
     .decide-arrow { display: none; }
   }
+
+  /* Demos and thumbnails are drawn for a dark ground, so they keep one by day too. */
+  .live-demo, .viz-block, .pattern-thumb-card .thumb {
+    --surface: #13294a; --bg: #071425; --text: #f4f7f8; --text-prose: #d5dfe9; --text-muted: #a9bdd4;
+    --text-dim: #a9bdd4; --text-subtle: #a9bdd4; --border: #2a4568; --accent: #f06aa8;
+    --chip-text: #f4f7f8; --mode-active-bg: #2a4568; --demo-accent: #22d3ee;
+    background: var(--bg); border-color: var(--border); color: var(--text);
+  }
+  .viz-block { border-radius: 6px; }
+  /* The demos are laid out for this width and these font metrics; others collide their labels. */
+  :is(.live-demo, .viz-block, .thumb) svg { font-family: var(--font-demo); }
+  .live-demo, .pattern > .viz-block { max-width: 836px; }
+  .wu-wn li, .checklist li, .mistakes li, .glossary p { max-width: 75ch; }
 </style>
+<!-- lf:head -->
+<link rel="icon" type="image/svg+xml" href="../lf/favicon.svg">
+<meta property="og:image" content="https://lavallee.github.io/vizier/lf/card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://lavallee.github.io/vizier/lf/card.png">
+<link rel="stylesheet" href="../lf/lyra-shell.css">
+<script src="../lf/lyra-shell.js"></script>
+<!-- /lf:head -->
 </head>
 <body>
+<!-- lf:header -->
+<header class="lf-bar">
+  <div class="lf-wrap">
+   <nav class="lf-nav" aria-label="Primary">
+    <div class="lf-id"><a class="lf-brand" href="../index.html"><img src="../lf/mark.svg" alt="" width="25" height="34"><span class="lf-name">vizier</span></a> <span class="lf-ver">v0.5.2</span></div>
+    <div class="lf-links">
+      <a href="../index.html#install">Quickstart</a>
+      <a href="../playground.html">Demo</a>
+      <a href="../reader/index.html" aria-current="page">Guide</a>
+      <a href="../index.html#compare">Compare</a>
+      <a href="https://github.com/lavallee/vizier">GitHub</a>
+    </div>
+    <button type="button" class="lf-theme" aria-label="Switch between light and dark">Dark</button>
+   </nav>
+  </div>
+</header>
+<!-- /lf:header -->
 <div id="viz">
   <span id="compare" hidden></span>
 
   <div class="hero">
-    <div class="backlink"><a href="https://lavallee.github.io/vizier/">← vizier</a></div>
     <h1>Chart forms — when, how, and when not</h1>
     <p class="dek">
       A working reference for picking a chart form. Most chart-type
@@ -288,5 +322,23 @@
 { "imports": { "d3": "./vendor/d3.min.js" } }
 </script>
 <script type="module" src="./main.js"></script>
+<!-- lf:footer -->
+<footer class="lf-foot">
+ <div class="lf-wrap">
+  <div class="lf-foot-top">
+   <a class="lf-brand lf-id" href="https://lyra-forge.com/open-source/"><img src="../lf/mark.svg" alt="" width="25" height="34"><span class="lf-name">Lyra Forge open source</span></a>
+   <div class="lf-project"><a href="https://github.com/lavallee/vizier">Source</a><a href="https://pypi.org/project/datavizier/">PyPI</a><a href="https://github.com/lavallee/vizier/blob/main/CHANGELOG.md">Changelog</a><a href="https://raw.githubusercontent.com/lavallee/vizier/main/llms.txt">llms.txt</a><a href="https://github.com/lavallee/vizier/blob/main/LICENSE">MIT license</a></div>
+  </div>
+  <nav class="lf-family" aria-label="Lyra Forge open-source tools">
+   <div><h2>Collaborate</h2><ul><li><a href="https://lavallee.github.io/toucan/">toucan</a></li><li><a href="https://lavallee.github.io/leyline/">leyline</a></li><li><a href="https://lavallee.github.io/artoo/">artoo</a></li><li><a href="https://lavallee.github.io/vizier/" aria-current="page">vizier</a></li><li><a href="https://lavallee.github.io/des/">des</a></li></ul></div>
+   <div><h2>Research &amp; data</h2><ul><li><a href="https://lavallee.github.io/flip/">flip</a></li><li><a href="https://lavallee.github.io/flip-genealogy/">flip-genealogy</a></li><li><a href="https://kickstand.fyi/">kickstand</a></li></ul></div>
+   <div><h2>Work &amp; knowledge</h2><ul><li><a href="https://lavallee.github.io/daymark/">daymark</a></li><li><a href="https://lavallee.github.io/eno/">eno</a></li></ul></div>
+   <div><h2>Agent skills</h2><ul><li><a href="https://lavallee.github.io/spindle/">spindle</a></li><li><a href="https://lavallee.github.io/yoinker/">yoinker</a></li></ul></div>
+   <div><h2>Infrastructure</h2><ul><li><a href="https://lavallee.github.io/somm/">somm</a></li><li><a href="https://lavallee.github.io/gipper/">gipper</a></li><li><a href="https://lavallee.github.io/milton/">milton</a></li><li><a href="https://lavallee.github.io/chip/">chip</a></li></ul></div>
+  </nav>
+  <div class="lf-foot-meta"><span>vizier is made by <a href="https://lavallee.github.io/">Marc Lavallee</a> at <a href="https://lyra-forge.com/">Lyra Forge</a>.</span><a href="https://github.com/lyra-forge/marketplace">Plugins for Claude Code and Codex</a></div>
+ </div>
+</footer>
+<!-- /lf:footer -->
 </body>
 </html>

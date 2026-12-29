@@ -11,21 +11,14 @@
 <meta property="og:type" content="article">
 <meta property="og:url" content="https://lavallee.github.io/vizier/methodology.html">
 <meta property="og:site_name" content="vizier">
-<meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Methodology &amp; Thresholds · vizier">
 <meta name="twitter:description" content="The 43-form FT taxonomy, structural SVG heuristics, color thresholds, and where to use Observable Plot, Vega-Lite, Datawrapper, or Matplotlib instead.">
 <link rel="canonical" href="https://lavallee.github.io/vizier/methodology.html">
 <link rel="alternate" type="text/markdown" href="llms.txt" title="vizier LLM documentation">
-<link rel="icon" type="image/svg+xml" href="lyra-forge-favicon.svg">
 <link rel="stylesheet" href="admiralty-oss.css">
-<script>
-try { if (localStorage.getItem("adm-theme") === "dark") document.documentElement.dataset.theme = "dark"; } catch (e) {}
-</script>
 <style>
-  .meth-hero { padding: 36px 0 42px; }
-  .meth-hero h1 { font: 400 clamp(32px, 4.8vw, 52px)/1.08 var(--display); margin: 0 0 12px; color: var(--white); letter-spacing: -0.01em; max-width: 22ch; }
-  .meth-hero p { margin: 0; color: var(--mist); max-width: 68ch; font-size: 17px; line-height: 1.55; }
-  .meth-hero code { color: var(--magenta-d); font-size: 0.9em; }
+  .meth-hero .adm-lede { margin-bottom: 0; }
+  .meth-hero code { color: var(--white); font-size: 0.9em; }
 
   .meth-toc {
     display: flex; flex-wrap: wrap; gap: 8px; margin-top: 22px;
@@ -39,16 +32,15 @@ try { if (localStorage.getItem("adm-theme") === "dark") document.documentElement
   .meth-toc a:hover { color: var(--white); border-color: var(--magenta-d); }
 
   .meth-answer {
-    border-left: 3px solid var(--accent);
     background: var(--surface);
-    border-top: 1px solid var(--rule);
-    border-right: 1px solid var(--rule);
-    border-bottom: 1px solid var(--rule);
-    border-radius: 0 var(--radius) var(--radius) 0;
+    border: 1px solid var(--rule);
+    border-radius: var(--radius);
     padding: 16px 20px;
     margin: 18px 0 24px;
     font-size: 16px;
+    max-width: calc(75ch + 40px);
   }
+  .adm-wrap > p { max-width: 75ch; }
   .meth-answer strong { color: var(--ink); }
 
   .meth-matrix-grid {
@@ -65,9 +57,7 @@ try { if (localStorage.getItem("adm-theme") === "dark") document.documentElement
     padding: 14px 16px;
   }
   .meth-matrix-card h3 {
-    font: 600 13px/1.3 var(--data);
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
+    font: 600 15px/1.3 var(--text);
     margin: 0 0 8px;
     color: var(--ink);
   }
@@ -104,8 +94,6 @@ try { if (localStorage.getItem("adm-theme") === "dark") document.documentElement
     font: 600 11px/1.2 var(--data);
     padding: 2px 6px;
     border-radius: 3px;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
     border: 1px solid var(--rule);
     background: var(--bg);
     color: var(--muted);
@@ -121,32 +109,46 @@ try { if (localStorage.getItem("adm-theme") === "dark") document.documentElement
     font: 400 12.5px/1.55 var(--data);
     color: var(--muted);
   }
+  /* Reading text stays at 75ch; tables, figures and code use the full width. */
+  .adm-row p, .adm-row ul, .adm-list { max-width: 75ch; }
+  .adm-source { max-width: calc(75ch + 44px); }
 </style>
+<!-- lf:head -->
+<link rel="icon" type="image/svg+xml" href="lf/favicon.svg">
+<meta property="og:image" content="https://lavallee.github.io/vizier/lf/card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://lavallee.github.io/vizier/lf/card.png">
+<link rel="stylesheet" href="lf/lyra-shell.css">
+<script src="lf/lyra-shell.js"></script>
+<!-- /lf:head -->
 </head>
 <body>
+<!-- lf:header -->
+<header class="lf-bar">
+  <div class="lf-wrap">
+   <nav class="lf-nav" aria-label="Primary">
+    <div class="lf-id"><a class="lf-brand" href="index.html"><img src="lf/mark.svg" alt="" width="25" height="34"><span class="lf-name">vizier</span></a> <span class="lf-ver">v0.5.2</span></div>
+    <div class="lf-links">
+      <a href="index.html#install">Quickstart</a>
+      <a href="playground.html">Demo</a>
+      <a href="reader/index.html">Guide</a>
+      <a href="index.html#compare">Compare</a>
+      <a href="https://github.com/lavallee/vizier">GitHub</a>
+    </div>
+    <button type="button" class="lf-theme" aria-label="Switch between light and dark">Dark</button>
+   </nav>
+  </div>
+</header>
+<!-- /lf:header -->
 
 <div class="adm-hero-band">
   <div class="adm-wrap">
-    <header class="adm-nav">
-      <a class="adm-brand" href="./">
-        <img src="lyra-forge-favicon.svg" width="24" height="24" alt="" aria-hidden="true">
-        <span class="adm-brand-name">vizier</span>
-        <span class="adm-ver">methodology</span>
-      </a>
-      <nav class="adm-nav-links" aria-label="Primary">
-        <a href="./">overview</a>
-        <a href="playground.html">playground</a>
-        <a href="reader/">43 chart forms</a>
-        <a href="methodology.html" style="color: var(--white);">methodology</a>
-        <a href="https://github.com/lavallee/vizier" rel="noopener">GitHub</a>
-        <button type="button" class="adm-theme-btn" id="theme-toggle" aria-pressed="false">Night Watch</button>
-      </nav>
-    </header>
 
-    <section class="meth-hero">
-      <p class="adm-eyebrow">Deterministic Reference · Cited Thresholds &amp; Boundaries</p>
-      <h1>How vizier checks charts — and where it loses</h1>
-      <p>
+    <section class="adm-hero meth-hero">
+      <h1>How vizier checks charts, and where it loses</h1>
+      <p class="adm-lede">
         Every deterministic check in <code>vizier analyze</code>, <code>vizier validate</code>,
         and <code>vizier recommend-form</code> is grounded in the 43-form Financial Times Visual Vocabulary taxonomy,
         structural SVG rules, and published color math.
@@ -509,59 +511,23 @@ try { if (localStorage.getItem("adm-theme") === "dark") document.documentElement
   </section>
 
 </main>
-
-<footer class="adm-footer">
-  <div class="adm-wrap">
-    <div class="adm-footer-top">
-      <a class="adm-footer-brand" href="https://lyra-forge.com" rel="noopener">
-        <img src="lyra-forge-favicon.svg" width="22" height="22" alt="" aria-hidden="true">
-        <span>Lyra Forge OSS</span>
-      </a>
-      <ul class="adm-siblings" aria-label="Lyra Forge Tier 1 OSS tools">
-        <li><a href="https://lavallee.github.io/somm/">somm</a></li>
-        <li><a href="https://lavallee.github.io/milton/">milton</a></li>
-        <li><a href="https://lavallee.github.io/vizier/" aria-current="page">vizier</a></li>
-        <li><a href="https://lavallee.github.io/artoo/">artoo</a></li>
-        <li><a href="https://lavallee.github.io/daymark/">daymark</a></li>
-        <li><a href="https://lavallee.github.io/spindle/">spindle</a></li>
-        <li><a href="https://lavallee.github.io/toucan/">toucan</a></li>
-        <li><a href="https://lavallee.github.io/flip/">flip</a></li>
-        <li><a href="https://lavallee.github.io/yoinker/">yoinker</a></li>
-        <li><a href="https://lavallee.github.io/leyline/">leyline</a></li>
-      </ul>
-    </div>
-    <div class="adm-footer-meta">
-      <span>vizier v0.5.2 · methodology &amp; thresholds · <a href="./">overview</a> · <a href="playground.html">playground</a> · <a href="reader/">43-form guide</a> · <a href="https://github.com/lavallee/vizier" rel="noopener">GitHub</a> · <a href="llms.txt">llms.txt</a></span>
-      <span><a href="https://lyra-forge.com" rel="noopener">lyra-forge.com</a> · <a href="https://lavallee.github.io/" rel="noopener">lavallee.github.io</a></span>
-    </div>
+<!-- lf:footer -->
+<footer class="lf-foot">
+ <div class="lf-wrap">
+  <div class="lf-foot-top">
+   <a class="lf-brand lf-id" href="https://lyra-forge.com/open-source/"><img src="lf/mark.svg" alt="" width="25" height="34"><span class="lf-name">Lyra Forge open source</span></a>
+   <div class="lf-project"><a href="https://github.com/lavallee/vizier">Source</a><a href="https://pypi.org/project/datavizier/">PyPI</a><a href="https://github.com/lavallee/vizier/blob/main/CHANGELOG.md">Changelog</a><a href="https://raw.githubusercontent.com/lavallee/vizier/main/llms.txt">llms.txt</a><a href="https://github.com/lavallee/vizier/blob/main/LICENSE">MIT license</a></div>
   </div>
+  <nav class="lf-family" aria-label="Lyra Forge open-source tools">
+   <div><h2>Collaborate</h2><ul><li><a href="https://lavallee.github.io/toucan/">toucan</a></li><li><a href="https://lavallee.github.io/leyline/">leyline</a></li><li><a href="https://lavallee.github.io/artoo/">artoo</a></li><li><a href="https://lavallee.github.io/vizier/" aria-current="page">vizier</a></li><li><a href="https://lavallee.github.io/des/">des</a></li></ul></div>
+   <div><h2>Research &amp; data</h2><ul><li><a href="https://lavallee.github.io/flip/">flip</a></li><li><a href="https://lavallee.github.io/flip-genealogy/">flip-genealogy</a></li><li><a href="https://kickstand.fyi/">kickstand</a></li></ul></div>
+   <div><h2>Work &amp; knowledge</h2><ul><li><a href="https://lavallee.github.io/daymark/">daymark</a></li><li><a href="https://lavallee.github.io/eno/">eno</a></li></ul></div>
+   <div><h2>Agent skills</h2><ul><li><a href="https://lavallee.github.io/spindle/">spindle</a></li><li><a href="https://lavallee.github.io/yoinker/">yoinker</a></li></ul></div>
+   <div><h2>Infrastructure</h2><ul><li><a href="https://lavallee.github.io/somm/">somm</a></li><li><a href="https://lavallee.github.io/gipper/">gipper</a></li><li><a href="https://lavallee.github.io/milton/">milton</a></li><li><a href="https://lavallee.github.io/chip/">chip</a></li></ul></div>
+  </nav>
+  <div class="lf-foot-meta"><span>vizier is made by <a href="https://lavallee.github.io/">Marc Lavallee</a> at <a href="https://lyra-forge.com/">Lyra Forge</a>.</span><a href="https://github.com/lyra-forge/marketplace">Plugins for Claude Code and Codex</a></div>
+ </div>
 </footer>
-
-<script>
-(() => {
-  "use strict";
-  const themeBtn = document.getElementById("theme-toggle");
-  function syncThemeBtn() {
-    const dark = document.documentElement.dataset.theme === "dark";
-    if (!themeBtn) return;
-    themeBtn.textContent = dark ? "Day Watch" : "Night Watch";
-    themeBtn.setAttribute("aria-pressed", String(dark));
-  }
-  syncThemeBtn();
-  if (themeBtn) {
-    themeBtn.addEventListener("click", () => {
-      const dark = document.documentElement.dataset.theme === "dark";
-      if (dark) {
-        delete document.documentElement.dataset.theme;
-        try { localStorage.setItem("adm-theme", "light"); } catch (e) {}
-      } else {
-        document.documentElement.dataset.theme = "dark";
-        try { localStorage.setItem("adm-theme", "dark"); } catch (e) {}
-      }
-      syncThemeBtn();
-    });
-  }
-})();
-</script>
+<!-- /lf:footer -->
 </body>
 </html>

@@ -276,7 +276,7 @@ function renderDecideLadder() {
     el('p', { className: 'intro', html:
       'Start from what your reader is asking. These are the ' +
       'primary forms for each question; jump to a family card below ' +
-      'for the full roster. See also: <a href="#/compare" style="color:#c7d2fe;text-decoration:underline;">same data, different forms</a>.'
+      'for the full roster. See also: <a href="#/compare" style="color:var(--accent);text-decoration:underline;">same data, different forms</a>.'
     }),
   ])
   for (const fam of FAMILY_ORDER) {
@@ -429,13 +429,13 @@ function renderRoot() {
   // Cross-cutting reference links
   page.appendChild(el('div', {
     className: 'reference-links',
-    style: 'margin-top:2.5rem;padding-top:1.2rem;border-top:1px solid #1a1a1a;display:flex;gap:1.8rem;flex-wrap:wrap;font-size:0.85rem;',
+    style: 'margin-top:2.5rem;padding-top:1.2rem;border-top:1px solid var(--border);display:flex;gap:1.8rem;flex-wrap:wrap;font-size:0.85rem;',
   }, [
-    el('a', { href: '#/compare', style: 'color:#c7d2fe;text-decoration:none;' }, 'Compare · same data, different forms →'),
-    el('a', { href: '#/glossary', style: 'color:#c7d2fe;text-decoration:none;' }, 'Glossary · cross-cutting terms →'),
+    el('a', { href: '#/compare', style: 'color:var(--accent);text-decoration:none;' }, 'Compare · same data, different forms →'),
+    el('a', { href: '#/glossary', style: 'color:var(--accent);text-decoration:none;' }, 'Glossary · cross-cutting terms →'),
     el('a', {
       href: '#/interactivity',
-      style: 'color:#c7d2fe;text-decoration:none;',
+      style: 'color:var(--accent);text-decoration:none;',
     }, 'Interactivity principles →'),
   ]))
 }
@@ -580,7 +580,7 @@ function renderPatternSection(pat) {
       for (const e of pat.canonical_examples) {
         const li = el('li')
         li.innerHTML = e.url
-          ? `<a href="${e.url}" target="_blank" rel="noopener">${e.title}</a> <span style="color:#525252;">· ${e.key}</span>`
+          ? `<a href="${e.url}" target="_blank" rel="noopener">${e.title}</a> <span style="color:var(--text-dim);">· ${e.key}</span>`
           : `${e.title} · ${e.key}`
         ul.appendChild(li)
       }
@@ -593,7 +593,7 @@ function renderPatternSection(pat) {
       for (const e of pat.antipattern_examples) {
         const li = el('li')
         li.innerHTML = e.url
-          ? `<a href="${e.url}" target="_blank" rel="noopener">${e.title}</a> <span style="color:#525252;">· ${e.key}</span>`
+          ? `<a href="${e.url}" target="_blank" rel="noopener">${e.title}</a> <span style="color:var(--text-dim);">· ${e.key}</span>`
           : `${e.title} · ${e.key}`
         ul.appendChild(li)
       }
@@ -708,7 +708,7 @@ function renderCompare() {
   // Distribution triad
   const distSec = el('section', { className: 'pattern', id: 'cmp-distribution' }, [
     el('div', { className: 'pattern-header' }, [
-      el('div', { className: 'pattern-eyebrow' }, 'DISTRIBUTION COMPARISON'),
+      el('div', { className: 'pattern-eyebrow' }, 'Distribution comparison'),
       el('h2', {}, 'Histogram vs boxplot vs violin'),
     ]),
     el('div', { className: 'capsule' }, 'A deliberately-bimodal sample, n=400. The boxplot collapses the two peaks into a single box; histogram and violin reveal the structure. Form choice is the story.'),
@@ -716,15 +716,15 @@ function renderCompare() {
   const triad1 = el('div', { className: 'triad' })
   const hH = el('div'), bB = el('div'), vV = el('div')
   triad1.appendChild(el('div', {}, [
-    el('div', { className: 'label', style: 'font-size:0.72rem;color:#8a8a8a;margin-bottom:0.35rem;letter-spacing:0.08em;text-transform:uppercase;' }, 'Histogram'),
+    el('div', { className: 'label', style: 'font-size:0.85rem;color:var(--text-muted);margin-bottom:0.35rem;' }, 'Histogram'),
     el('div', { className: 'viz-block', style: 'padding:0.5rem;' }, hH),
   ]))
   triad1.appendChild(el('div', {}, [
-    el('div', { className: 'label', style: 'font-size:0.72rem;color:#8a8a8a;margin-bottom:0.35rem;letter-spacing:0.08em;text-transform:uppercase;' }, 'Boxplot'),
+    el('div', { className: 'label', style: 'font-size:0.85rem;color:var(--text-muted);margin-bottom:0.35rem;' }, 'Boxplot'),
     el('div', { className: 'viz-block', style: 'padding:0.5rem;' }, bB),
   ]))
   triad1.appendChild(el('div', {}, [
-    el('div', { className: 'label', style: 'font-size:0.72rem;color:#8a8a8a;margin-bottom:0.35rem;letter-spacing:0.08em;text-transform:uppercase;' }, 'Violin'),
+    el('div', { className: 'label', style: 'font-size:0.85rem;color:var(--text-muted);margin-bottom:0.35rem;' }, 'Violin'),
     el('div', { className: 'viz-block', style: 'padding:0.5rem;' }, vV),
   ]))
   distSec.appendChild(triad1)
@@ -737,7 +737,7 @@ function renderCompare() {
   // Spatial triad
   const spaSec = el('section', { className: 'pattern', id: 'cmp-spatial' }, [
     el('div', { className: 'pattern-header' }, [
-      el('div', { className: 'pattern-eyebrow' }, 'SPATIAL COMPARISON'),
+      el('div', { className: 'pattern-eyebrow' }, 'Spatial comparison'),
       el('h2', {}, 'Choropleth vs cartogram vs proportional-symbol'),
     ]),
     el('div', { className: 'capsule' }, 'US state population (2024, in millions). Three spatial forms, three different claims about the same numbers.'),
@@ -745,15 +745,15 @@ function renderCompare() {
   const triad2 = el('div', { className: 'triad' })
   const c1 = el('div'), c2 = el('div'), c3 = el('div')
   triad2.appendChild(el('div', {}, [
-    el('div', { className: 'label', style: 'font-size:0.72rem;color:#8a8a8a;margin-bottom:0.35rem;letter-spacing:0.08em;text-transform:uppercase;' }, 'Choropleth (hex)'),
+    el('div', { className: 'label', style: 'font-size:0.85rem;color:var(--text-muted);margin-bottom:0.35rem;' }, 'Choropleth (hex)'),
     el('div', { className: 'viz-block', style: 'padding:0.5rem;' }, c1),
   ]))
   triad2.appendChild(el('div', {}, [
-    el('div', { className: 'label', style: 'font-size:0.72rem;color:#8a8a8a;margin-bottom:0.35rem;letter-spacing:0.08em;text-transform:uppercase;' }, 'Cartogram (Dorling)'),
+    el('div', { className: 'label', style: 'font-size:0.85rem;color:var(--text-muted);margin-bottom:0.35rem;' }, 'Cartogram (Dorling)'),
     el('div', { className: 'viz-block', style: 'padding:0.5rem;' }, c2),
   ]))
   triad2.appendChild(el('div', {}, [
-    el('div', { className: 'label', style: 'font-size:0.72rem;color:#8a8a8a;margin-bottom:0.35rem;letter-spacing:0.08em;text-transform:uppercase;' }, 'Proportional symbol'),
+    el('div', { className: 'label', style: 'font-size:0.85rem;color:var(--text-muted);margin-bottom:0.35rem;' }, 'Proportional symbol'),
     el('div', { className: 'viz-block', style: 'padding:0.5rem;' }, c3),
   ]))
   spaSec.appendChild(triad2)
@@ -877,20 +877,20 @@ function renderReview() {
           issueCount.total += issues.length
           const statusEl = el('li', {
             style: issues.length
-              ? 'color:#fca5a5;padding:0.35rem 0;'
-              : 'color:#86efac;padding:0.35rem 0;',
+              ? 'color:var(--error);padding:0.35rem 0;'
+              : 'color:var(--success);padding:0.35rem 0;',
           }, issues.length ? `${issues.length} issues flagged:` : '✓ automated checks clean (visual review still needed)')
           issueList.appendChild(statusEl)
           for (const issue of issues) {
             issueList.appendChild(el('li', {
-              style: 'color:#d4d4d4;font-size:0.78rem;padding:0.15rem 0 0.15rem 1.4rem;position:relative;',
-              html: `<span style="position:absolute;left:0;color:#fca5a5;">⚠</span>${issue}`,
+              style: 'color:var(--text-body);font-size:0.78rem;padding:0.15rem 0 0.15rem 1.4rem;position:relative;',
+              html: `<span style="position:absolute;left:0;color:var(--error);">⚠</span>${issue}`,
             }))
           }
         }, 300)
       } catch (e) {
         issueList.appendChild(el('li', {
-          style: 'color:#f87171;font-size:0.8rem;padding:0.35rem 0;',
+          style: 'color:var(--error);font-size:0.8rem;padding:0.35rem 0;',
         }, `render error: ${e.message}`))
       }
     })

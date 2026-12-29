@@ -8,21 +8,6 @@ const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "
 const prose = (s) => esc(s).replace(/`([^`]+)`/g, "<code>$1</code>");
 const h = (html) => { const t = document.createElement("template"); t.innerHTML = html.trim(); return t.content; };
 
-// ── theme ────────────────────────────────────────────────────────────────────
-const themeBtn = $("#theme-toggle");
-function syncTheme() {
-  const dark = document.documentElement.dataset.theme === "dark";
-  themeBtn.textContent = dark ? "Day Watch" : "Night Watch";
-  themeBtn.setAttribute("aria-pressed", String(dark));
-}
-themeBtn.addEventListener("click", () => {
-  const dark = document.documentElement.dataset.theme === "dark";
-  if (dark) delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = "dark";
-  try { localStorage.setItem("adm-theme", dark ? "light" : "dark"); } catch (e) { /* private mode */ }
-  syncTheme();
-});
-syncTheme();
-
 // ── the engine (a module worker running vizier under Pyodide) ────────────────
 const timings = (window.__vizierPlayground = { boot_ms: null, runs: [] });
 const worker = new Worker(new URL("./worker.js", import.meta.url), { type: "module" });
@@ -61,7 +46,6 @@ const engineReady = call("boot").then((d) => {
   timings.page_to_ready_ms = Math.round(performance.now() - pageStart);
   engineEl.dataset.state = "ready";
   engineText.innerHTML = `<strong>vizier ${esc(engineInfo.version)} is running in this tab</strong> — Python ${esc(engineInfo.python)} on Pyodide ${esc(engineInfo.pyodide)}, ready in ${(timings.page_to_ready_ms / 1000).toFixed(1)} s. Nothing you paste leaves your browser.`;
-  $("#nav-ver").textContent = "v" + engineInfo.version;
   $("#foot-engine").innerHTML = `vizier ${esc(engineInfo.version)} · Python ${esc(engineInfo.python)} in the browser by <a href="https://pyodide.org/" rel="noopener">Pyodide</a>`;
   return engineInfo;
 }, (err) => { engineFailed(err); throw err; });
