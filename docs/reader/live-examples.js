@@ -20,7 +20,7 @@ const COLORS = {
   grid:   '#1f1f1f',
   text:   '#d4d4d4',
   label:  '#a3a3a3',
-  bg:     '#0a0a0a',
+  bg:     '#071425',
 }
 
 // --------------------------------------------------------- bar-chart
@@ -717,7 +717,7 @@ export function renderLineChartDemo(container, opts = {}) {
     .attr('stroke', '#f5f5f5').attr('stroke-width', 1).attr('stroke-dasharray', '2 3')
   const cursorDots = pathNodes.map(n =>
     cursorGroup.append('circle').attr('r', 4)
-      .attr('fill', n.s.color).attr('stroke', '#0a0a0a').attr('stroke-width', 1.5)
+      .attr('fill', n.s.color).attr('stroke', '#071425').attr('stroke-width', 1.5)
   )
   const cursorYear = cursorGroup.append('text')
     .attr('y', margin.top - 4).attr('text-anchor', 'middle')
@@ -1149,16 +1149,16 @@ export function renderTreemapDemo(container, opts = {}) {
         .attr('x', c.x0).attr('y', HEADER + c.y0)
         .attr('width', c.x1 - c.x0).attr('height', c.y1 - c.y0)
         .attr('fill', color).attr('fill-opacity', 0.8)
-        .attr('stroke', '#0a0a0a').attr('stroke-width', 1)
+        .attr('stroke', '#071425').attr('stroke-width', 1)
 
       const w = c.x1 - c.x0, h = c.y1 - c.y0
       if (w > 70 && h > 22) {
         g.append('text').attr('x', c.x0 + 8).attr('y', HEADER + c.y0 + 16)
-          .attr('fill', '#0a0a0a').attr('font-size', 11.5).attr('font-weight', 700)
+          .attr('fill', '#071425').attr('font-size', 11.5).attr('font-weight', 700)
           .text(c.data.name + (isDrillable ? '  ↓' : ''))
         if (h > 36) {
           g.append('text').attr('x', c.x0 + 8).attr('y', HEADER + c.y0 + 30)
-            .attr('fill', '#0a0a0a').attr('font-size', 10).attr('fill-opacity', 0.7)
+            .attr('fill', '#071425').attr('font-size', 10).attr('fill-opacity', 0.7)
             .text('$' + c.value + 'B')
         }
       }
@@ -1173,7 +1173,7 @@ export function renderTreemapDemo(container, opts = {}) {
 
     // Breadcrumb
     breadcrumb.append('rect').attr('x', 0).attr('y', 0).attr('width', W).attr('height', HEADER)
-      .attr('fill', '#0a0a0a').attr('stroke', '#1f1f1f').attr('stroke-width', 0.5)
+      .attr('fill', '#071425').attr('stroke', '#1f1f1f').attr('stroke-width', 0.5)
     const path = focus.ancestors().reverse()
     let cursor = 10
     path.forEach((node, i) => {
@@ -1926,7 +1926,7 @@ export function renderPieChartDemo(container) {
   svg.append('g').attr('transform', `translate(${cx},${cy})`)
     .selectAll('path').data(arcs).join('path')
     .attr('d', arc).attr('fill', d => palette(d.data.cat))
-    .attr('fill-opacity', 0.85).attr('stroke', '#0a0a0a').attr('stroke-width', 1)
+    .attr('fill-opacity', 0.85).attr('stroke', '#071425').attr('stroke-width', 1)
   svg.append('text').attr('x', cx).attr('y', 20)
     .attr('text-anchor', 'middle').attr('fill', COLORS.danger)
     .attr('font-size', 10).attr('letter-spacing', '0.08em').text('PIE — hard to compare')
@@ -2047,7 +2047,7 @@ export function renderChordDiagramDemo(container, opts = {}) {
     .attr('d', ribbon)
     .attr('fill', d => palette[d.source.index])
     .attr('fill-opacity', 0.55)
-    .attr('stroke', '#0a0a0a').attr('stroke-width', 0.3)
+    .attr('stroke', '#071425').attr('stroke-width', 0.3)
 
   // Outer arcs + labels
   const groupG = svg.append('g').attr('class', 'chord-groups').selectAll('g').data(arcs.groups).join('g')
@@ -2508,7 +2508,7 @@ export function renderMosaicDemo(container, opts = {}) {
         .attr('fill-opacity', 0.8)
       if (w > 30 && h > 20) {
         svg.append('text').attr('x', xPos + w / 2).attr('y', yPos + h / 2 + 4)
-          .attr('text-anchor', 'middle').attr('fill', '#0a0a0a').attr('pointer-events', 'none')
+          .attr('text-anchor', 'middle').attr('fill', '#071425').attr('pointer-events', 'none')
           .attr('font-size', 11).attr('font-weight', 600).text(cell.n)
       }
       cellRefs.push({ s, e, n: cell.n, rect })
@@ -2593,7 +2593,7 @@ export function renderDotMapDemo(container, opts = {}) {
 
   const W = 620, H = 320
   const svg = d3.select(container).append('svg').attr('viewBox', `0 0 ${W} ${H}`)
-    .style('background', '#0a0a0a')
+    .style('background', '#071425')
   const bounds = { lat: [24, 50], lon: [-125, -66] }
   const proj = ([lon, lat]) => [
     ((lon - bounds.lon[0]) / (bounds.lon[1] - bounds.lon[0])) * (W - 40) + 20,
@@ -2718,7 +2718,7 @@ function drawHexUS(svg, { W, H, marginX = 20, marginY = 20, hexR = 16, cellFn })
       .attr('data-state', cell.s)
       .attr('d', hexPath(cx, cy, hexR * 0.92))
       .attr('fill', opts.fill || '#1a1a1a')
-      .attr('stroke', opts.stroke || '#0a0a0a')
+      .attr('stroke', opts.stroke || '#071425')
       .attr('stroke-width', opts.strokeW || 1)
     const text = svg.append('text')
       .attr('class', 'hex-label').attr('data-state', cell.s)
@@ -2804,7 +2804,7 @@ export function renderChoroplethDemo(container, opts = {}) {
     if (v == null) return { fill: '#1a1a1a', textColor: '#333' }
     const c = d3.color(color(v))
     const lightness = c.r * 0.299 + c.g * 0.587 + c.b * 0.114
-    return { fill: color(v), textColor: lightness > 140 ? '#0a0a0a' : '#f5f5f5', stroke: '#0a0a0a' }
+    return { fill: color(v), textColor: lightness > 140 ? '#071425' : '#f5f5f5', stroke: '#071425' }
   } })
   const legX = 20, legY = H - 28
   svg.append('text').attr('x', legX).attr('y', legY - 2)
@@ -2838,7 +2838,7 @@ export function renderChoroplethDemo(container, opts = {}) {
           `<strong>${c.s}</strong><br><span style="color:#a3a3a3">bachelor's+:</span> <strong>${v}%</strong>`)
       })
       .on('mouseleave', () => {
-        c.path.attr('stroke', c.opts.stroke || '#0a0a0a').attr('stroke-width', 1)
+        c.path.attr('stroke', c.opts.stroke || '#071425').attr('stroke-width', 1)
         tip.hide()
       })
       // P5: tap shows tooltip on touch devices
@@ -2872,7 +2872,7 @@ export function renderHexBinMapDemo(container, opts = {}) {
     if (v == null) return { fill: '#262626', textColor: '#555' }
     const c = d3.color(color(v))
     const lightness = c.r * 0.299 + c.g * 0.587 + c.b * 0.114
-    return { fill: color(v), textColor: lightness > 140 ? '#0a0a0a' : '#f5f5f5' }
+    return { fill: color(v), textColor: lightness > 140 ? '#071425' : '#f5f5f5' }
   } })
   const legX = 20, legY = H - 28
   svg.append('text').attr('x', legX).attr('y', legY - 2)
@@ -2903,7 +2903,7 @@ export function renderHexBinMapDemo(container, opts = {}) {
       })
       .on('mousemove', function (event) { tip.show(event.pageX, event.pageY, `<strong>${c.s}</strong><br>${body}`) })
       .on('mouseleave', () => {
-        c.path.attr('stroke', c.opts.stroke || '#0a0a0a').attr('stroke-width', 1)
+        c.path.attr('stroke', c.opts.stroke || '#071425').attr('stroke-width', 1)
         tip.hide()
       })
       .on('click', function (event) { tip.show(event.pageX, event.pageY, `<strong>${c.s}</strong><br>${body}`) })
@@ -2996,10 +2996,10 @@ export function renderCartogramDemo(container, opts = {}) {
   for (const n of nodes) {
     n.circle = svg.append('circle').attr('class', 'cartogram-node').attr('data-state', n.s)
       .attr('cx', n.x).attr('cy', n.y).attr('r', n.r)
-      .attr('fill', palette(n.v)).attr('fill-opacity', 0.82).attr('stroke', '#0a0a0a').attr('stroke-width', 0.8)
+      .attr('fill', palette(n.v)).attr('fill-opacity', 0.82).attr('stroke', '#071425').attr('stroke-width', 0.8)
     if (n.r > 12) {
       svg.append('text').attr('x', n.x).attr('y', n.y + 3.5)
-        .attr('text-anchor', 'middle').attr('fill', '#0a0a0a').attr('font-size', 9)
+        .attr('text-anchor', 'middle').attr('fill', '#071425').attr('font-size', 9)
         .attr('font-weight', 600).attr('pointer-events', 'none').text(n.s)
     }
   }
@@ -3020,7 +3020,7 @@ export function renderCartogramDemo(container, opts = {}) {
       })
       .on('mousemove', function (event) { tip.show(event.pageX, event.pageY, `<strong>${n.s}</strong><br>${body}`) })
       .on('mouseleave', () => {
-        n.circle.attr('stroke', '#0a0a0a').attr('stroke-width', 0.8)
+        n.circle.attr('stroke', '#071425').attr('stroke-width', 0.8)
         tip.hide()
       })
       .on('click', function (event) { tip.show(event.pageX, event.pageY, `<strong>${n.s}</strong><br>${body}`) })
@@ -3064,7 +3064,7 @@ export function renderProportionalSymbolMapDemo(container, opts = {}) {
   ]
   const W = 620, H = 320
   const svg = d3.select(container).append('svg').attr('viewBox', `0 0 ${W} ${H}`)
-    .style('background', '#0a0a0a')
+    .style('background', '#071425')
   const proj = projConus(W, H, { padX: 30, padY: 30 })
   svg.append('rect').attr('x', 15).attr('y', 15)
     .attr('width', W - 30).attr('height', H - 30)
@@ -3170,7 +3170,7 @@ export function renderFlowMapDemo(container, opts = {}) {
   ]
   const W = 620, H = 320
   const svg = d3.select(container).append('svg').attr('viewBox', `0 0 ${W} ${H}`)
-    .style('background', '#0a0a0a')
+    .style('background', '#071425')
   const proj = projConus(W, H, { padX: 20, padY: 20 })
   svg.append('rect').attr('x', 20).attr('y', 20)
     .attr('width', W - 40).attr('height', H - 40)
@@ -3226,7 +3226,7 @@ export function renderFlowMapDemo(container, opts = {}) {
 
   svg.append('g').selectAll('circle').data(metros).join('circle')
     .attr('cx', d => proj([d.lon, d.lat])[0]).attr('cy', d => proj([d.lon, d.lat])[1])
-    .attr('r', 3.5).attr('fill', '#fafafa').attr('stroke', '#0a0a0a')
+    .attr('r', 3.5).attr('fill', '#fafafa').attr('stroke', '#071425')
     .attr('pointer-events', 'none')
   svg.append('g').selectAll('text').data(metros).join('text')
     .attr('x', d => proj([d.lon, d.lat])[0] + 6)
@@ -3398,7 +3398,7 @@ export function renderArcDiagramDemo(container, opts = {}) {
     .attr('y1', yBase).attr('y2', yBase).attr('stroke', COLORS.grid)
   for (let i = 0; i < chars.length; i++) {
     svg.append('circle').attr('cx', x(i)).attr('cy', yBase).attr('r', 3.5)
-      .attr('fill', '#f5f5f5').attr('stroke', '#0a0a0a')
+      .attr('fill', '#f5f5f5').attr('stroke', '#071425')
     svg.append('text').attr('x', x(i)).attr('y', yBase + 16)
       .attr('text-anchor', 'middle').attr('fill', COLORS.text).attr('font-size', 10)
       .text(chars[i])
@@ -3503,10 +3503,10 @@ export function renderNetworkDiagramDemo(container, opts = {}) {
     .attr('class', 'net-node').attr('data-id', d => d.id)
     .attr('cx', d => d.x).attr('cy', d => d.y).attr('r', 8)
     .attr('fill', d => color(d.cluster)).attr('fill-opacity', 0.85)
-    .attr('stroke', '#0a0a0a').attr('stroke-width', 1)
+    .attr('stroke', '#071425').attr('stroke-width', 1)
   svg.append('g').selectAll('text').data(nodes).join('text')
     .attr('x', d => d.x).attr('y', d => d.y + 3)
-    .attr('text-anchor', 'middle').attr('fill', '#0a0a0a').attr('pointer-events', 'none')
+    .attr('text-anchor', 'middle').attr('fill', '#071425').attr('pointer-events', 'none')
     .attr('font-size', 8).attr('font-weight', 600).text(d => d.label)
 
   let lx = 20
@@ -3535,7 +3535,7 @@ export function renderNetworkDiagramDemo(container, opts = {}) {
   function spotlight(node) {
     const neighbors = adjacency.get(node.id)
     nodeSel.attr('fill-opacity', n => neighbors.has(n.id) ? 1 : 0.12)
-      .attr('stroke', n => n.id === node.id ? '#f5f5f5' : '#0a0a0a')
+      .attr('stroke', n => n.id === node.id ? '#f5f5f5' : '#071425')
       .attr('stroke-width', n => n.id === node.id ? 2 : 1)
     linkSel.attr('stroke-opacity', l =>
       (l.source.id === node.id || l.target.id === node.id)
@@ -3545,7 +3545,7 @@ export function renderNetworkDiagramDemo(container, opts = {}) {
           ? (l.inter ? 1.6 : 1.4) : (l.inter ? 1 : 0.8))
   }
   function clearSpotlight() {
-    nodeSel.attr('fill-opacity', 0.85).attr('stroke', '#0a0a0a').attr('stroke-width', 1)
+    nodeSel.attr('fill-opacity', 0.85).attr('stroke', '#071425').attr('stroke-width', 1)
     linkSel.attr('stroke-opacity', d => d.inter ? 0.7 : 0.5)
       .attr('stroke-width', d => d.inter ? 1 : 0.8)
   }
@@ -3636,10 +3636,10 @@ export function renderMatrixPlotDemo(container, opts = {}) {
       } else {
         const rect = svg.append('rect').attr('class', 'mp-cell').attr('data-rc', `${r}-${c}`)
           .attr('x', cx).attr('y', cy).attr('width', cw).attr('height', cw)
-          .attr('fill', color(v)).attr('stroke', '#0a0a0a')
+          .attr('fill', color(v)).attr('stroke', '#071425')
         if (v > 100) {
           svg.append('text').attr('x', cx + cw / 2).attr('y', cy + cw / 2 + 3)
-            .attr('text-anchor', 'middle').attr('fill', v > maxV / 2 ? '#0a0a0a' : '#e5e5e5')
+            .attr('text-anchor', 'middle').attr('fill', v > maxV / 2 ? '#071425' : '#e5e5e5')
             .attr('pointer-events', 'none').attr('font-size', 10).text(v)
         }
         cells.push({ r, c, v, rect, x: cx, y: cy })
@@ -3770,7 +3770,7 @@ export function renderSunburstDemo(container, opts = {}) {
       g.append('path').attr('d', arc(d))
         .attr('fill', palette(top.data.name))
         .attr('fill-opacity', 0.72 - (d.depth - 1) * 0.15)
-        .attr('stroke', '#0a0a0a').attr('stroke-width', 1)
+        .attr('stroke', '#071425').attr('stroke-width', 1)
       if ((d.x1 - d.x0) > 0.22) {
         const a = (d.x0 + d.x1) / 2 - Math.PI / 2
         const ry = (d.y0 + d.y1) / 2
@@ -3778,7 +3778,7 @@ export function renderSunburstDemo(container, opts = {}) {
         g.append('text')
           .attr('transform', `rotate(${a * 180 / Math.PI}) translate(${ry}) rotate(${flip ? 180 : 0})`)
           .attr('text-anchor', 'middle').attr('dy', '0.35em')
-          .attr('fill', '#0a0a0a').attr('font-size', 9).attr('font-weight', 600)
+          .attr('fill', '#071425').attr('font-size', 9).attr('font-weight', 600)
           .text(d.data.name)
       }
       if (isDrillable) {
@@ -3792,7 +3792,7 @@ export function renderSunburstDemo(container, opts = {}) {
 
     // Center label: focus's name (and total). Clicking the center zooms out.
     const centerText = plotG.append('g').style('cursor', focus.parent ? 'pointer' : 'default')
-    centerText.append('circle').attr('r', 36).attr('fill', '#0a0a0a').attr('fill-opacity', 0.85)
+    centerText.append('circle').attr('r', 36).attr('fill', '#071425').attr('fill-opacity', 0.85)
     centerText.append('text').attr('text-anchor', 'middle').attr('y', -4)
       .attr('fill', '#e5e5e5').attr('font-size', 11).attr('font-weight', 600)
       .text(focus.data.name)
@@ -3810,7 +3810,7 @@ export function renderSunburstDemo(container, opts = {}) {
 
     // Breadcrumb
     breadcrumb.append('rect').attr('x', 0).attr('y', 0).attr('width', W).attr('height', HEADER)
-      .attr('fill', '#0a0a0a').attr('stroke', '#1f1f1f').attr('stroke-width', 0.5)
+      .attr('fill', '#071425').attr('stroke', '#1f1f1f').attr('stroke-width', 0.5)
     const path = focus.ancestors().reverse()
     let cursor = 10
     path.forEach((node, i) => {
@@ -3896,10 +3896,10 @@ export function renderIciclePlotDemo(container, opts = {}) {
         .attr('width', d.x1 - d.x0).attr('height', d.y1 - d.y0)
         .attr('fill', palette(top.data.name))
         .attr('fill-opacity', 0.78 - (d.depth - 1) * 0.16)
-        .attr('stroke', '#0a0a0a').attr('stroke-width', 1)
+        .attr('stroke', '#071425').attr('stroke-width', 1)
       if ((d.x1 - d.x0) > 42) {
         g.append('text').attr('x', d.x0 + 6).attr('y', HEADER + d.y0 + 14)
-          .attr('fill', '#0a0a0a').attr('font-size', 10).attr('font-weight', 600)
+          .attr('fill', '#071425').attr('font-size', 10).attr('font-weight', 600)
           .text(d.data.name + (isDrillable ? '  ↓' : ''))
       }
       if (isDrillable) {
@@ -3913,7 +3913,7 @@ export function renderIciclePlotDemo(container, opts = {}) {
 
     // Breadcrumb
     breadcrumb.append('rect').attr('x', 0).attr('y', 0).attr('width', W).attr('height', HEADER)
-      .attr('fill', '#0a0a0a').attr('stroke', '#1f1f1f').attr('stroke-width', 0.5)
+      .attr('fill', '#071425').attr('stroke', '#1f1f1f').attr('stroke-width', 0.5)
     const path = focus.ancestors().reverse()
     let cursor = 10
     path.forEach((node, i) => {
@@ -4209,7 +4209,7 @@ export function renderMarimekkoDemo(container, opts = {}) {
       if (b === 'Brand A' && m.w * h > 1600) {
         svg.append('text')
           .attr('x', m.x0 + m.w / 2).attr('y', y0 + h / 2 + 3)
-          .attr('text-anchor', 'middle').attr('fill', '#0a0a0a').attr('pointer-events', 'none')
+          .attr('text-anchor', 'middle').attr('fill', '#071425').attr('pointer-events', 'none')
           .attr('font-size', 11).attr('font-weight', 600)
           .text(`${Math.round(shares[m.name][b] * 100)}%`)
       }
@@ -4329,7 +4329,7 @@ export function renderGanttChartDemo(container, opts = {}) {
       const shape = svg.append('polygon').attr('class', 'gantt-mark').attr('data-task', t.n)
         .attr('points', `${cx},${cy - r} ${cx + r},${cy} ${cx},${cy + r} ${cx - r},${cy}`)
         .attr('fill', t.crit ? COLORS.warm : COLORS.accent)
-        .attr('stroke', '#0a0a0a').attr('stroke-width', 1)
+        .attr('stroke', '#071425').attr('stroke-width', 1)
       taskRefs.push({ t, shape, cx, cy })
     } else {
       const barY = y(t.n), barH = y.bandwidth()
@@ -4382,7 +4382,7 @@ export function renderGanttChartDemo(container, opts = {}) {
   const msX = margin.left + 220, r = 5
   svg.append('polygon')
     .attr('points', `${msX},${lgY - r} ${msX + r},${lgY} ${msX},${lgY + r} ${msX - r},${lgY}`)
-    .attr('fill', COLORS.warm).attr('stroke', '#0a0a0a').attr('stroke-width', 1)
+    .attr('fill', COLORS.warm).attr('stroke', '#071425').attr('stroke-width', 1)
   svg.append('text').attr('x', msX + 10).attr('y', lgY + 3)
     .attr('fill', COLORS.label).attr('font-size', 9).text('milestone')
 
@@ -4413,7 +4413,7 @@ export function renderGanttChartDemo(container, opts = {}) {
       .on('mousemove', function (event) { tip.show(event.pageX, event.pageY, body) })
       .on('mouseleave', () => {
         if (t.kind === 'milestone') {
-          ref.shape.attr('stroke-width', 1).attr('stroke', '#0a0a0a')
+          ref.shape.attr('stroke-width', 1).attr('stroke', '#071425')
         } else {
           ref.shape.attr('stroke-width', 1.3)
         }
@@ -5129,7 +5129,7 @@ export function renderSpatialTriad(elChoro, elCarto, elSymbol) {
       if (v == null) return { fill: '#1a1a1a', textColor: '#333' }
       const c = d3.color(color(v))
       const l = c.r * 0.299 + c.g * 0.587 + c.b * 0.114
-      return { fill: color(v), textColor: l > 140 ? '#0a0a0a' : '#f5f5f5' }
+      return { fill: color(v), textColor: l > 140 ? '#071425' : '#f5f5f5' }
     } })
     svg.append('text').attr('x', W / 2).attr('y', H - 6)
       .attr('text-anchor', 'middle').attr('fill', COLORS.label).attr('font-size', 9)
@@ -5169,7 +5169,7 @@ export function renderSpatialTriad(elChoro, elCarto, elSymbol) {
     for (let i = 0; i < 140; i++) sim.tick()
     for (const n of nodes) {
       svg.append('circle').attr('cx', n.x).attr('cy', n.y).attr('r', n.r)
-        .attr('fill', palette(n.v)).attr('fill-opacity', 0.85).attr('stroke', '#0a0a0a').attr('stroke-width', 0.5)
+        .attr('fill', palette(n.v)).attr('fill-opacity', 0.85).attr('stroke', '#071425').attr('stroke-width', 0.5)
     }
     svg.append('text').attr('x', W / 2).attr('y', H - 6)
       .attr('text-anchor', 'middle').attr('fill', COLORS.label).attr('font-size', 9)
@@ -5180,7 +5180,7 @@ export function renderSpatialTriad(elChoro, elCarto, elSymbol) {
   function symbol(el) {
     const W = 280, H = 180
     const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`)
-      .style('background', '#0a0a0a')
+      .style('background', '#071425')
     svg.append('rect').attr('x', 8).attr('y', 8).attr('width', W - 16).attr('height', H - 16)
       .attr('fill', 'none').attr('stroke', '#1a1a1a').attr('stroke-dasharray', '2 3')
     const posLonLat = {

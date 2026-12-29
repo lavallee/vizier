@@ -88,7 +88,8 @@ changelog.
 
 5. **Update the landing page** (`docs/index.html`). It's a hand-maintained
    marketing surface, not generated. Minimum edits per release:
-   - `<span class="mark-sub">/ vX.Y.Z</span>` in the header
+   - `<span class="lf-ver">vX.Y.Z</span>` in the shared header of every page
+     under `docs/`, the reader included
    - the "Status" section version line near the bottom
    - any new user-visible capability added to "What it decides"
    - the browser playground's vendored wheel: run `scripts/build_playground.sh`
